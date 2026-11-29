@@ -425,7 +425,8 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .op-lc{scroll-margin-top:170px}
 .op-lc-wide{grid-column:1/-1;min-width:0}.op-lc-wide .op-lh{flex-wrap:wrap;row-gap:6px}.op-hsw{display:inline-flex;border:1px solid #CBD5E1;border-radius:8px;overflow:hidden;margin-left:10px}.op-hsw button{border:0;background:#fff;font-size:12px;padding:4px 10px;cursor:pointer;color:#475569}.op-hsw button.on{background:#1F3864;color:#fff;cursor:default}
 .op-hrw{overflow:auto;max-height:560px;border:1px solid #E2E8F0;border-radius:10px;margin-top:8px}.op-hr-t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}.op-hr-t th,.op-hr-t td{padding:3px 4px;border-bottom:1px solid #F1F5F9;text-align:center}
-.op-hr-t thead th{position:sticky;top:0;background:#F8FAFC;z-index:1;font-weight:700;color:#1F3864;border-bottom:1px solid #CBD5E1}.op-hr-t th small{display:block;font-weight:500;color:#94A3B8;font-size:10.5px}
+.op-hr-t thead th{position:sticky;top:0;background:#F8FAFC;z-index:2;font-weight:700;color:#1F3864;border-bottom:1px solid #CBD5E1;height:40px;box-sizing:border-box}.op-hr-t thead tr.dt th{top:40px;background:#EEF2F7;border-bottom:2px solid #1F3864;height:auto;font-size:12.5px}.op-hr-t thead tr.dt th:first-child{text-align:left;padding-left:8px;white-space:nowrap}
+.op-hr-t .ax{background:#FFF7ED;color:#9A3412}.op-hr-t th.ax{color:#9A3412}.op-hr-t input.aux{border-color:#FDBA74}.op-hr-t .net{color:#0F766E;font-weight:700;text-align:right}.op-hr-t th.net{color:#0F766E}.op-hr-t th small{display:block;font-weight:500;color:#94A3B8;font-size:10.5px}
 .op-hr-t tfoot th{position:sticky;bottom:0;background:#EEF2F7;border-top:2px solid #1F3864;z-index:1;color:#1F3864;font-weight:700;font-size:12px}.op-hr-t tfoot th:first-child{text-align:left;padding-left:8px}.op-hr-t td.hr{color:#64748B;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
 .op-hr-t input{width:100%;min-width:64px;box-sizing:border-box;text-align:right;padding:5px 6px;border:1px solid #E2E8F0;border-radius:6px;font:inherit;font-variant-numeric:tabular-nums}.op-hr-t input:focus{outline:2px solid #F59E0B;border-color:#F59E0B;background:#FFFBEB}.op-hr-t input.chg{background:#FFFBEB}
 .op-hr-t input.op-hsum{background:transparent;border:0;font-weight:700;color:#1F3864}.op-hr-t .g{background:#F8FAFC;font-weight:700;color:#1F3864;text-align:right;min-width:70px}.op-hr-t th.net{color:#0F766E}.op-hr-t tbody tr:hover td{background:#FAFAF9}
@@ -6593,23 +6594,31 @@ function opMReading(code,date){const r=opRd.find(x=>x.meter_code===code&&x.readi
 function opMHours(code,date){const r=opRd.find(x=>x.meter_code===code&&x.reading_date===date);return r&&Array.isArray(r.hours)?r.hours:null;}
 // power generation can be typed hour by hour (24 values per unit); the day value is their sum
 let opHourly=(()=>{try{return localStorage.getItem('qas2_op_hourly')!=='0';}catch(e){return true;}})();
-function opHourlySet(on){if(opDirty&&!confirm('You have unsaved changes. Switch without saving?'))return;opDirty=false;opHourly=on;try{localStorage.setItem('qas2_op_hourly',on?'1':'0');}catch(e){}opDraw();}
+async function opHourlySet(on){if(opDirty){if(!confirm('Save your changes first? (OK = save and switch)'))return;await opSaveMeters(null);if(opDirty)return;}opHourly=on;try{localStorage.setItem('qas2_op_hourly',on?'1':'0');}catch(e){}opDraw();}
 function opHrMeters(list){return list.filter(m=>m.mode==='daily'&&(dpcIsGross(m)||m.code===DPC_NET));}
 function opHrShort(m){return m.name.replace(/\s*(generation|gross|export)$/i,'').replace(/^net\s*/i,'Net ').trim()||m.code;}
-function opHrGrid(H,d,ro){const p2=n=>String(n).padStart(2,'0');const hv=H.map(m=>opMHours(m.code,d)||[]);const G=H.filter(dpcIsGross);
-  const cell=(m,j,h)=>{const v=hv[j][h];return ro?`<td class="r">${v!=null?opFmt(v,1):'·'}</td>`:`<td><input class="op-hin" inputmode="decimal" data-hm="${escapeHtml(m.code)}" data-h="${h}" value="${v!=null&&v!==0?v:''}" placeholder="0" aria-label="${escapeHtml(opHrShort(m))} hour ${h+1}"></td>`;};
+function opHrGrid(H,d,ro){const p2=n=>String(n).padStart(2,'0');const G=H.filter(dpcIsGross),net=H.find(m=>m.code===DPC_NET);
+  const hv=m=>(opMHours(m.code,d)||[]).map(v=>v==null?null:+v);const gH=G.map(hv),nH=net?hv(net):[];
+  // auxiliary per hour = gross − net (net is what is saved)
+  const auxH=Array.from({length:24},(_,h)=>{if(!net||nH[h]==null)return null;const g=gH.reduce((x,a)=>x+(a[h]||0),0);return Math.round((g-nH[h])*1000)/1000;});
+  const inp=(code,h,v,lab)=>ro?`<td class="r">${v?opFmt(v,1):'0'}</td>`:`<td><input class="op-hin${code==='AUX'?' aux':''}" inputmode="decimal" data-hm="${code}" data-h="${h}" value="${v!=null&&v!==0?v:''}" placeholder="0" aria-label="${escapeHtml(lab)} hour ${h+1}"></td>`;
+  const sum=(m,lab)=>{const c=opMReading(m.code,d);return ro?`<th class="r">${c!=null?opFmt(c,1):'—'}</th>`:`<th class="r"><input class="op-in op-hsum" readonly tabindex="-1" data-m="${escapeHtml(m.code)}" value="${c!=null?c:''}" aria-label="${escapeHtml(lab)} day total"></th>`;};
   const old=H.filter(m=>opMReading(m.code,d)!=null&&!opMHours(m.code,d));
-  return `<div class="op-hrw"><table class="op-hr-t"><thead><tr><th>Hour</th>${H.map(m=>`<th class="${m.code===DPC_NET?'net':''}">${escapeHtml(opHrShort(m))}<small>MWh</small></th>`).join('')}${G.length?'<th class="g">Gross<small>MWh</small></th>':''}</tr></thead>
-    <tbody>${Array.from({length:24},(_,h)=>`<tr><td class="hr">${p2(h)}–${p2(h+1)}</td>${H.map((m,j)=>cell(m,j,h)).join('')}${G.length?`<td class="r g op-hg" data-h="${h}"></td>`:''}</tr>`).join('')}</tbody>
-    <tfoot><tr><th>Day</th>${H.map(m=>{const c=opMReading(m.code,d);return `<th class="r">${ro?(c!=null?opFmt(c,1):'—'):`<input class="op-in op-hsum" readonly tabindex="-1" data-m="${escapeHtml(m.code)}" value="${c!=null?c:''}" aria-label="${escapeHtml(m.name)} day total">`}</th>`;}).join('')}${G.length?'<th class="r g" id="op-hgt">—</th>':''}</tr></tfoot></table></div>
+  return `<div class="op-hrw"><table class="op-hr-t"><thead><tr><th>Hour</th>${G.map(m=>`<th>${escapeHtml(opHrShort(m))}<small>MWh</small></th>`).join('')}<th class="g">Gross<small>MWh</small></th>${net?'<th class="ax">Auxiliary<small>MWh · type</small></th><th class="net">Net export<small>gross − aux</small></th>':''}</tr>
+    <tr class="dt"><th>Day total</th>${G.map(m=>sum(m,opHrShort(m))).join('')}<th class="r g" id="op-hgt">—</th>${net?`<th class="r ax" id="op-hat">—</th>${sum(net,'Net export')}`:''}</tr></thead>
+    <tbody>${Array.from({length:24},(_,h)=>`<tr><td class="hr">${p2(h)}–${p2(h+1)}</td>${G.map((m,j)=>inp(m.code,h,gH[j][h],opHrShort(m))).join('')}<td class="r g op-hg" data-h="${h}"></td>${net?inp('AUX',h,auxH[h],'Auxiliary')+`<td class="r net op-hn" data-h="${h}"></td>`:''}</tr>`).join('')}</tbody></table></div>
     ${old.length&&!ro?`<div class="mr-note" style="margin:6px 2px 0">ℹ ${old.map(m=>escapeHtml(opHrShort(m))).join(', ')}: a day total was saved without hours. Typing hours replaces it with their sum.</div>`:''}
-    ${ro?'':'<div class="mr-note" style="margin:4px 2px 0">Enter moves down to the next hour. You can paste a block copied from Excel or the DCS report into any box.</div>'}`;}
-function opHrCalc(){const b=opEl('op-body');if(!b)return;const ins=[...b.querySelectorAll('input.op-hin')];if(!ins.length)return;const by={};
-  ins.forEach(i=>{const v=opNum(i.value);(by[i.dataset.hm]=by[i.dataset.hm]||[])[+i.dataset.h]=v;});
-  Object.entries(by).forEach(([code,a])=>{const t=b.querySelector(`input.op-hsum[data-m="${CSS.escape(code)}"]`);if(!t)return;const any=a.some(v=>v!=null&&v!==0);if(!any&&t.dataset.old==='1')return;const sm=a.reduce((x,v)=>x+(v||0),0);t.value=String(Math.round(sm*1000)/1000);});
-  const gm=opMeters.filter(m=>dpcIsGross(m)&&by[m.code]);let gt=0,gn=0;
-  for(let h=0;h<24;h++){let x=0;gm.forEach(m=>{const v=by[m.code][h];if(v!=null)x+=v;});const c=b.querySelector(`.op-hg[data-h="${h}"]`);if(c)c.textContent=opFmt(x,1);gt+=x;gn++;}
-  const e=opEl('op-hgt');if(e)e.textContent=gn?opFmt(gt,1):'—';}
+    ${ro?'':'<div class="mr-note" style="margin:4px 2px 0">Type each unit\'s MWh and the <b>auxiliary consumption</b> per hour — empty means 0. Gross and net export are calculated. Enter moves down; you can paste a block copied from Excel or the DCS report.</div>'}`;}
+function opHrRead(){const b=opEl('op-body');const by={};if(!b)return by;b.querySelectorAll('input.op-hin').forEach(i=>{(by[i.dataset.hm]=by[i.dataset.hm]||Array(24).fill(0))[+i.dataset.h]=opNum(i.value)||0;});return by;}
+function opHrCalc(){const b=opEl('op-body');if(!b||!b.querySelector('input.op-hin'))return;const by=opHrRead();const r3=x=>String(Math.round(x*1000)/1000);
+  const setSum=(code,a)=>{const t=b.querySelector(`input.op-hsum[data-m="${CSS.escape(code)}"]`);if(!t)return;if(t.dataset.old==='1'&&!a.some(v=>v))return;t.value=r3(a.reduce((x,v)=>x+v,0));};
+  const gm=opMeters.filter(m=>dpcIsGross(m)&&by[m.code]);gm.forEach(m=>setSum(m.code,by[m.code]));
+  const gH=Array.from({length:24},(_,h)=>gm.reduce((x,m)=>x+by[m.code][h],0));const aH=by.AUX||Array(24).fill(0);const nH=gH.map((g,h)=>Math.round((g-aH[h])*1000)/1000);
+  gH.forEach((g,h)=>{const c=b.querySelector(`.op-hg[data-h="${h}"]`);if(c)c.textContent=opFmt(g,1);const n=b.querySelector(`.op-hn[data-h="${h}"]`);if(n)n.innerHTML=nH[h]<0?`<span class="op-bad">${opFmt(nH[h],1)}</span>`:opFmt(nH[h],1);});
+  const gt=gH.reduce((x,v)=>x+v,0),at=aH.reduce((x,v)=>x+v,0);const e=opEl('op-hgt');if(e)e.textContent=opFmt(gt,1);const ea=opEl('op-hat');if(ea)ea.textContent=opFmt(at,1);
+  if(by.AUX){const t=b.querySelector(`input.op-hsum[data-m="${CSS.escape(DPC_NET)}"]`);if(t&&!(t.dataset.old==='1'&&!aH.some(v=>v)&&!gH.some(v=>v)))t.value=r3(gt-at);}}
+// hours to save for one meter (empty = 0); net export = gross − auxiliary, hour by hour
+function opHrHours(code){const by=opHrRead();if(code===DPC_NET){if(!by.AUX)return undefined;const gm=opMeters.filter(m=>dpcIsGross(m)&&by[m.code]);return Array.from({length:24},(_,h)=>Math.round((gm.reduce((x,m)=>x+by[m.code][h],0)-by.AUX[h])*1000)/1000);}return by[code];}
 function opHrPaste(ev){const t=ev.target;if(!t.matches('input.op-hin'))return;const txt=(ev.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(txt.trim()))return;ev.preventDefault();
   const rows=txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split('\t'));const codes=[...new Set([...document.querySelectorAll('#op-body input.op-hin')].map(i=>i.dataset.hm))];
   const c0=codes.indexOf(t.dataset.hm),h0=+t.dataset.h;let n=0;
@@ -6844,10 +6853,10 @@ function opRenderMeters(){
     if(k==='power'&&H.length){const net=list.find(m=>m.code===DPC_NET),oth=list.filter(m=>!H.includes(m));
       return `<div class="mr-card op-lc op-lc-wide" id="op-c-${k}" data-g="${k}"><div class="op-lh"><b>${l}</b><span class="op-hsw"><button type="button" class="on">⏱ Hourly</button><button type="button" onclick="opHourlySet(false)">Day total</button></span>${sec?`<span>${sec}</span>`:''}</div>${opHrGrid(H,d,ro)}
         <table class="dpc-t"><tbody><tr class="tot"><td><b>Total gross generation</b> <span class="dpc-mu">MWh</span><small>sum of the units</small></td><td class="r hm" id="op-gy"></td><td></td><td class="r dpc-v" id="op-gt">—</td><td class="dpc-u">MWh</td></tr>
-        ${net?`<tr class="tot"><td><b>Auxiliary consumption</b> <span class="dpc-mu">%</span><small>gross − net export</small></td><td class="r hm"></td><td></td><td class="r dpc-v" id="op-aux">—</td><td class="dpc-u">%</td></tr>`:''}${oth.map(row).join('')}</tbody></table></div>`;}
+        ${net?`<tr class="tot"><td><b>Auxiliary consumption</b> <span class="dpc-mu">MWh · %</span><small>gross − net export</small></td><td class="r hm"></td><td></td><td class="r dpc-v" id="op-aux">—</td><td class="dpc-u"></td></tr>`:''}${oth.map(row).join('')}</tbody></table></div>`;}
     if(k==='power'){const g=list.filter(dpcIsGross),net=list.find(m=>m.code===DPC_NET),oth=list.filter(m=>!dpcIsGross(m)&&m!==net);
       body=g.map(row).join('')+(g.length?`<tr class="tot"><td><b>Total gross generation</b> <span class="dpc-mu">MWh</span><small>calculated</small></td><td class="r hm" id="op-gy"></td><td></td><td class="r dpc-v" id="op-gt">—</td><td class="dpc-u">MWh</td></tr>`:'')
-        +(net?row(net)+`<tr class="tot"><td><b>Auxiliary consumption</b> <span class="dpc-mu">%</span><small>gross − net export</small></td><td class="r hm"></td><td></td><td class="r dpc-v" id="op-aux">—</td><td class="dpc-u">%</td></tr>`:'')+oth.map(row).join('');}
+        +(net?row(net)+`<tr class="tot"><td><b>Auxiliary consumption</b> <span class="dpc-mu">MWh · %</span><small>gross − net export</small></td><td class="r hm"></td><td></td><td class="r dpc-v" id="op-aux">—</td><td class="dpc-u"></td></tr>`:'')+oth.map(row).join('');}
     else body=list.map(row).join('');
     return `<div class="mr-card op-lc" id="op-c-${k}" data-g="${k}"><div class="op-lh"><b>${l}</b>${k==='power'&&opHrMeters(list).length?'<span class="op-hsw"><button type="button" onclick="opHourlySet(true)">⏱ Hourly</button><button type="button" class="on">Day total</button></span>':''}${sec?`<span>${sec}</span>`:''}</div><table class="dpc-t"><tbody>${body}</tbody></table></div>`;};
   const stCard=ce.length?`<div class="mr-card op-lc" id="op-c-starts" data-g="starts"><div class="op-lh"><b>▶ Starts &amp; trips</b><span>Section 3.1.6 · hours come from Running Hours</span></div>
@@ -6895,7 +6904,8 @@ function opLogCalc(){
   const gross=dpcGross(opRd,act,d,day),gy=dpcGross(opRd,act,opAdd(d,-1));
   set('op-gt',gross!=null?opFmt(gross,1):'—');set('op-gy',gy!=null?opFmt(gy,1)+'<small>yesterday</small>':'');
   const nm=act.find(m=>m.code===DPC_NET);const nc=nm&&day(nm);const net=nc&&nc.v!=null&&nc.days===1?nc.v:null;const aux=gross>0&&net!=null?(gross-net)*100/gross:null;
-  set('op-aux',aux==null?'—':aux<0||aux>15?`<span class="op-bad">${opFmt(aux,2)}</span><small class="dpc-f bad">check gross / net</small>`:opFmt(aux,2));
+  const auxM=gross!=null&&net!=null?gross-net:null;
+  set('op-aux',aux==null?'—':(aux<0||aux>15?`<span class="op-bad">${opFmt(auxM,1)} MWh · ${opFmt(aux,2)}%</span><small class="dpc-f bad">check gross / net</small>`:`${opFmt(auxM,1)} MWh · ${opFmt(aux,2)}%`));
   const dsl=act.filter(m=>m.kind==='diesel');let used=null;dsl.forEach(m=>{const u=opUsed(day(m));if(u!=null)used=(used||0)+u;});
   const dm=act.find(m=>m.code==='DM');const dmc=dm&&day(dm);const dmv=dmc&&dmc.v!=null&&dmc.v>=0&&dmc.days===1?dmc.v:null;
   const h2=act.filter(m=>m.kind==='h2'&&m.mode!=='level');let hp=null;h2.forEach(m=>{const c=day(m);if(c&&c.v!=null&&c.v>=0)hp=(hp||0)+c.v;});
@@ -6904,10 +6914,10 @@ function opLogCalc(){
 }
 async function opSaveMeters(btn){
   const d=opDate;const rows=[];let bad=0;const now=new Date().toISOString(),who=currentUser?.name||'';
-  const hrOf=code=>{const ins=[...document.querySelectorAll(`#op-body input.op-hin[data-hm="${CSS.escape(code)}"]`)];if(!ins.length)return undefined;const a=Array(24).fill(0);ins.forEach(i=>{const v=opNum(i.value);a[+i.dataset.h]=v==null?0:v;});return a;};
+  const hrOf=code=>opHrHours(code);
   document.querySelectorAll('#op-body input.op-in[data-m]').forEach(i=>{const code=i.dataset.m;const hrs=hrOf(code);
     if(hrs!==undefined){const old=opMHours(code,d);if(old&&JSON.stringify(hrs)===JSON.stringify(old.map(v=>v==null?0:+v)))return;
-      if(!old&&opMReading(code,d)!=null&&hrs.every(v=>!v))return;
+      if(!old&&opMReading(code,d)!=null&&(code===DPC_NET?Object.values(opHrRead()).every(a=>a.every(v=>!v)):hrs.every(v=>!v)))return;
       const v=Math.round(hrs.reduce((x,y)=>x+(y||0),0)*1000)/1000;
       rows.push({meter_code:code,reading_date:d,value:v,hours:hrs,updated_by:who,updated_at:now});return;}
     const v=opNum(i.value);if(v==null||v===opMReading(code,d))return;const m=opMeters.find(x=>x.code===code);const p=opMLastBefore(code,d);if(m&&m.mode==='totalizer'&&p&&v<opNum(p.value))bad++;
@@ -7010,7 +7020,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261129-1440';
+const APP_BUILD='20261129-1510';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

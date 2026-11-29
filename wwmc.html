@@ -6597,7 +6597,7 @@ function opHourlySet(on){if(opDirty&&!confirm('You have unsaved changes. Switch 
 function opHrMeters(list){return list.filter(m=>m.mode==='daily'&&(dpcIsGross(m)||m.code===DPC_NET));}
 function opHrShort(m){return m.name.replace(/\s*(generation|gross|export)$/i,'').replace(/^net\s*/i,'Net ').trim()||m.code;}
 function opHrGrid(H,d,ro){const p2=n=>String(n).padStart(2,'0');const hv=H.map(m=>opMHours(m.code,d)||[]);const G=H.filter(dpcIsGross);
-  const cell=(m,j,h)=>{const v=hv[j][h];return ro?`<td class="r">${v!=null?opFmt(v,1):'·'}</td>`:`<td><input class="op-hin" inputmode="decimal" data-hm="${escapeHtml(m.code)}" data-h="${h}" value="${v!=null?v:''}" aria-label="${escapeHtml(opHrShort(m))} hour ${h+1}"></td>`;};
+  const cell=(m,j,h)=>{const v=hv[j][h];return ro?`<td class="r">${v!=null?opFmt(v,1):'·'}</td>`:`<td><input class="op-hin" inputmode="decimal" data-hm="${escapeHtml(m.code)}" data-h="${h}" value="${v!=null&&v!==0?v:''}" placeholder="0" aria-label="${escapeHtml(opHrShort(m))} hour ${h+1}"></td>`;};
   const old=H.filter(m=>opMReading(m.code,d)!=null&&!opMHours(m.code,d));
   return `<div class="op-hrw"><table class="op-hr-t"><thead><tr><th>Hour</th>${H.map(m=>`<th class="${m.code===DPC_NET?'net':''}">${escapeHtml(opHrShort(m))}<small>MWh</small></th>`).join('')}${G.length?'<th class="g">Gross<small>MWh</small></th>':''}</tr></thead>
     <tbody>${Array.from({length:24},(_,h)=>`<tr><td class="hr">${p2(h)}–${p2(h+1)}</td>${H.map((m,j)=>cell(m,j,h)).join('')}${G.length?`<td class="r g op-hg" data-h="${h}"></td>`:''}</tr>`).join('')}</tbody>
@@ -6606,9 +6606,9 @@ function opHrGrid(H,d,ro){const p2=n=>String(n).padStart(2,'0');const hv=H.map(m
     ${ro?'':'<div class="mr-note" style="margin:4px 2px 0">Enter moves down to the next hour. You can paste a block copied from Excel or the DCS report into any box.</div>'}`;}
 function opHrCalc(){const b=opEl('op-body');if(!b)return;const ins=[...b.querySelectorAll('input.op-hin')];if(!ins.length)return;const by={};
   ins.forEach(i=>{const v=opNum(i.value);(by[i.dataset.hm]=by[i.dataset.hm]||[])[+i.dataset.h]=v;});
-  Object.entries(by).forEach(([code,a])=>{const t=b.querySelector(`input.op-hsum[data-m="${CSS.escape(code)}"]`);if(!t)return;const any=a.some(v=>v!=null);if(any){const sm=a.reduce((x,v)=>x+(v||0),0);t.value=String(Math.round(sm*1000)/1000);}else if(t.dataset.hadh==='1')t.value='';});
+  Object.entries(by).forEach(([code,a])=>{const t=b.querySelector(`input.op-hsum[data-m="${CSS.escape(code)}"]`);if(!t)return;const any=a.some(v=>v!=null&&v!==0);if(!any&&t.dataset.old==='1')return;const sm=a.reduce((x,v)=>x+(v||0),0);t.value=String(Math.round(sm*1000)/1000);});
   const gm=opMeters.filter(m=>dpcIsGross(m)&&by[m.code]);let gt=0,gn=0;
-  for(let h=0;h<24;h++){let x=null;gm.forEach(m=>{const v=by[m.code][h];if(v!=null)x=(x||0)+v;});const c=b.querySelector(`.op-hg[data-h="${h}"]`);if(c)c.textContent=x==null?'':opFmt(x,1);if(x!=null){gt+=x;gn++;}}
+  for(let h=0;h<24;h++){let x=0;gm.forEach(m=>{const v=by[m.code][h];if(v!=null)x+=v;});const c=b.querySelector(`.op-hg[data-h="${h}"]`);if(c)c.textContent=opFmt(x,1);gt+=x;gn++;}
   const e=opEl('op-hgt');if(e)e.textContent=gn?opFmt(gt,1):'—';}
 function opHrPaste(ev){const t=ev.target;if(!t.matches('input.op-hin'))return;const txt=(ev.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(txt.trim()))return;ev.preventDefault();
   const rows=txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split('\t'));const codes=[...new Set([...document.querySelectorAll('#op-body input.op-hin')].map(i=>i.dataset.hm))];
@@ -6871,7 +6871,7 @@ function opRenderMeters(){
     <details class="op-mv"><summary>📅 ${escapeHtml(mrMonthLabel(month,true))} — month view (every day, totals)</summary>${grid(by('power'),'power (MWh)')}${grid(by('diesel').concat(by('fuel')),'diesel')}${grid(by('water'),'water')}${grid(by('h2'),'hydrogen')}${grid(by('level'),'tank levels (m)')}</details>`;
   opEl('op-body').querySelectorAll('input.op-in').forEach(i=>i.addEventListener('input',()=>{opDirty=true;i.classList.add('chg');if(i.dataset.m){const m=opMeters.find(x=>x.code===i.dataset.m);i.closest('tr').querySelector('.op-mc').innerHTML=opLogCell(m,opNum(i.value),opDate);}opLogCalc();opLogNav();const sb=opEl('op-savebar');if(sb){sb.classList.add('dirty');sb.querySelector('.st').textContent='Unsaved changes';}}));
   opEl('op-body').querySelectorAll('.op-lgrid input.op-in').forEach(i=>i.setAttribute('enterkeyhint','next'));
-  opEl('op-body').querySelectorAll('input.op-hsum').forEach(t=>{if(opMHours(t.dataset.m,d))t.dataset.hadh='1';});
+  opEl('op-body').querySelectorAll('input.op-hsum').forEach(t=>{if(!opMHours(t.dataset.m,d)&&opMReading(t.dataset.m,d)!=null)t.dataset.old='1';});
   opEl('op-body').querySelectorAll('input.op-hin').forEach(i=>{i.setAttribute('enterkeyhint','next');i.addEventListener('input',()=>{i.classList.add('chg');opHrChanged();});});
   {const b=opEl('op-body');if(!b._hp){b.addEventListener('paste',opHrPaste);b._hp=1;}}
   opHrCalc();
@@ -6904,10 +6904,11 @@ function opLogCalc(){
 }
 async function opSaveMeters(btn){
   const d=opDate;const rows=[];let bad=0;const now=new Date().toISOString(),who=currentUser?.name||'';
-  const hrOf=code=>{const ins=[...document.querySelectorAll(`#op-body input.op-hin[data-hm="${CSS.escape(code)}"]`)];if(!ins.length)return undefined;const a=Array(24).fill(null);ins.forEach(i=>{a[+i.dataset.h]=opNum(i.value);});return a.some(v=>v!=null)?a:null;};
+  const hrOf=code=>{const ins=[...document.querySelectorAll(`#op-body input.op-hin[data-hm="${CSS.escape(code)}"]`)];if(!ins.length)return undefined;const a=Array(24).fill(0);ins.forEach(i=>{const v=opNum(i.value);a[+i.dataset.h]=v==null?0:v;});return a;};
   document.querySelectorAll('#op-body input.op-in[data-m]').forEach(i=>{const code=i.dataset.m;const hrs=hrOf(code);
-    if(hrs!==undefined){const old=opMHours(code,d);if(JSON.stringify(hrs)===JSON.stringify(old||null))return;if(!hrs&&!old)return;
-      const v=hrs?Math.round(hrs.reduce((x,y)=>x+(y||0),0)*1000)/1000:null;if(v==null){rows.push({meter_code:code,reading_date:d,value:opMReading(code,d),hours:null,updated_by:who,updated_at:now});return;}
+    if(hrs!==undefined){const old=opMHours(code,d);if(old&&JSON.stringify(hrs)===JSON.stringify(old.map(v=>v==null?0:+v)))return;
+      if(!old&&opMReading(code,d)!=null&&hrs.every(v=>!v))return;
+      const v=Math.round(hrs.reduce((x,y)=>x+(y||0),0)*1000)/1000;
       rows.push({meter_code:code,reading_date:d,value:v,hours:hrs,updated_by:who,updated_at:now});return;}
     const v=opNum(i.value);if(v==null||v===opMReading(code,d))return;const m=opMeters.find(x=>x.code===code);const p=opMLastBefore(code,d);if(m&&m.mode==='totalizer'&&p&&v<opNum(p.value))bad++;
     rows.push({meter_code:code,reading_date:d,value:v,updated_by:who,updated_at:now});});
@@ -7009,7 +7010,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261129-1450';
+const APP_BUILD='20261129-1440';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

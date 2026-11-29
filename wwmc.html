@@ -423,6 +423,12 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .op-gc{display:inline-flex;align-items:center;gap:6px;border:1px solid #D6DCE5;background:#fff;border-radius:18px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:600;color:#1F3864;cursor:pointer}
 .op-gc span{font-size:11px;font-weight:800;color:#B45309;background:#FEF3C7;border-radius:10px;padding:1px 7px}.op-gc.ok{border-color:#86EFAC;background:#F0FDF4}.op-gc.ok span{background:#DCFCE7;color:#15803D}.op-gc.part span{background:#FEF3C7}.op-gc.opt span{background:#F1F5F9;color:#64748B}
 .op-lc{scroll-margin-top:170px}
+.op-lc-wide{grid-column:1/-1;min-width:0}.op-lc-wide .op-lh{flex-wrap:wrap;row-gap:6px}.op-hsw{display:inline-flex;border:1px solid #CBD5E1;border-radius:8px;overflow:hidden;margin-left:10px}.op-hsw button{border:0;background:#fff;font-size:12px;padding:4px 10px;cursor:pointer;color:#475569}.op-hsw button.on{background:#1F3864;color:#fff;cursor:default}
+.op-hrw{overflow:auto;max-height:560px;border:1px solid #E2E8F0;border-radius:10px;margin-top:8px}.op-hr-t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}.op-hr-t th,.op-hr-t td{padding:3px 4px;border-bottom:1px solid #F1F5F9;text-align:center}
+.op-hr-t thead th{position:sticky;top:0;background:#F8FAFC;z-index:1;font-weight:700;color:#1F3864;border-bottom:1px solid #CBD5E1}.op-hr-t th small{display:block;font-weight:500;color:#94A3B8;font-size:10.5px}
+.op-hr-t tfoot th{position:sticky;bottom:0;background:#EEF2F7;border-top:2px solid #1F3864;z-index:1;color:#1F3864;font-weight:700;font-size:12px}.op-hr-t tfoot th:first-child{text-align:left;padding-left:8px}.op-hr-t td.hr{color:#64748B;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12px}
+.op-hr-t input{width:100%;min-width:64px;box-sizing:border-box;text-align:right;padding:5px 6px;border:1px solid #E2E8F0;border-radius:6px;font:inherit;font-variant-numeric:tabular-nums}.op-hr-t input:focus{outline:2px solid #F59E0B;border-color:#F59E0B;background:#FFFBEB}.op-hr-t input.chg{background:#FFFBEB}
+.op-hr-t input.op-hsum{background:transparent;border:0;font-weight:700;color:#1F3864}.op-hr-t .g{background:#F8FAFC;font-weight:700;color:#1F3864;text-align:right;min-width:70px}.op-hr-t th.net{color:#0F766E}.op-hr-t tbody tr:hover td{background:#FAFAF9}
 .op-check{background:#fff;border:1px solid #E3E8EF;border-radius:14px;padding:12px 14px;margin:0 0 12px;display:grid;gap:8px}.op-ch-h{display:flex;justify-content:space-between;align-items:baseline}.op-ch-h b{font-size:15px;color:#0F2747}.op-ch-h span{font-size:12px;color:#6B7280}
 .op-step{display:flex;align-items:center;gap:12px;border:1px solid #E3E8EF;border-radius:11px;padding:10px 12px;cursor:pointer;transition:background .12s}.op-step:hover{background:#F8FAFD}
 .op-sn{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;background:#FEF3C7;color:#92400E}.op-step.part .op-sn{background:#DBEAFE;color:#1E40AF}.op-step.ok .op-sn{background:#DCFCE7;color:#15803D}
@@ -6584,6 +6590,32 @@ function opWorkCheck(dt){const w=opSet.work_hours||{};const d=dt||new Date();con
   const dayOk=(w.days||[0,1,2,3,4]).includes(d.getDay());const tOk=hm>=(w.from||'07:00')&&hm<=(w.to||'15:00');return {ok:dayOk&&tOk,dayOk,tOk,w};}
 // ── meters
 function opMReading(code,date){const r=opRd.find(x=>x.meter_code===code&&x.reading_date===date);return r?opNum(r.value):null;}
+function opMHours(code,date){const r=opRd.find(x=>x.meter_code===code&&x.reading_date===date);return r&&Array.isArray(r.hours)?r.hours:null;}
+// power generation can be typed hour by hour (24 values per unit); the day value is their sum
+let opHourly=(()=>{try{return localStorage.getItem('qas2_op_hourly')!=='0';}catch(e){return true;}})();
+function opHourlySet(on){if(opDirty&&!confirm('You have unsaved changes. Switch without saving?'))return;opDirty=false;opHourly=on;try{localStorage.setItem('qas2_op_hourly',on?'1':'0');}catch(e){}opDraw();}
+function opHrMeters(list){return list.filter(m=>m.mode==='daily'&&(dpcIsGross(m)||m.code===DPC_NET));}
+function opHrShort(m){return m.name.replace(/\s*(generation|gross|export)$/i,'').replace(/^net\s*/i,'Net ').trim()||m.code;}
+function opHrGrid(H,d,ro){const p2=n=>String(n).padStart(2,'0');const hv=H.map(m=>opMHours(m.code,d)||[]);const G=H.filter(dpcIsGross);
+  const cell=(m,j,h)=>{const v=hv[j][h];return ro?`<td class="r">${v!=null?opFmt(v,1):'·'}</td>`:`<td><input class="op-hin" inputmode="decimal" data-hm="${escapeHtml(m.code)}" data-h="${h}" value="${v!=null?v:''}" aria-label="${escapeHtml(opHrShort(m))} hour ${h+1}"></td>`;};
+  const old=H.filter(m=>opMReading(m.code,d)!=null&&!opMHours(m.code,d));
+  return `<div class="op-hrw"><table class="op-hr-t"><thead><tr><th>Hour</th>${H.map(m=>`<th class="${m.code===DPC_NET?'net':''}">${escapeHtml(opHrShort(m))}<small>MWh</small></th>`).join('')}${G.length?'<th class="g">Gross<small>MWh</small></th>':''}</tr></thead>
+    <tbody>${Array.from({length:24},(_,h)=>`<tr><td class="hr">${p2(h)}–${p2(h+1)}</td>${H.map((m,j)=>cell(m,j,h)).join('')}${G.length?`<td class="r g op-hg" data-h="${h}"></td>`:''}</tr>`).join('')}</tbody>
+    <tfoot><tr><th>Day</th>${H.map(m=>{const c=opMReading(m.code,d);return `<th class="r">${ro?(c!=null?opFmt(c,1):'—'):`<input class="op-in op-hsum" readonly tabindex="-1" data-m="${escapeHtml(m.code)}" value="${c!=null?c:''}" aria-label="${escapeHtml(m.name)} day total">`}</th>`;}).join('')}${G.length?'<th class="r g" id="op-hgt">—</th>':''}</tr></tfoot></table></div>
+    ${old.length&&!ro?`<div class="mr-note" style="margin:6px 2px 0">ℹ ${old.map(m=>escapeHtml(opHrShort(m))).join(', ')}: a day total was saved without hours. Typing hours replaces it with their sum.</div>`:''}
+    ${ro?'':'<div class="mr-note" style="margin:4px 2px 0">Enter moves down to the next hour. You can paste a block copied from Excel or the DCS report into any box.</div>'}`;}
+function opHrCalc(){const b=opEl('op-body');if(!b)return;const ins=[...b.querySelectorAll('input.op-hin')];if(!ins.length)return;const by={};
+  ins.forEach(i=>{const v=opNum(i.value);(by[i.dataset.hm]=by[i.dataset.hm]||[])[+i.dataset.h]=v;});
+  Object.entries(by).forEach(([code,a])=>{const t=b.querySelector(`input.op-hsum[data-m="${CSS.escape(code)}"]`);if(!t)return;const any=a.some(v=>v!=null);if(any){const sm=a.reduce((x,v)=>x+(v||0),0);t.value=String(Math.round(sm*1000)/1000);}else if(t.dataset.hadh==='1')t.value='';});
+  const gm=opMeters.filter(m=>dpcIsGross(m)&&by[m.code]);let gt=0,gn=0;
+  for(let h=0;h<24;h++){let x=null;gm.forEach(m=>{const v=by[m.code][h];if(v!=null)x=(x||0)+v;});const c=b.querySelector(`.op-hg[data-h="${h}"]`);if(c)c.textContent=x==null?'':opFmt(x,1);if(x!=null){gt+=x;gn++;}}
+  const e=opEl('op-hgt');if(e)e.textContent=gn?opFmt(gt,1):'—';}
+function opHrPaste(ev){const t=ev.target;if(!t.matches('input.op-hin'))return;const txt=(ev.clipboardData||window.clipboardData).getData('text');if(!/[\t\n]/.test(txt.trim()))return;ev.preventDefault();
+  const rows=txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split('\t'));const codes=[...new Set([...document.querySelectorAll('#op-body input.op-hin')].map(i=>i.dataset.hm))];
+  const c0=codes.indexOf(t.dataset.hm),h0=+t.dataset.h;let n=0;
+  rows.forEach((r,ri)=>r.forEach((v,ci)=>{const code=codes[c0+ci],h=h0+ri;if(code==null||h>23)return;const i=document.querySelector(`#op-body input.op-hin[data-hm="${CSS.escape(code)}"][data-h="${h}"]`);if(!i)return;const x=String(v).replace(/,/g,'').trim();i.value=x===''||isNaN(+x)?'':x;i.classList.add('chg');n++;}));
+  opHrChanged();showToast(n+' values pasted');}
+function opHrChanged(){opDirty=true;opHrCalc();opLogCalc();opLogNav();const sb=opEl('op-savebar');if(sb){sb.classList.add('dirty');sb.querySelector('.st').textContent='Unsaved changes';}}
 function opMLastBefore(code,date){let r=null;for(const x of opRd){if(x.meter_code===code&&x.reading_date<date)r=x;}return r;}
 function opMCons(m,date){const v=opMReading(m.code,date);if(v==null)return null;if(m.mode==='daily')return {v,days:1};const p=opMLastBefore(m.code,date);if(!p)return null;return {v:v-opNum(p.value),days:opDays(p.reading_date,date)};}
 // ── render shell
@@ -6808,11 +6840,16 @@ function opRenderMeters(){
       <td class="r op-mc dpc-v">${opLogCell(m,cur,d)}</td><td class="dpc-u">${escapeHtml(m.unit||'')}</td></tr>`;};
   const ce=opLogEquip();const od=opOpsOn(d)||{};const cn=od.counters||{};
   const card=([k,l,sec])=>{const list=act.filter(m=>opKindOf(m)===k);if(!list.length)return '';let body;
+    const H=k==='power'&&opHourly?opHrMeters(list):[];
+    if(k==='power'&&H.length){const net=list.find(m=>m.code===DPC_NET),oth=list.filter(m=>!H.includes(m));
+      return `<div class="mr-card op-lc op-lc-wide" id="op-c-${k}" data-g="${k}"><div class="op-lh"><b>${l}</b><span class="op-hsw"><button type="button" class="on">⏱ Hourly</button><button type="button" onclick="opHourlySet(false)">Day total</button></span>${sec?`<span>${sec}</span>`:''}</div>${opHrGrid(H,d,ro)}
+        <table class="dpc-t"><tbody><tr class="tot"><td><b>Total gross generation</b> <span class="dpc-mu">MWh</span><small>sum of the units</small></td><td class="r hm" id="op-gy"></td><td></td><td class="r dpc-v" id="op-gt">—</td><td class="dpc-u">MWh</td></tr>
+        ${net?`<tr class="tot"><td><b>Auxiliary consumption</b> <span class="dpc-mu">%</span><small>gross − net export</small></td><td class="r hm"></td><td></td><td class="r dpc-v" id="op-aux">—</td><td class="dpc-u">%</td></tr>`:''}${oth.map(row).join('')}</tbody></table></div>`;}
     if(k==='power'){const g=list.filter(dpcIsGross),net=list.find(m=>m.code===DPC_NET),oth=list.filter(m=>!dpcIsGross(m)&&m!==net);
       body=g.map(row).join('')+(g.length?`<tr class="tot"><td><b>Total gross generation</b> <span class="dpc-mu">MWh</span><small>calculated</small></td><td class="r hm" id="op-gy"></td><td></td><td class="r dpc-v" id="op-gt">—</td><td class="dpc-u">MWh</td></tr>`:'')
         +(net?row(net)+`<tr class="tot"><td><b>Auxiliary consumption</b> <span class="dpc-mu">%</span><small>gross − net export</small></td><td class="r hm"></td><td></td><td class="r dpc-v" id="op-aux">—</td><td class="dpc-u">%</td></tr>`:'')+oth.map(row).join('');}
     else body=list.map(row).join('');
-    return `<div class="mr-card op-lc" id="op-c-${k}" data-g="${k}"><div class="op-lh"><b>${l}</b>${sec?`<span>${sec}</span>`:''}</div><table class="dpc-t"><tbody>${body}</tbody></table></div>`;};
+    return `<div class="mr-card op-lc" id="op-c-${k}" data-g="${k}"><div class="op-lh"><b>${l}</b>${k==='power'&&opHrMeters(list).length?'<span class="op-hsw"><button type="button" onclick="opHourlySet(true)">⏱ Hourly</button><button type="button" class="on">Day total</button></span>':''}${sec?`<span>${sec}</span>`:''}</div><table class="dpc-t"><tbody>${body}</tbody></table></div>`;};
   const stCard=ce.length?`<div class="mr-card op-lc" id="op-c-starts" data-g="starts"><div class="op-lh"><b>▶ Starts &amp; trips</b><span>Section 3.1.6 · hours come from Running Hours</span></div>
     <table class="dpc-t op-st"><thead><tr><th>Equipment</th><th class="r">Starts</th><th class="r">Trips</th></tr></thead><tbody>${ce.map(e=>{const v=cn[e.code]||{};const f=x=>ro?(v[x]!=null?v[x]:'—'):`<input class="op-in op-ct" inputmode="numeric" data-e="${escapeHtml(e.code)}" data-x="${x}" value="${v[x]!=null&&v[x]!==0?v[x]:''}" placeholder="0" aria-label="${escapeHtml(e.code)} ${x==='s'?'starts':'trips'}">`;
       return `<tr><td><b>${escapeHtml(e.code)}</b><small>${escapeHtml(e.name||'')}</small></td><td class="r">${f('s')}</td><td class="r">${f('t')}</td></tr>`;}).join('')}</tbody></table></div>`:'';
@@ -6834,11 +6871,17 @@ function opRenderMeters(){
     <details class="op-mv"><summary>📅 ${escapeHtml(mrMonthLabel(month,true))} — month view (every day, totals)</summary>${grid(by('power'),'power (MWh)')}${grid(by('diesel').concat(by('fuel')),'diesel')}${grid(by('water'),'water')}${grid(by('h2'),'hydrogen')}${grid(by('level'),'tank levels (m)')}</details>`;
   opEl('op-body').querySelectorAll('input.op-in').forEach(i=>i.addEventListener('input',()=>{opDirty=true;i.classList.add('chg');if(i.dataset.m){const m=opMeters.find(x=>x.code===i.dataset.m);i.closest('tr').querySelector('.op-mc').innerHTML=opLogCell(m,opNum(i.value),opDate);}opLogCalc();opLogNav();const sb=opEl('op-savebar');if(sb){sb.classList.add('dirty');sb.querySelector('.st').textContent='Unsaved changes';}}));
   opEl('op-body').querySelectorAll('.op-lgrid input.op-in').forEach(i=>i.setAttribute('enterkeyhint','next'));
+  opEl('op-body').querySelectorAll('input.op-hsum').forEach(t=>{if(opMHours(t.dataset.m,d))t.dataset.hadh='1';});
+  opEl('op-body').querySelectorAll('input.op-hin').forEach(i=>{i.setAttribute('enterkeyhint','next');i.addEventListener('input',()=>{i.classList.add('chg');opHrChanged();});});
+  {const b=opEl('op-body');if(!b._hp){b.addEventListener('paste',opHrPaste);b._hp=1;}}
+  opHrCalc();
   {const b=opEl('op-body');if(!b._ek){b.addEventListener('keydown',opLogEnter);b._ek=1;}}
   opLogCalc();opLogNav();
 }
 // Enter jumps to the next box, so a whole day can be typed without the mouse
-function opLogEnter(e){if(e.key!=='Enter'||!e.target.matches('.op-lgrid input.op-in'))return;e.preventDefault();const L=[...document.querySelectorAll('#op-body .op-lgrid input.op-in')];const i=L.indexOf(e.target);if(L[i+1]){L[i+1].focus();L[i+1].select();}else e.target.blur();}
+function opLogEnter(e){if(e.key==='Enter'&&e.target.matches('input.op-hin')){e.preventDefault();const t=e.target;const nx=document.querySelector(`#op-body input.op-hin[data-hm="${CSS.escape(t.dataset.hm)}"][data-h="${+t.dataset.h+1}"]`);
+    if(nx){nx.focus();nx.select();}else{const codes=[...new Set([...document.querySelectorAll('#op-body input.op-hin')].map(i=>i.dataset.hm))];const c=codes[codes.indexOf(t.dataset.hm)+1];const f=c&&document.querySelector(`#op-body input.op-hin[data-hm="${CSS.escape(c)}"][data-h="0"]`);if(f){f.focus();f.select();}else t.blur();}return;}
+  if(e.key!=='Enter'||!e.target.matches('.op-lgrid input.op-in'))return;e.preventDefault();const L=[...document.querySelectorAll('#op-body .op-lgrid input.op-in:not([readonly])')];const i=L.indexOf(e.target);if(L[i+1]){L[i+1].focus();L[i+1].select();}else e.target.blur();}
 // progress per group: shows what is still missing for the day
 function opLogNav(){const nav=opEl('op-gnav');if(!nav)return;let tot=0,done=0;
   const chips=[...document.querySelectorAll('#op-body .op-lc[data-g]')].map(c=>{const g=c.dataset.g;const ins=[...c.querySelectorAll('input.op-in')];const st=g==='starts';
@@ -6861,7 +6904,12 @@ function opLogCalc(){
 }
 async function opSaveMeters(btn){
   const d=opDate;const rows=[];let bad=0;const now=new Date().toISOString(),who=currentUser?.name||'';
-  document.querySelectorAll('#op-body input.op-in[data-m]').forEach(i=>{const v=opNum(i.value);const code=i.dataset.m;if(v==null||v===opMReading(code,d))return;const m=opMeters.find(x=>x.code===code);const p=opMLastBefore(code,d);if(m&&m.mode==='totalizer'&&p&&v<opNum(p.value))bad++;
+  const hrOf=code=>{const ins=[...document.querySelectorAll(`#op-body input.op-hin[data-hm="${CSS.escape(code)}"]`)];if(!ins.length)return undefined;const a=Array(24).fill(null);ins.forEach(i=>{a[+i.dataset.h]=opNum(i.value);});return a.some(v=>v!=null)?a:null;};
+  document.querySelectorAll('#op-body input.op-in[data-m]').forEach(i=>{const code=i.dataset.m;const hrs=hrOf(code);
+    if(hrs!==undefined){const old=opMHours(code,d);if(JSON.stringify(hrs)===JSON.stringify(old||null))return;if(!hrs&&!old)return;
+      const v=hrs?Math.round(hrs.reduce((x,y)=>x+(y||0),0)*1000)/1000:null;if(v==null){rows.push({meter_code:code,reading_date:d,value:opMReading(code,d),hours:null,updated_by:who,updated_at:now});return;}
+      rows.push({meter_code:code,reading_date:d,value:v,hours:hrs,updated_by:who,updated_at:now});return;}
+    const v=opNum(i.value);if(v==null||v===opMReading(code,d))return;const m=opMeters.find(x=>x.code===code);const p=opMLastBefore(code,d);if(m&&m.mode==='totalizer'&&p&&v<opNum(p.value))bad++;
     rows.push({meter_code:code,reading_date:d,value:v,updated_by:who,updated_at:now});});
   const cur=opOpsOn(d);const counters=JSON.parse(JSON.stringify((cur&&cur.counters)||{}));let cch=false;
   document.querySelectorAll('#op-body input.op-ct').forEach(i=>{const e=i.dataset.e,x=i.dataset.x;const v=opNum(i.value)||0;const o=counters[e]||{};if((o[x]||0)!==v){if(v)o[x]=v;else delete o[x];counters[e]=o;cch=true;}});
@@ -6870,7 +6918,8 @@ async function opSaveMeters(btn){
   if(bad&&!confirm(bad+' meter reading(s) are lower than the previous reading. Save anyway?'))return;
   if(btn){btn.disabled=true;btn.textContent='Saving…';}
   try{
-    if(rows.length){await sbUpsert('qas2_op_meter_readings',rows,'meter_code,reading_date');rows.forEach(r=>{const i=opRd.findIndex(x=>x.meter_code===r.meter_code&&x.reading_date===r.reading_date);if(i>=0)opRd[i]=r;else opRd.push(r);});opRd.sort((a,b)=>a.reading_date.localeCompare(b.reading_date));}
+    if(rows.length){try{await sbUpsert('qas2_op_meter_readings',rows,'meter_code,reading_date');}
+      catch(e){if(!/hours/i.test(e.message)||!rows.some(r=>'hours' in r))throw e;rows.forEach(r=>delete r.hours);await sbUpsert('qas2_op_meter_readings',rows,'meter_code,reading_date');showToast('Day totals saved. To keep the hourly values too, run qas2_hourly_power_setup.sql in Supabase once.','error');}rows.forEach(r=>{const i=opRd.findIndex(x=>x.meter_code===r.meter_code&&x.reading_date===r.reading_date);if(i>=0)opRd[i]=r;else opRd.push(r);});opRd.sort((a,b)=>a.reading_date.localeCompare(b.reading_date));}
     if(cch){const row={report_date:d,counters,updated_by:who,updated_at:now};if(!cur)row.power={};await sbUpsert('qas2_mr_ops_daily',[row],'report_date');if(cur)cur.counters=counters;else opOps.push({report_date:d,counters,power:{}});}
     await opFeedMonthly(d);const nx=opAdd(d,1);if(nx<=opToday()&&opRd.some(x=>x.reading_date===nx))await opFeedMonthly(nx);
     const ch=await opApplyMonthly(d.slice(0,7));
@@ -6960,7 +7009,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261124-1640';
+const APP_BUILD='20261129-1450';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

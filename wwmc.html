@@ -1745,7 +1745,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
         <div class="field"><label for="drb-period">Period shown on the report</label><input id="drb-period" type="text" placeholder="e.g. 08 Nov 2026"></div>
       </div>
       <fieldset><legend>Which reports</legend><div id="drb-scope"></div></fieldset>
-      <fieldset><legend>What to include</legend><div id="drb-sections" class="drb-cols"></div><div class="drb-msm">🏁 Milestones period <select id="drb-ms-mode" onchange="try{localStorage.setItem('qas2_drb_ms',this.value)}catch(e){}"><option value="since">Since the last daily report — includes weekends &amp; days off</option><option value="dates">Only the report date(s)</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div></fieldset>
+      <fieldset><legend>What to include</legend><div id="drb-sections" class="drb-cols"></div><div class="drb-msm">⚡🏁 Trips, events &amp; milestones — period <select id="drb-ms-mode" onchange="try{localStorage.setItem('qas2_drb_ms',this.value)}catch(e){}"><option value="since">Since the last daily report — includes weekends &amp; days off</option><option value="dates">Only the report date(s)</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div></fieldset>
       <fieldset><legend>Punch List</legend>
         <label class="drb-opt"><input type="checkbox" id="drb-pl-on" onchange="drpToggle()"> <b>Add a Punch List section</b> for the dates of these reports</label>
         <div id="drb-pl-wrap">
@@ -7237,7 +7237,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261129-1610';
+const APP_BUILD='20261129-1645';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -9045,7 +9045,7 @@ async function dpcPrintSection(dates,E,opts){
       L.forEach(x=>{Object.keys(tot).forEach(c=>{const r=O.find(o=>o.report_date===x);const v=((r&&r.counters)||{})[c]||{};const k=evCount(evs,x,c);if(k.s>(v.s||0))tot[c].s+=k.s-(v.s||0);if(k.t>(v.t||0))tot[c].t+=k.t-(v.t||0);});});
       Object.keys(tot).forEach(c=>{if(!tot[c].s&&!tot[c].t)delete tot[c];});
       const ks=Object.keys(tot);if(ks.length)parts.push(`<h4>Starts &amp; trips${single?'':' — period total'}</h4><table class="t pc"><thead><tr><th>Equipment</th><th class="r" style="width:18%">Starts</th><th class="r" style="width:18%">Trips</th></tr></thead><tbody>${ks.map(c=>`<tr><td>${E(eqName(c))}${eqName(c)!==c?' <small>'+E(c)+'</small>':''}</td><td class="r">${tot[c].s}</td><td class="r">${tot[c].t?'<b style="color:var(--neg)">'+tot[c].t+'</b>':'0'}</td></tr>`).join('')}</tbody></table>`);
-      if(EVL.length)parts.push(`<h4>Trips &amp; events</h4><table class="t pc"><thead><tr><th style="width:15%">When</th><th style="width:10%">Unit</th><th style="width:12%">Type</th><th>Cause</th><th style="width:15%">Back in service</th><th class="r" style="width:10%">Down</th></tr></thead><tbody>${EVL.map(e=>`<tr><td>${E(single?evTime(e.event_at):evWhen(e.event_at))}</td><td><b>${E(e.equipment||'Plant')}</b></td><td>${e.kind==='Trip'?'<b style="color:var(--neg)">Trip</b>':E(e.kind)}</td><td>${E(e.cause||'—')}${e.first_out?'<br><small>First-out: '+E(e.first_out)+'</small>':''}${e.notes?'<br><small>'+E(e.notes)+'</small>':''}</td><td>${e.kind==='Start-up'?'—':e.back_at?E(evDate(e.back_at)===evDate(e.event_at)?evTime(e.back_at):evWhen(e.back_at)):'<b style="color:var(--neg)">still out</b>'}</td><td class="r">${e.kind==='Start-up'?'':E(evDur(evDown(e)))}</td></tr>`).join('')}</tbody></table>`);}
+}
     // running hours
     if(want('hours')&&(hrs||[]).length){const H=hrs;const codes=[...new Set(H.map(h=>h.equip_code))];
       const on=(c,x)=>{const r=H.find(h=>h.equip_code===c&&h.reading_date===x);return r?opNum(r.hours):null;};
@@ -9063,7 +9063,7 @@ async function dpcPrintSection(dates,E,opts){
   }catch(e){console.warn('operations section',e.message);return null;}
 }
 // ── print / save builder ──
-const DRB_SECTIONS=[['summary','Summary (numbers at the top)',true],['activities','Activities',true],['achievements','Achievements',true],['milestones','🏁 Milestones (from Operations ▸ Events)',true],['issues','Issues & challenges',true],['plan','Plan for next working day',true],['photos','Photos',false],['tracker','Submission tracker (who reported)',false],['heatmap','System heat map (Plant Map template)',true]];
+const DRB_SECTIONS=[['summary','Summary (numbers at the top)',true],['activities','Activities',true],['achievements','Achievements',true],['events','⚡ Trips & events (from Operations ▸ Events)',true],['milestones','🏁 Milestones (from Operations ▸ Events)',true],['issues','Issues & challenges',true],['plan','Plan for next working day',true],['photos','Photos',false],['tracker','Submission tracker (who reported)',false],['heatmap','System heat map (Plant Map template)',true]];
 let drbIds=null,drCurrentList=[];
 const DRB_TPLS=[['corporate','Corporate','WWMC bordered header, document box'],['modern','Modern','Blue banner, soft cards'],['compact','Compact','Dense, fits more on one page'],['classic','Classic B&W','Black & white, printer friendly'],['plantmap','Plant Map','Plant schematic, day score, today vs yesterday']];
 function drShownIds(){return (drCurrentList||[]).map(r=>String(r.id));}
@@ -9195,6 +9195,17 @@ async function drbPrint(){
         ${systems.length?`<div class="chips">${systems.slice(0,24).map(s=>`<span>${E(s)}</span>`).join('')}${systems.length>24?`<span>+${systems.length-24} more</span>`:''}</div>`:''}`});
     }
     if(c.ops&&c.ops.length){prog('Adding plant operations…');const pc=await dpcPrintSection(dates,E,c.ops);if(pc)sections.push(pc);}
+    const evFrom=async()=>{const d0=dates[0],d1=dates[dates.length-1];let from=d0;
+        if(c.msMode==='since'){const pr=(await sbFetch(`qas2_daily_reports?select=report_date&report_date=lt.${d0}&order=report_date.desc&limit=1`))||[];from=pr[0]?opAdd(String(pr[0].report_date).slice(0,10),1):opAdd(d0,-7);if(from<opAdd(d0,-31))from=opAdd(d0,-31);}
+        else if(c.msMode==='7'||c.msMode==='30')from=opAdd(d1,-(+c.msMode)+1);return from;};
+    if(has('events')){try{const d0=dates[0],d1=dates[dates.length-1];const from=await evFrom();
+        const A=(await sbFetch(`qas2_op_events?select=*&deleted_at=is.null&kind=neq.Milestone&or=(and(event_at.gte.${from},event_at.lt.${opAdd(d1,1)}),and(back_at.gte.${from},back_at.lt.${opAdd(d1,1)}))&order=event_at.asc`))||[];
+        const inR=x=>{if(!x)return false;const y=evDate(x);return c.msMode==='dates'?dates.includes(y):y>=from&&y<=d1;};
+        const EL=A.filter(e=>e.kind!=='Milestone'&&(inR(e.event_at)||inR(e.back_at))).sort((a,b)=>new Date(a.event_at)-new Date(b.event_at));
+        const one=from===d1&&d0===d1;const wd=x=>new Date(evDate(x)+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});
+        if(EL.length){const tr=EL.filter(e=>e.kind==='Trip').length;const dn=EL.filter(e=>!['Start-up','Planned shutdown'].includes(e.kind)).reduce((a,e)=>a+(evDown(e)||0),0);const out=EL.filter(e=>['Trip','Forced shutdown','Planned shutdown'].includes(e.kind)&&!e.back_at).length;
+          sections.push({t:'Trips &amp; events'+(from<d0?' <small>'+E(fmtD(from))+' – '+E(fmtD(d1))+'</small>':''),cls:'evsec',h:`<div class="kpis">${'<div class="kpi'+(tr?' neg':'')+'"><b>'+tr+'</b><span>Trips</span></div>'}<div class="kpi"><b>${EL.length}</b><span>Events</span></div><div class="kpi"><b>${dn?E(evDur(dn)):'0'}</b><span>Unplanned downtime</span></div><div class="kpi${out?' neg':''}"><b>${out}</b><span>Still out of service</span></div></div>
+            <table class="t"><thead><tr><th style="width:15%">${one?'Time':'When'}</th><th style="width:11%">Unit</th><th style="width:12%">Type</th><th>Cause</th><th style="width:15%">Back in service</th><th style="width:9%;text-align:right">Down</th></tr></thead><tbody>${EL.map(e=>`<tr><td><b>${E(one?evTime(e.event_at):wd(e.event_at)+' '+evTime(e.event_at))}</b></td><td><b>${E(e.equipment||'Plant')}</b>${e.load_mw!=null?'<br><small style="color:var(--mute)">'+E(opFmt(e.load_mw,0))+' MW before</small>':''}</td><td>${e.kind==='Trip'?'<b style="color:var(--neg,#B91C1C)">Trip</b>':E(e.kind)}</td><td>${E(e.cause||'—')}${e.first_out?'<br><small style="color:var(--mute)">First-out: '+E(e.first_out)+'</small>':''}${e.notes?'<br><small style="color:var(--mute)">'+E(e.notes)+'</small>':''}${e.status&&e.kind!=='Start-up'?'<br><small style="color:var(--mute)">Status: '+E(e.status)+'</small>':''}</td><td>${e.kind==='Start-up'?'—':e.back_at?E(evDate(e.back_at)===evDate(e.event_at)&&one?evTime(e.back_at):wd(e.back_at)+' '+evTime(e.back_at)):'<b style="color:var(--neg,#B91C1C)">still out</b>'}</td><td style="text-align:right">${e.kind==='Start-up'?'':E(evDur(evDown(e)))}</td></tr>`).join('')}</tbody></table>`});}}catch(e){console.warn('events',e.message);}}
     if(has('milestones')){try{const d0=dates[0],d1=dates[dates.length-1];let from=d0;
         if(c.msMode==='since'){const pr=(await sbFetch(`qas2_daily_reports?select=report_date&report_date=lt.${d0}&order=report_date.desc&limit=1`))||[];from=pr[0]?opAdd(String(pr[0].report_date).slice(0,10),1):opAdd(d0,-7);if(from<opAdd(d0,-31))from=opAdd(d0,-31);}
         else if(c.msMode==='7'||c.msMode==='30')from=opAdd(d1,-(+c.msMode)+1);

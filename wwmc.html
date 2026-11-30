@@ -455,6 +455,7 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .evm-dot{flex:0 0 22px;height:22px;display:grid;place-items:center;background:#fff;color:#15803D;z-index:1}.evm-b{display:flex;flex-direction:column;gap:1px;min-width:0}.evm-b b{font-size:13.5px;color:#14532D}.evm-b span{font-size:12px;color:#64748B}.evm-b small{font-size:12px;color:#475569;line-height:1.4}
 @media (max-width:980px){.evx-grid{grid-template-columns:1fr}.evx-grid aside{position:static;order:-1}}
 @media (max-width:640px){.evx-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.evx-kpi div:last-child{grid-column:1/-1}.evx-kpi div{border-top:1px solid #EEF2F7}.evx{grid-template-columns:62px minmax(0,1fr)}.evx-s{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}.evx-t b{font-size:15px}.evx-f input,.evx-f select{min-width:0}}
+.mr-evb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-2px 0 8px}.mr-evb span{font-size:12px;color:#64748B}
 .ev-down{font-size:13px;color:#334155}.ev-ph{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.ev-pt{position:relative}.ev-pt img{width:84px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #E2E8F0}.ev-pt button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:20px;height:20px;background:#DC2626;color:#fff;cursor:pointer;line-height:20px;padding:0}
 .ev-dl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ev-dl div{border:1px solid #E2E8F0;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}.ev-dl div:hover{background:#F8FAFC}.ev-dl b{margin:0 4px}.ev-dl small{display:block;color:#64748B}
 @media (max-width:640px){.ev-k{grid-template-columns:1fr 1fr}.ev-f{grid-template-columns:1fr}}
@@ -7303,7 +7304,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261130-1125';
+const APP_BUILD='20261130-1140';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -7951,10 +7952,11 @@ function mrSectionCard(s){
   const head=`<div class="mr-sh"><span class="mr-no">${escapeHtml(s.no)}</span><b>${escapeHtml(s.t)}</b>${s.carry&&mrPrev?`<button type="button" class="mr-link" onclick="mrCopyPrev('${s.k}')">Copy from ${escapeHtml(mrMonthLabel(mrPrevMonth(mrMonth)))}</button>`:''}</div>`;
   if(s.type==='head'||s.type==='head2')return s.intro?`<div class="mr-card mr-headcard">${head}${mrTextEditor(s,mrIntroKey(s.k),true)}</div>`:`<div class="mr-gh">${escapeHtml(s.no)} ${escapeHtml(s.t)}</div>`;
   if(s.type==='auto')return `<div class="mr-card mr-auto">${head}${s.intro?mrTextEditor(s,mrIntroKey(s.k),true):''}<div class="mr-autonote">${mrAutoNote(s)}</div></div>`;
-  return `<div class="mr-card">${head}${s.intro?mrTextEditor(s,mrIntroKey(s.k),true):''}${s.type==='table'?mrTableEditor(s):mrTextEditor(s)}</div>`;
+  const evb=s.k==='ops_avail'&&mrCanEdit()?`<div class="mr-evb"><button type="button" class="mr-link" onclick="mrDraftAvail()">✨ Draft from Operations ▸ Events</button><span>outage hours per unit from the trips &amp; shutdowns log</span></div>`:'';
+  return `<div class="mr-card">${head}${evb}${s.intro?mrTextEditor(s,mrIntroKey(s.k),true):''}${s.type==='table'?mrTableEditor(s):mrTextEditor(s)}</div>`;
 }
 function mrAutoNote(s){
-  return {staff:`Filled automatically from the <a href="#" onclick="mrGo('staff');return false">Staff Register</a>.`,power:`Filled automatically from <a href="#" onclick="mrOpenLog();return false">Operations ▸ Daily Log</a>.`,counters:`Starts &amp; trips from <a href="#" onclick="mrOpenLog();return false">Operations ▸ Daily Log</a>, hours from Operations ▸ Running Hours.`,fg:`Filled automatically from <a href="#" onclick="mrOpenLog();return false">Operations ▸ Daily Log</a>.`,punch:'Filled automatically from the Punch List.',cr:`Filled automatically from the <a href="#" onclick="mrGo('cr');return false">CR Cases</a> register.`}[s.src]||'';
+  return {staff:`Filled automatically from the <a href="#" onclick="mrGo('staff');return false">Staff Register</a>.`,power:`Filled automatically from <a href="#" onclick="mrOpenLog();return false">Operations ▸ Daily Log</a>.`,counters:`Starts &amp; trips counted from <a href="#" onclick="switchTab('ops');opGo('events');return false">Operations ▸ Events</a> (the PDF also lists each trip with its cause and downtime); hours from Operations ▸ Running hours.`,fg:`Filled automatically from <a href="#" onclick="mrOpenLog();return false">Operations ▸ Daily Log</a>.`,punch:'Filled automatically from the Punch List.',cr:`Filled automatically from the <a href="#" onclick="mrGo('cr');return false">CR Cases</a> register.`}[s.src]||'';
 }
 function mrStepsRender(){
   const box=mrEl('mr-steps');if(!box)return;
@@ -8514,21 +8516,41 @@ function mrWeeks(month){
   for(let d=from;d<=to;d=drAddDays(d,1)){const wd=new Date(d+'T12:00:00').getDay();if(!cur||wd===0){if(cur)out.push(cur);cur=[d,d];}else cur[1]=d;}
   if(cur)out.push(cur);return out;
 }
+// ── Monthly report ⟷ Operations ▸ Events (trips, shutdowns, start-ups, milestones)
+let mrEvC={};
+async function mrMonthEvents(m){m=m||mrMonth;if(mrEvC[m]&&Date.now()-mrEvC[m].t<60000)return mrEvC[m].L;const r=mrRange(m);
+  let L=[];try{L=(await sbFetch(`qas2_op_events?select=*&deleted_at=is.null&or=(and(event_at.gte.${r.from},event_at.lt.${opAdd(r.to,1)}),and(back_at.gte.${r.from},back_at.lt.${opAdd(r.to,1)}))&order=event_at.asc`))||[];}catch(e){L=[];}
+  mrEvC[m]={t:Date.now(),L};return L;}
+function mrEvLine(e){const t=new Date(evDate(e.event_at)+'T12:00:00');const dd=t.getDate()+' '+t.toLocaleString('en-GB',{month:'short'});
+  if(e.kind==='Milestone')return `Milestone: ${e.cause||''} — ${e.equipment||'Plant'} (${dd}, ${evTime(e.event_at)})`;
+  if(e.kind==='Start-up')return `Start-up: ${e.equipment||'Plant'} synchronised on ${dd} at ${evTime(e.event_at)}${e.cause?' — '+e.cause:''}`;
+  const dn=evDown(e);return `${e.kind}: ${e.equipment||'Plant'} on ${dd} at ${evTime(e.event_at)} — ${String(e.cause||'cause under investigation').replace(/\s+/g,' ').replace(/\.$/,'')}${e.back_at?`; back in service ${evDate(e.back_at)===evDate(e.event_at)?'at '+evTime(e.back_at):'on '+new Date(evDate(e.back_at)+'T12:00:00').getDate()+' '+new Date(evDate(e.back_at)+'T12:00:00').toLocaleString('en-GB',{month:'short'})+' '+evTime(e.back_at)} (${evDur(dn)})`:'; still out of service at the time of reporting'}.`;}
+// 3.1.4 — availability loss per unit from the events
+async function mrDraftAvail(){const L=(await mrMonthEvents()).filter(e=>!['Milestone','Start-up'].includes(e.kind));const r=mrRange(mrMonth);
+  const ta=document.querySelector('.mr-ta[data-k="ops_avail"]');if(!ta)return;
+  if(!L.length){if(!confirm('No trips or shutdowns are logged in Operations ▸ Events for '+mrMonthLabel(mrMonth,true)+'. Write "No availability loss" ?'))return;if(ta.value.trim()&&!confirm('Replace the current text?'))return;ta.value='No unit availability loss was recorded during '+mrMonthLabel(mrMonth,true)+'.';mrGrow(ta);mrDirty=true;return;}
+  const clip=(a,b)=>{const s=Math.max(new Date(a),new Date(r.from+'T00:00:00')),e=Math.min(b?new Date(b):new Date(),new Date(opAdd(r.to,1)+'T00:00:00'));return Math.max(0,(e-s)/36e5);};
+  const by={};L.forEach(e=>{const u=e.equipment||'Plant';(by[u]=by[u]||[]).push(e);});
+  const out=Object.keys(by).sort().map(u=>{const A=by[u];const fo=A.filter(e=>e.kind!=='Planned shutdown'),pl=A.filter(e=>e.kind==='Planned shutdown');
+    const hF=fo.reduce((s,e)=>s+clip(e.event_at,e.back_at),0),hP=pl.reduce((s,e)=>s+clip(e.event_at,e.back_at),0);const tr=A.filter(e=>e.kind==='Trip').length;
+    return `${u} — ${tr?tr+' trip'+(tr>1?'s':'')+', ':''}unplanned outage ${evDur(hF)}${hP?', planned outage '+evDur(hP):''}:\n`+A.map(e=>'• '+mrEvLine(e)).join('\n');});
+  if(ta.value.trim()&&!confirm('Replace the current text with a draft from Operations ▸ Events?'))return;
+  ta.value=out.join('\n\n');mrGrow(ta);mrDirty=true;showToast('Draft ready — review it, then Save.');}
 async function mrDraftEvents(){
-  const reps=await mrMonthReports();
-  if(!reps.length){showToast('No daily reports in '+mrMonthLabel(mrMonth)+'.','error');return;}
+  const reps=await mrMonthReports();const EVM=await mrMonthEvents();
+  if(!reps.length&&!EVM.length){showToast('No daily reports or events in '+mrMonthLabel(mrMonth)+'.','error');return;}
   const lab=d=>{const x=new Date(d+'T12:00:00');return x.getDate()+' '+x.toLocaleString('en-GB',{month:'long',year:'numeric'});};
   const parts=[];
   mrWeeks(mrMonth).forEach(([a,b])=>{a=String(a);b=String(b);
-    const rs=reps.filter(r=>{const d=String(r.report_date).slice(0,10);return d>=a&&d<=b;});if(!rs.length)return;
-    const ds=rs.map(r=>String(r.report_date).slice(0,10)).sort();a=ds[0];b=ds[ds.length-1];
-    const seen=new Set();const lines=[];
+    const rs=reps.filter(r=>{const d=String(r.report_date).slice(0,10);return d>=a&&d<=b;});const evw=EVM.filter(e=>{const d=evDate(e.event_at);return d>=a&&d<=b;});if(!rs.length&&!evw.length)return;
+    const ds=rs.map(r=>String(r.report_date).slice(0,10)).concat(evw.map(e=>evDate(e.event_at))).sort();a=ds[0];b=ds[ds.length-1];
+    const seen=new Set();const lines=evw.filter(e=>e.kind==='Milestone').map(e=>({tag:'Milestone',txt:mrEvLine(e).replace(/^Milestone: /,'')})).concat(evw.filter(e=>e.kind!=='Milestone').map(e=>({tag:'Event',txt:mrEvLine(e)})));
     rs.forEach(r=>{(drParseItems(r)||[]).forEach(x=>{const key=(x.sys+'|'+x.act).toLowerCase();if(seen.has(key))return;seen.add(key);
       const tag={'Completed':'Completed','In progress':'Ongoing','On hold':'On hold','Planned':'Planned'}[x.st]||'Completed';lines.push({tag,txt:(x.sys?x.sys+' — ':'')+x.act});});
       if(!(drParseItems(r)||[]).length&&r.content&&r.content!=='–'){const t=String(r.content).replace(/\s+/g,' ').trim();const key=t.toLowerCase().slice(0,80);if(!seen.has(key)){seen.add(key);lines.push({tag:'Completed',txt:t.slice(0,300)});}}
       if(r.achievements&&r.achievements!=='None reported'){const t=String(r.achievements).trim();if(!seen.has(t.toLowerCase())){seen.add(t.toLowerCase());lines.push({tag:'Achievement',txt:t});}}});
-    const order={'Achievement':0,'Completed':1,'Ongoing':2,'On hold':3,'Planned':4};lines.sort((x,y)=>order[x.tag]-order[y.tag]);
-    parts.push((a===b?lab(a):(new Date(a+'T12:00:00').getDate()+' ~ '+lab(b)))+'\n'+lines.slice(0,14).map(l=>'• '+l.tag+': '+l.txt).join('\n'));
+    const order={'Milestone':-2,'Event':-1,'Achievement':0,'Completed':1,'Ongoing':2,'On hold':3,'Planned':4};lines.sort((x,y)=>order[x.tag]-order[y.tag]);
+    parts.push((a===b?lab(a):(new Date(a+'T12:00:00').getDate()+' ~ '+lab(b)))+'\n'+lines.slice(0,18).map(l=>'• '+(l.tag==='Event'?'':l.tag+': ')+l.txt).join('\n'));
   });
   const ta=document.querySelector('.mr-ta[data-k="ops_events"]');
   if(ta.value.trim()&&!confirm('Replace the current text with a new draft from the daily reports?'))return;
@@ -8538,7 +8560,8 @@ async function mrDraftExec(){
   const reps=await mrMonthReports();const T=await fetchAllTickets(false)||[];const {from,to}=mrRange(mrMonth);const s=drpStats(T,from,to);
   const items=reps.flatMap(r=>drParseItems(r)||[]);const done=items.filter(x=>x.st==='Completed');
   const sys=[...new Set(items.map(x=>x.sys).filter(Boolean))].slice(0,8);
-  const ach=[...new Set(reps.map(r=>r.achievements).filter(a=>a&&a!=='None reported'))].slice(0,6);
+  const EVM=await mrMonthEvents();const msL=EVM.filter(e=>e.kind==='Milestone').map(e=>mrEvLine(e).replace(/^Milestone: /,''));
+  const ach=[...new Set(msL.concat(reps.map(r=>r.achievements).filter(a=>a&&a!=='None reported')))].slice(0,8);
   const txt=`During ${mrMonthLabel(mrMonth,true)}, Qassim-2 O&M readiness activities continued in support of commissioning and the Initial Commercial Operation Date (ICOD).${sys.length?' The O&M team focused on '+sys.join(', ')+'.':''}\n\nHSE performance remained satisfactory, with no Lost Time Injuries (LTIs) reported during the month.\n\nKey achievements during the month included:\n${(ach.length?ach:done.slice(0,6).map(x=>(x.sys?x.sys+': ':'')+x.act)).map(a=>'• '+a).join('\n')}\n\n${reps.length} daily reports recorded ${items.length} activities (${done.length} completed). On the Punch List, ${s.raised.length} points were raised and ${s.closed.length} closed during the month, with ${s.openAt.length} open at month end.`;
   const ta=document.querySelector('.mr-ta[data-k="exec"]');
   if(ta.value.trim()&&!confirm('Replace the current text with a new draft?'))return;
@@ -8865,7 +8888,7 @@ async function mrPrint(theme,win,glance){
     const dl=dd=>{const x=new Date(dd+'T12:00:00');return x.getDate()+'.'+x.toLocaleString('en-GB',{month:'short'})+'.'+x.getFullYear();};
     const pTot={};const powerRows=dates.map(dd=>{const p=(opsBy[dd]||{}).power||{};const o={date:dl(dd)};MR_UNITS.forEach(u=>{const n=mrNum(p[u]);o[u]=n==null?'-':mrFmt(n);if(n!=null)pTot[u]=(pTot[u]||0)+n;});return o;});
     const pAll=Object.values(pTot).reduce((a,b)=>a+b,0);
-    const counters=await mrCounterSummary(mrMonth);
+    const counters=await mrCounterSummary(mrMonth);const mEv=(await mrMonthEvents()).filter(e=>!['Milestone','Start-up'].includes(e.kind));
     const fgRows=dates.map(dd=>{const r=opsBy[dd]||{};return {date:dl(dd),p:r.fg_pressure!=null?mrFmt(mrNum(r.fg_pressure),2):'-',f:r.fg_flow!=null?mrFmt(mrNum(r.fg_flow),0):'-',c:r.fg_consumption!=null?mrFmt(mrNum(r.fg_consumption),0):'-'};});
     const fgP=mrOps.map(r=>mrNum(r.fg_pressure)).filter(x=>x!=null),fgC=mrOps.map(r=>mrNum(r.fg_consumption)).filter(x=>x!=null),fgF=mrOps.map(r=>mrNum(r.fg_flow)).filter(x=>x!=null);
     const T=await fetchAllTickets(false)||[];const ps=drpStats(T,'0000-01-01',to);const pm=drpStats(T,from,to);
@@ -8884,7 +8907,7 @@ async function mrPrint(theme,win,glance){
         case 'hr_recruit':inner=intro+tbl([['pos','Position',30],['emp','Employee',28],['status','Status',18],['exp','Expected Joining',24]],staffRows);break;
         case 'hr_onboard':inner=intro+tbl(s.cols,onboard);break;
         case 'ops_power':inner=tbl([['date','Dates',20],...MR_UNITS.map(u=>[u,u,16,'c'])],powerRows,{dense:true,cap:ML+' - GTGs Power Production (MWh)',foot:`<tfoot><tr><th colspan="3">GTGs Total Power Generated:</th><th colspan="3" class="c">${pAll?mrFmt(pAll)+' MWh':'-'}</th></tr></tfoot>`});break;
-        case 'ops_counters':inner=tbl([['code','Unit/Equipment',26,'c'],['s','No. Start',14,'c'],['t','No. Trip',14,'c'],['h','Monthly RHR',18,'c'],['tot','Total RHR on '+new Date(to+'T12:00:00').getDate()+' '+M,28,'c']],counters.map(c=>({code:c.code,s:c.s||'-',t:c.t||'-',h:c.h?mrFmt(c.h):'-',tot:c.tot?mrFmt(c.tot):'-'})),{cap:ML+' - Monthly Equipment Counters'});break;
+        case 'ops_counters':inner=tbl([['code','Unit/Equipment',26,'c'],['s','No. Start',14,'c'],['t','No. Trip',14,'c'],['h','Monthly RHR',18,'c'],['tot','Total RHR on '+new Date(to+'T12:00:00').getDate()+' '+M,28,'c']],counters.map(c=>({code:c.code,s:c.s||'-',t:c.t||'-',h:c.h?mrFmt(c.h):'-',tot:c.tot?mrFmt(c.tot):'-'})),{cap:ML+' - Monthly Equipment Counters'});inner+=mEv.length?tbl([['w','Date / time',16],['u','Unit',11,'c'],['k','Event',13],['c','Cause',36],['b','Back in service',14],['d','Downtime',10,'c']],mEv.map(e=>({w:dl(evDate(e.event_at))+' '+evTime(e.event_at),u:e.equipment||'Plant',k:e.kind,c:(e.cause||'—')+(e.first_out?' (first-out: '+e.first_out+')':''),b:e.back_at?dl(evDate(e.back_at))+' '+evTime(e.back_at):'Still out',d:e.back_at?evDur(evDown(e)):'—'})),{cap:ML+' - Trips & Shutdowns'}):'';break;
         case 'ops_fg':inner=tbl([['date','DATE',22,'c'],['p','Fuel Gas Pressure (barg)',24,'c'],['f','Daily Flow (SCFM)',22,'c'],['c','Daily Consumption (Sm³/day)',32,'c']],fgRows,{dense:true,cap:ML+' - Fuel Gas Consumption',foot:`<tfoot><tr><th>Total / Average</th><th class="c">${fgP.length?'avg '+mrFmt(fgP.reduce((a,b)=>a+b,0)/fgP.length,2):'-'}</th><th class="c">${fgF.length?'avg '+mrFmt(fgF.reduce((a,b)=>a+b,0)/fgF.length,0):'-'}</th><th class="c">${fgC.length?mrFmt(fgC.reduce((a,b)=>a+b,0),0):'-'}</th></tr></tfoot>`});break;
         case 'ops_fo':inner=tbl(s.cols,fo,{dash:true});break;
         case 'doc_sop':inner=intro+tbl(s.cols,withTotal(Array.isArray(d[s.k])?d[s.k]:[],['prog','prep']),{dash:true,cap:'Standard Operating Procedures (SOPs)'});break;

@@ -7419,7 +7419,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261130-1630';
+const APP_BUILD='20261130-1630b';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -7932,6 +7932,9 @@ const mrFmt=(n,d=1)=>n==null?'-':(Math.round(n*Math.pow(10,d))/Math.pow(10,d)).t
 const mrCanEdit=()=>typeof isSupervisor==='function'&&isSupervisor();
 
 async function sbUpsert(table,rows,onConflict){
+  // the database refuses a batch whose rows have different columns ("All object keys must match") — send each shape on its own
+  if(Array.isArray(rows)&&rows.length>1){const sig=o=>Object.keys(o).sort().join(',');const g=new Map();rows.forEach(o=>{const k=sig(o);if(!g.has(k))g.set(k,[]);g.get(k).push(o);});
+    if(g.size>1){let out=[];for(const part of g.values()){const t=await sbUpsert(table,part,onConflict);if(Array.isArray(t))out=out.concat(t);}return out;}}
   const r=await fetch(SB_URL+'/rest/v1/'+table+'?on_conflict='+encodeURIComponent(onConflict),{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(rows)});
   if(!r.ok)throw new Error(await r.text());
   const t=r.status===204?null:await r.json();

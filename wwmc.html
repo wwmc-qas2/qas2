@@ -7259,7 +7259,7 @@ async function opApplyMonthly(month){
       if(any&&JSON.stringify(base)!==JSON.stringify(data[sec])){data[sec]=base;changed.push(MR_BY[sec].no);}};
     const f=(n,d)=>n==null?'':String(Math.round(n*Math.pow(10,d))/Math.pow(10,d));
     merge('ops_fo','item',OP_FO_MAP,m=>{const L=inMonth(m.code);if(!L.length)return null;const before=dpcPrev(R,m.code,r.from);const start=before||L[0];let used=0;
-      L.forEach(x=>{const c=opMDay(R,m,x.reading_date);const u=opUsed(c);if(u)used+=u;});const dq=m.unit==='mm'?0:3;return {last:f(opNum(start.value),dq),new:f(opNum(L[L.length-1].value),dq),cons:f(used,dq)};});
+      L.forEach(x=>{const c=opMDay(R,m,x.reading_date);const u=opUsed(c);if(u)used+=u;});const dq=m.unit==='mm'?0:3;return {last:f(opNum(start.value),dq),new:f(opNum(L[L.length-1].value),dq)};});
     merge('ops_inv','tank',OP_INV_MAP,m=>{const l=lastIn(m.code);if(!l)return null;const v=opNum(l.value);return {unit:'M',vol:f(m.unit==='mm'?v/1000:v,2)};});
     merge('ops_h2','item',OP_H2_MAP,m=>{const L=inMonth(m.code);if(!L.length)return null;if(m.mode==='level')return {meas:f(opNum(L[L.length-1].value),1),unit:m.unit||'Barg'};let s=0;L.forEach(x=>{const c=opMDay(R,m,x.reading_date);if(c&&c.v!=null&&c.v>=0)s+=c.v;});return {meas:f(s,0),unit:m.unit||'m³'};});
     if(changed.length){await sbUpsert('qas2_mr_monthly',[{month,data,updated_by:currentUser?.name||'',updated_at:new Date().toISOString()}],'month');if(typeof mrRow!=='undefined'&&month===mrMonth&&mrRow)mrRow.data=data;}
@@ -7325,7 +7325,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261130-1245';
+const APP_BUILD='20261130-1600';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -7802,7 +7802,7 @@ const MR_SECTIONS=[
  {k:'ops_power',no:'3.1.5',t:'GTGs Power Production',g:'opsdata',type:'auto',src:'power'},
  {k:'ops_counters',no:'3.1.6',t:'Start Up and Trips',g:'opsdata',type:'auto',src:'counters'},
  {k:'ops_fg',no:'3.1.7',t:'Fuel Gas Consumption',g:'opsdata',type:'auto',src:'fg'},
- {k:'ops_fo',no:'3.1.8',t:'Fuel Oil Consumption',g:'opsdata',type:'table',cols:[['item','Items',22],['last','Last Reading (m)',24],['new','New Reading (m)',24],['cons','Diesel Oil Consumption (m)',30]],rows:[{item:'Tank 1'},{item:'Tank 2'}],carry:true,calc:'fo'},
+ {k:'ops_fo',no:'3.1.8',t:'Fuel Oil Consumption',g:'opsdata',type:'table',cols:[['item','Items',30],['last','Last Reading (m)',35],['new','New Reading (m)',35]],rows:[{item:'Tank 1'},{item:'Tank 2'}],carry:true,calc:'fo'},
  {k:'ops_inv',no:'3.1.9',t:'Water and Fuel Oil Inventory',g:'opsdata',type:'table',cols:[['tank','Tank',50],['unit','Unit',20],['vol','Volume',30]],rows:['Raw Water A Tank level','Raw Water B Tank level','Service /Fire Water A Tanks level','Service /Fire Water B Tanks level','Demin Water A Tank level','Demin Water B Tank level','Diesel Oil Tank A level','Diesel Oil Tank B level'].map(x=>({tank:x,unit:'M'})),carry:true},
  {k:'ops_h2',no:'3.1.10',t:'Hydrogen Generation Plant Data',g:'opsdata',type:'table',cols:[['item','Item',60],['meas','Measurement',22],['unit','Unit',18]],rows:[{item:'Hydrogen Generation Plant#1 Production',unit:'m³'},{item:'Hydrogen Generation Plant#2 Production',unit:'m³'},{item:'Hydrogen Storage Tank#1 Pressure',unit:'Barg'},{item:'Hydrogen Storage Tank#2 Pressure',unit:'Barg'}],carry:true},
  {k:'ops_psrc',no:'3.1.11',t:'Power Source',g:'opsdata',type:'table',cols:[['src','Power Source',28],['eq','Equipment / Systems Supplied',72]],rows:[{src:'Black Start Diesel Generator (BSDG)',eq:'CCB; WTP; GT11, GT12 and GT13; HRSG11 and HRSG12; Hydrogen Station; Air Compressor System; Fuel Gas System; Fuel Oil System; HT/LT Closed Cooling Water System; and Fin Fan Cooler System.'},{src:'Temporary Generator',eq:'All other plant systems not listed above.'}],carry:true},
@@ -8917,7 +8917,7 @@ async function mrPrint(theme,win,glance){
     const T=await fetchAllTickets(false)||[];const ps=drpStats(T,'0000-01-01',to);const pm=drpStats(T,from,to);
     const crRows=mrCR.filter(c=>{const i=String(c.issue_date||'').slice(0,10);const cl=c.closed_date?String(c.closed_date).slice(0,10):'';return (!i||i<=to)&&!(cl&&cl<from);})
       .map(c=>({no:c.cr_no,date:c.issue_date?new Date(String(c.issue_date).slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).replace(/ /g,'-'):'',sub:c.subject||'',st:c.status+(c.closed_date&&c.status==='Closed'?' ('+String(c.closed_date).slice(0,10)+')':''),act:c.action||''}));
-    const fo=(Array.isArray(d.ops_fo)?d.ops_fo:[]).map(r=>{const o={...r};if(!o.cons){const a=mrNum(o.last),b=mrNum(o.new);if(a!=null&&b!=null)o.cons=String(Math.round((a-b)*10)/10);}return o;});
+    const fo=(Array.isArray(d.ops_fo)?d.ops_fo:[]).map(r=>{const o={...r};delete o.cons;return o;});
     const withTotal=(rows,keys)=>rows.map(r=>{const o={...r};if(!o.total){const n=keys.map(k=>mrNum(o[k])).filter(x=>x!=null);if(n.length)o.total=String(n.reduce((a,b)=>a+b,0));}return o;});
     // body
     const body=MR_SECTIONS.map(s=>{

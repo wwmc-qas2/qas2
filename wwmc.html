@@ -456,6 +456,7 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 @media (max-width:980px){.evx-grid{grid-template-columns:1fr}.evx-grid aside{position:static;order:-1}}
 @media (max-width:640px){.evx-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.evx-kpi div:last-child{grid-column:1/-1}.evx-kpi div{border-top:1px solid #EEF2F7}.evx{grid-template-columns:62px minmax(0,1fr)}.evx-s{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}.evx-t b{font-size:15px}.evx-f input,.evx-f select{min-width:0}}
 .mr-evb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:-2px 0 8px}.mr-evb span{font-size:12px;color:#64748B}
+.op-nrc{display:inline-block;margin-top:4px;border-radius:999px;font:inherit;font-size:11px;font-weight:600;padding:2px 9px;cursor:pointer;border:1px solid #BBF7D0;background:#F0FDF4;color:#166534}.op-nrc.off{border-color:#CBD5E1;background:#F1F5F9;color:#475569}button.op-nrc:hover{filter:brightness(.96)}tr.op-nr td{background:#FAFAFA}
 .ev-down{font-size:13px;color:#334155}.ev-ph{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.ev-pt{position:relative}.ev-pt img{width:84px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #E2E8F0}.ev-pt button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:20px;height:20px;background:#DC2626;color:#fff;cursor:pointer;line-height:20px;padding:0}
 .ev-dl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ev-dl div{border:1px solid #E2E8F0;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}.ev-dl div:hover{background:#F8FAFC}.ev-dl b{margin:0 4px}.ev-dl small{display:block;color:#64748B}
 @media (max-width:640px){.ev-k{grid-template-columns:1fr 1fr}.ev-f{grid-template-columns:1fr}}
@@ -6599,6 +6600,23 @@ async function opLoad(){
     await evLoadRecent();
   }catch(e){opErr=/qas2_op_|PGRST|404|column/i.test(e.message)?'setup':e.message;}
 }
+// equipment that has not run yet (e.g. FGBC1–4): no hours are counted, the report shows it as not in operation
+function opNotRunning(){const v=opSet.not_running;return Array.isArray(v)?v:[];}
+function opIsNR(code){return opNotRunning().includes(code);}
+async function opSetNR(code,on,btn){if(!opCanSetup())return;const e=opEqAll.find(x=>x.code===code)||{code};
+  try{if(btn)btn.disabled=true;
+    if(on){const R=(await sbFetch(`qas2_op_hours?select=*&equip_code=eq.${encodeURIComponent(code)}&order=reading_date.asc`))||[];const v0=R.length?opNum(R[0].hours):null;const fix=R.filter(r=>opNum(r.hours)!==v0);
+      const D=((await sbFetch('qas2_mr_ops_daily?select=report_date,counters&order=report_date.asc&limit=5000'))||[]).filter(r=>r.counters&&r.counters[code]&&opNum(r.counters[code].h));
+      const sum=D.reduce((a,r)=>a+(opNum(r.counters[code].h)||0),0);
+      if(!confirm(`Mark ${code}${e.name?' ('+e.name+')':''} as NOT in operation yet?\n\n`+(sum?`• ${D.length} day(s) show running hours (${opFmt(sum)} h in total) — they will be set to 0.\n`:'• No running hours are recorded for it.\n')+(fix.length?`• ${fix.length} counter reading(s) will be set to ${opFmt(v0)} h (its first reading), so no hours are counted.\n`:'')+`• Starts and trips are not touched.\n• Until you switch it back to "In operation", no hours are counted for it.\n\nNothing is deleted — every change is kept in the activity log.`)){if(btn)btn.disabled=false;return;}
+      const who=currentUser?.name||'',now=new Date().toISOString();
+      for(const r of fix)await sbFetch(`qas2_op_hours?equip_code=eq.${encodeURIComponent(code)}&reading_date=eq.${r.reading_date}`,'PATCH',{hours:v0,updated_by:who,updated_at:now});
+      if(D.length){const rows=D.map(r=>{const c=JSON.parse(JSON.stringify(r.counters));delete c[code].h;if(!Object.keys(c[code]).length)delete c[code];return {report_date:String(r.report_date).slice(0,10),counters:c,updated_by:who,updated_at:now};});await sbUpsert('qas2_mr_ops_daily',rows,'report_date');}
+      await sbUpsert('qas2_op_settings',[{key:'not_running',value:[...new Set(opNotRunning().concat(code))]}],'key');showToast(`${code} set as not in operation — ${opFmt(sum)} h removed ✓`);}
+    else{if(!confirm(`Mark ${code} as IN operation?\n\nFrom now on its running-hour counter is entered every day and the hours are counted. Enter today's counter exactly as shown in the DCS.`)){if(btn)btn.disabled=false;return;}
+      await sbUpsert('qas2_op_settings',[{key:'not_running',value:opNotRunning().filter(c=>c!==code)}],'key');showToast(code+' is in operation ✓');}
+    await opLoad();opDraw();}
+  catch(er){if(btn)btn.disabled=false;showToast('Could not change: '+er.message,'error');}}
 // ── running-hour helpers (cumulative counters)
 function opHrsOf(code){return opHrs.filter(h=>h.equip_code===code);}
 function opReadingOn(code,date){const h=opHrs.find(x=>x.equip_code===code&&x.reading_date===date);return h?opNum(h.hours):null;}
@@ -6716,7 +6734,7 @@ function opRenderToday(){
   const due=opGroups.filter(g=>g.active!==false).map(g=>({g,d:opDue(g,t)})).filter(x=>x.d.state==='today'||x.d.state==='late');
   const doneToday=opGroups.map(g=>({g,c:opCO.find(c=>c.grp===g.grp&&c.done_date===t)})).filter(x=>x.c);
   const upcoming=opGroups.filter(g=>g.active!==false).map(g=>({g,d:opDue(g,t)})).filter(x=>x.d.state==='later').sort((a,b)=>a.d.due.localeCompare(b.d.due)).slice(0,6);
-  const hrsEq=opEq.filter(e=>e.track!==false);const hrsIn=hrsEq.filter(e=>opReadingOn(e.code,t)!=null).length;
+  const hrsEq=opEq.filter(e=>e.track!==false&&!opIsNR(e.code));const hrsIn=hrsEq.filter(e=>opReadingOn(e.code,t)!=null).length;
   const mAct=opShown(opMeters);const mIn=mAct.filter(m=>opMReading(m.code,t)!=null).length;
   const y=opAdd(t,-1);
   const coRow=({g,d})=>{const r=opRecommend(g);const fmtL=c=>`${escapeHtml(opShort(c))} <small>${r.hrs[c]!=null?opFmt(r.hrs[c],0)+' h':'no hours'}</small>`;
@@ -6784,8 +6802,11 @@ function opRenderHours(){
   const q=opHFilter.q.toLowerCase();
   const list=opEq.filter(e=>e.track!==false&&(!opHFilter.sys||(e.system||e.grp||'Other')===opHFilter.sys)&&(!q||[e.code,e.name,e.kks,e.system].join(' ').toLowerCase().includes(q)));
   const groups={};list.forEach(e=>{const k=e.system||e.grp||'Other';(groups[k]=groups[k]||[]).push(e);});
-  const row=e=>{const prev=opLastBefore(e.code,d,false);const cur=opReadingOn(e.code,d);const mh=opMonthHours(e.code,month);
-    return `<tr data-code="${escapeHtml(e.code)}"><td><b>${escapeHtml(e.name||e.code)}</b><small>${escapeHtml(e.code)}${e.kks?' · '+escapeHtml(e.kks):''}</small></td>
+  const sup=opCanSetup();
+  const row=e=>{const prev=opLastBefore(e.code,d,false);const cur=opReadingOn(e.code,d);const mh=opMonthHours(e.code,month);const nr=opIsNR(e.code);
+    const chip=sup?`<button type="button" class="op-nrc ${nr?'off':'on'}" onclick="opSetNR('${escapeHtml(e.code)}',${!nr},this)" title="${nr?'Not in operation yet — no hours counted. Click when it starts running.':'In operation — click if it has not run yet'}">${nr?'Not in operation':'In operation'}</button>`:(nr?'<span class="op-nrc off">Not in operation</span>':'');
+    if(nr)return `<tr data-code="${escapeHtml(e.code)}" class="op-nr"><td><b>${escapeHtml(e.name||e.code)}</b><small>${escapeHtml(e.code)}${e.kks?' · '+escapeHtml(e.kks):''}</small>${chip}</td><td colspan="4" class="mr-note">Not in operation yet — no counter needed, no hours counted.</td></tr>`;
+    return `<tr data-code="${escapeHtml(e.code)}"><td><b>${escapeHtml(e.name||e.code)}</b><small>${escapeHtml(e.code)}${e.kks?' · '+escapeHtml(e.kks):''}</small>${chip}</td>
       <td class="r">${prev?opFmt(opNum(prev.hours))+'<small>'+escapeHtml(opDL(prev.reading_date))+'</small>':'<span class="mr-note">—</span>'}</td>
       <td>${ro?(cur!=null?opFmt(cur):'—'):`<input class="op-in" inputmode="decimal" data-code="${escapeHtml(e.code)}" value="${cur!=null?cur:''}" placeholder="${prev?opFmt(opNum(prev.hours)):'counter'}">`}</td>
       <td class="r op-dh">${opHrsCell(e.code,cur,prev,d)}</td><td class="r">${mh!=null?opFmt(mh):'—'}</td></tr>`;};
@@ -6820,7 +6841,7 @@ async function opSaveHours(btn){
 async function opFeedMonthly(d){
   try{const cur=(await sbFetch('qas2_mr_ops_daily?report_date=eq.'+d+'&select=*')||[])[0]||{report_date:d,power:{},counters:{}};
     const counters=Object.assign({},cur.counters||{});let ch=false;
-    opEq.filter(e=>e.in_report!==false).forEach(e=>{const x=opHoursOnDay(e.code,d);if(x&&x.h>=0&&x.h<=24*x.days+0.05){const o=Object.assign({},counters[e.code]||{});if(o.h!==Math.round(x.h*10)/10){o.h=Math.round(x.h*10)/10;counters[e.code]=o;ch=true;}}});
+    opEq.filter(e=>e.in_report!==false&&!opIsNR(e.code)).forEach(e=>{const x=opHoursOnDay(e.code,d);if(x&&x.h>=0&&x.h<=24*x.days+0.05){const o=Object.assign({},counters[e.code]||{});if(o.h!==Math.round(x.h*10)/10){o.h=Math.round(x.h*10)/10;counters[e.code]=o;ch=true;}}});
     let fgc=cur.fg_consumption;const fgm=opMeters.find(m=>m.code==='FG-CONS'&&m.active!==false)||opMeters.find(m=>m.code==='FG-PLANT');if(fgm){const c=opMCons(fgm,d);if(c&&c.v>=0&&c.days===1&&opNum(fgc)!==c.v){fgc=c.v;ch=true;}}
     const fgx={};[['FG-PRESS','fg_pressure'],['FG-FLOW','fg_flow']].forEach(([code,col])=>{const v=opMReading(code,d);if(v!=null&&opNum(cur[col])!==v){fgx[col]=v;ch=true;}});
     const power=Object.assign({},cur.power||{});opMeters.filter(m=>DPC_PKEY[m.code]&&m.active!==false).forEach(m=>{const c=opMCons(m,d);if(c&&c.v>=0&&c.days===1){const v=Math.round(c.v*100)/100;if(power[DPC_PKEY[m.code]]!==v){power[DPC_PKEY[m.code]]=v;ch=true;}}});
@@ -7304,7 +7325,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261130-1140';
+const APP_BUILD='20261130-1245';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -8434,10 +8455,12 @@ function mrOpenLog(d){if(mrDirty&&!confirm('You have unsaved changes on this pag
 async function mrCounterSummary(month){
   const {from,to}=mrRange(month);
   const all=await sbFetch('qas2_mr_ops_daily?select=report_date,counters&report_date=lte.'+to+'&order=report_date.asc&limit=5000')||[];
+  let NR=[];try{const st=(await sbFetch('qas2_op_settings?select=value&key=eq.not_running'))||[];NR=Array.isArray(st[0]&&st[0].value)?st[0].value:[];}catch(e){}
   return mrEquip.filter(e=>e.active!==false&&e.in_report!==false).map(e=>{let s=0,t=0,h=0,tot=Number(e.baseline_rhr||0);const base=String(e.baseline_date||'2026-10-31').slice(0,10);
     all.forEach(r=>{const d=String(r.report_date).slice(0,10);const v=(r.counters||{})[e.code];if(!v)return;
       if(d>base)tot+=Number(v.h||0);if(d>=from&&d<=to){s+=Number(v.s||0);t+=Number(v.t||0);h+=Number(v.h||0);}});
     const atEnd=to>=String(e.baseline_date||'2026-10-31').slice(0,10);
+    if(NR.includes(e.code))return {code:e.code,grp:e.grp,s,t,h:0,tot:Number(e.baseline_rhr||0)||null,nr:true};
     return {code:e.code,grp:e.grp,s,t,h,tot:atEnd?tot:null};});
 }
 
@@ -8907,7 +8930,7 @@ async function mrPrint(theme,win,glance){
         case 'hr_recruit':inner=intro+tbl([['pos','Position',30],['emp','Employee',28],['status','Status',18],['exp','Expected Joining',24]],staffRows);break;
         case 'hr_onboard':inner=intro+tbl(s.cols,onboard);break;
         case 'ops_power':inner=tbl([['date','Dates',20],...MR_UNITS.map(u=>[u,u,16,'c'])],powerRows,{dense:true,cap:ML+' - GTGs Power Production (MWh)',foot:`<tfoot><tr><th colspan="3">GTGs Total Power Generated:</th><th colspan="3" class="c">${pAll?mrFmt(pAll)+' MWh':'-'}</th></tr></tfoot>`});break;
-        case 'ops_counters':inner=tbl([['code','Unit/Equipment',26,'c'],['s','No. Start',14,'c'],['t','No. Trip',14,'c'],['h','Monthly RHR',18,'c'],['tot','Total RHR on '+new Date(to+'T12:00:00').getDate()+' '+M,28,'c']],counters.map(c=>({code:c.code,s:c.s||'-',t:c.t||'-',h:c.h?mrFmt(c.h):'-',tot:c.tot?mrFmt(c.tot):'-'})),{cap:ML+' - Monthly Equipment Counters'});inner+=mEv.length?tbl([['w','Date / time',16],['u','Unit',11,'c'],['k','Event',13],['c','Cause',36],['b','Back in service',14],['d','Downtime',10,'c']],mEv.map(e=>({w:dl(evDate(e.event_at))+' '+evTime(e.event_at),u:e.equipment||'Plant',k:e.kind,c:(e.cause||'—')+(e.first_out?' (first-out: '+e.first_out+')':''),b:e.back_at?dl(evDate(e.back_at))+' '+evTime(e.back_at):'Still out',d:e.back_at?evDur(evDown(e)):'—'})),{cap:ML+' - Trips & Shutdowns'}):'';break;
+        case 'ops_counters':inner=tbl([['code','Unit/Equipment',26,'c'],['s','No. Start',14,'c'],['t','No. Trip',14,'c'],['h','Monthly RHR',18,'c'],['tot','Total RHR on '+new Date(to+'T12:00:00').getDate()+' '+M,28,'c']],counters.map(c=>({code:c.code,s:c.s||'-',t:c.t||'-',h:c.nr?'Not in operation':c.h?mrFmt(c.h):'-',tot:c.nr?(c.tot?mrFmt(c.tot):'-'):c.tot?mrFmt(c.tot):'-'})),{cap:ML+' - Monthly Equipment Counters'});inner+=mEv.length?tbl([['w','Date / time',16],['u','Unit',11,'c'],['k','Event',13],['c','Cause',36],['b','Back in service',14],['d','Downtime',10,'c']],mEv.map(e=>({w:dl(evDate(e.event_at))+' '+evTime(e.event_at),u:e.equipment||'Plant',k:e.kind,c:(e.cause||'—')+(e.first_out?' (first-out: '+e.first_out+')':''),b:e.back_at?dl(evDate(e.back_at))+' '+evTime(e.back_at):'Still out',d:e.back_at?evDur(evDown(e)):'—'})),{cap:ML+' - Trips & Shutdowns'}):'';break;
         case 'ops_fg':inner=tbl([['date','DATE',22,'c'],['p','Fuel Gas Pressure (barg)',24,'c'],['f','Daily Flow (SCFM)',22,'c'],['c','Daily Consumption (Sm³/day)',32,'c']],fgRows,{dense:true,cap:ML+' - Fuel Gas Consumption',foot:`<tfoot><tr><th>Total / Average</th><th class="c">${fgP.length?'avg '+mrFmt(fgP.reduce((a,b)=>a+b,0)/fgP.length,2):'-'}</th><th class="c">${fgF.length?'avg '+mrFmt(fgF.reduce((a,b)=>a+b,0)/fgF.length,0):'-'}</th><th class="c">${fgC.length?mrFmt(fgC.reduce((a,b)=>a+b,0),0):'-'}</th></tr></tfoot>`});break;
         case 'ops_fo':inner=tbl(s.cols,fo,{dash:true});break;
         case 'doc_sop':inner=intro+tbl(s.cols,withTotal(Array.isArray(d[s.k])?d[s.k]:[],['prog','prep']),{dash:true,cap:'Standard Operating Procedures (SOPs)'});break;

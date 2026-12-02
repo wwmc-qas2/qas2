@@ -7473,8 +7473,8 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261202-1550';
-async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
+const APP_BUILD='20261202-1610';
+async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='20261202-1610']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
 // ═════════ MAJOR ISSUES & DECISIONS LOG ═════════
@@ -8874,6 +8874,8 @@ function mrHighlights(d,max){
   return out.sort((a,b)=>a.rank-b.rank).slice(0,max||6);
 }
 function mrThemeBuild(theme,c){
+  // a fuel gas pressure of 0 means it was not read (the line stops there instead of dropping to zero)
+  c={...c,pr:(c.pr||[]).map(v=>v!=null&&v>0?v:null)};
   const E=c.E,L=c.logo?`<img src="${c.logo}" alt="WWMC">`:'',EN=`<img src="${c.energy}" alt="Wahat Al Wusta Energy">`;
   const k=c.k,ph=c.cover||[];const monNum=String(+c.month.slice(5,7)),yr=c.month.slice(0,4),monName=c.monthName,monShort=c.monthShort.toUpperCase();
   const unitCols={signature:['#1F3864','#4472C4','#7FC8F8','#3BAA35','#9BD18B'],blueprint:['#0A2342','#2E7DC4','#7FC8F8','#9FB3D1','#C7D7EA'],editorial:['#12264A','#4472C4','#B08D57','#3BAA35','#9DB4D6'],classic:['#1F3864','#4472C4','#7FC8F8','#3BAA35','#9BD18B']}[theme];
@@ -8980,7 +8982,7 @@ function mrThemeBuild(theme,c){
     glance:`<div class="k">At a glance</div><h2 class="gh">${E(c.monthOnly)}, <b>in numbers</b>.</h2>
       <div class="big"><div><b>${E(mrFmtBig(k.power))}<small>MWh</small></b><span>Power generated</span></div><div><b>${E(fuelV[0])}<small>${E(fuelV[1])}</small></b><span>${E(fuelV[2])}</span></div><div><b>${k.open}</b><span>Open punch points</span></div></div>
       ${hero?`<div class="q">${E(hero.t)}<small>Highlight of the month${hero.d?' · '+E(hero.d):''}</small></div>`:''}
-      <div class="cols"><div><h3>Power generation by day <small class="hu">MWh · total ${E(mrFmtBig(pTot))}</small></h3>${bars(400,190)}<div class="lg">${legend}</div><h3 style="margin-top:18px">Fuel gas pressure by day <small class="hu">barg</small></h3>${fgLine(400,150)}<div class="lg">${E(prStat)}</div></div><div><h3>Events</h3>${hlList}<h3 style="margin-top:18px">Punch list</h3>${donut}</div></div>`,
+      <div class="cols"><div><h3>Power generation by day <small class="hu">MWh · total ${E(mrFmtBig(pTot))}</small></h3>${bars(400,150)}<div class="lg">${legend}</div><h3 style="margin-top:14px">Fuel gas pressure by day <small class="hu">barg</small></h3>${fgLine(400,115)}<div class="lg">${E(prStat)}</div><h3 style="margin-top:14px">Punch list</h3><div style="max-width:300px">${donut}</div></div><div><h3>Events</h3>${hlList}</div></div>`,
     css:`
       .cv-ed{background:#fff}.cv-ed .strip{position:absolute;left:0;top:0;bottom:0;width:250px;background:#12264A}.cv-ed .num{position:absolute;left:28px;top:120px;font:900 200px/.8 Inter,Segoe UI,Arial;color:#fff;letter-spacing:-.07em}.cv-ed .yr{position:absolute;left:36px;top:300px;font:300 54px Inter,Segoe UI;color:#7FC8F8}
       .cv-ed .v{position:absolute;left:36px;bottom:60px;font:700 10px Inter,Segoe UI;letter-spacing:.36em;color:#7A8CA8;writing-mode:vertical-rl;transform:rotate(180deg);text-transform:uppercase}.cv-ed .gb{position:absolute;left:36px;top:390px;width:60px;height:5px;background:#3BAA35}

@@ -7469,7 +7469,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261202-1505';
+const APP_BUILD='20261202-1520';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -8884,8 +8884,8 @@ function mrThemeBuild(theme,c){
       <div class="tt">${h.unit?`<b>${E(h.unit)}</b>`:''}<span>${E(h.title)}</span>${h.tag?`<em>${E(h.tag)}</em>`:''}</div>
       ${h.sub?`<div class="sb">${E(h.sub)}</div>`:''}${h.dur?`<div class="mt">${h.at?`<span>${E(h.at)}</span>`:''}${h.back?`<span>${E(h.back)}</span>`:''}<span class="du${h.out?' out':''}">${E(h.dur)}</span></div>`:''}</div></li>`).join('')}</ul>`:'<p class="g-none">No trips, shutdowns or milestones were logged in Operations ▸ Events this month.</p>';
   const meta=[['Document No.',c.docNo],['Period',c.period],['O&M Operator','Wahat Al Wusta Maintenance Company'],['Owner','Wahat Al Wusta Energy Company']];
-  const kp4=[[mrFmtBig(k.power),'MWh generated'],[mrFmtBig(k.fuel),'Sm³ fuel gas'],[String(k.open),'Open punch points'],[String(k.crOpen),'Open CR cases']];
-  const prA=c.pr.filter(v=>v!=null);const prLi=c.pr.map((v,i)=>v==null?-1:i).filter(i=>i>=0).pop();const fuelV=k.fuel>0?[mrFmtBig(k.fuel),'Sm³','Fuel gas']:[prLi!=null?mrFmt(c.pr[prLi],1):'—','barg','Fuel gas pressure · last reading'+(prLi!=null?' '+(prLi+1)+' '+c.monthShort:'')];
+  const kp4=[[mrFmtBig(k.power),'MWh generated'],[mrFmtBig(k.fuel),'MMBTU fuel gas'],[String(k.open),'Open punch points'],[String(k.crOpen),'Open CR cases']];
+  const prA=c.pr.filter(v=>v!=null);const prLi=c.pr.map((v,i)=>v==null?-1:i).filter(i=>i>=0).pop();const fuelV=k.fuel>0?[mrFmtBig(k.fuel),'MMBTU','Fuel gas consumption']:[prLi!=null?mrFmt(c.pr[prLi],1):'—','barg','Fuel gas pressure · last reading'+(prLi!=null?' '+(prLi+1)+' '+c.monthShort:'')];
   const spk=[[mrFmtBig(k.power),'MWh','Power generated',k.powerNote,c.dayTotals,'#1F3864'],[fuelV[0],fuelV[1],fuelV[2],k.fuel>0?k.fuelNote:'',k.fuel>0?c.fg:prA,'#D97706'],[mrFmtBig(k.rhr),'h','Running hours',k.rhrNote,c.dayHours,'#3BAA35'],[String(k.open),'pts','Open punch',k.punchNote,c.openTrend,'#F5A524']];
   const T={};
   // ───────── SIGNATURE
@@ -8934,7 +8934,7 @@ function mrThemeBuild(theme,c){
       <div class="logos"><div class="lb">${L}</div><div class="lb">${EN}</div></div>
       <div class="ttl"><div class="k">// MONTHLY PLANT REPORT</div><h1>Qassim-2<br>1980 MW CCGT</h1><div class="s">3 × SGT6-9000HL · 3 × HRSG · 2 × SST-5000</div><div class="mo">${E(monShort)} · ${E(yr)}</div></div>
       <div class="plant">${mrPlantSchematic('#7FC8F8')}</div>
-      <div class="kp">${[['POWER',mrFmtBig(k.power)+' MWh'],['FUEL GAS',mrFmtBig(k.fuel)+' Sm³'],['OPEN PUNCH',String(k.open)],['OPEN CR',String(k.crOpen)]].map(x=>`<div><span>${x[0]}</span><b>${E(x[1])}</b></div>`).join('')}</div>
+      <div class="kp">${[['POWER',mrFmtBig(k.power)+' MWh'],['FUEL GAS',mrFmtBig(k.fuel)+' MMBTU'],['OPEN PUNCH',String(k.open)],['OPEN CR',String(k.crOpen)]].map(x=>`<div><span>${x[0]}</span><b>${E(x[1])}</b></div>`).join('')}</div>
       <div class="tb"><div class="w3"><i>Title</i>Monthly O&amp;M Report — ${E(monName)}</div><div><i>Doc No.</i>${E(c.docNo)}</div><div><i>Rev</i>00</div><div><i>Date</i>${E(c.issue)}</div><div><i>Prepared</i>${E(c.prepared)}</div><div><i>Checked</i>—</div><div><i>Approved</i>—</div></div></div>`,
     header:`<div class="rh"><div class="l">${L}</div><div class="c"><b>MONTHLY PLANT REPORT</b><span>QASSIM-2 · ${E(monShort)} ${E(yr)}</span></div><div class="r">${EN}</div></div>`,
     glance:`<div class="st"><span class="n">◆</span><span class="gh">Month at a Glance</span><span class="ln"></span></div>
@@ -9087,7 +9087,7 @@ async function mrPrint(theme,win,glance){
     const pTot={};const powerRows=dates.map(dd=>{const p=(opsBy[dd]||{}).power||{};const o={date:dl(dd)};MR_UNITS.forEach(u=>{const n=mrNum(p[u]);o[u]=n==null?'-':mrFmt(n);if(n!=null)pTot[u]=(pTot[u]||0)+n;});return o;});
     const pAll=Object.values(pTot).reduce((a,b)=>a+b,0);
     const counters=await mrCounterSummary(mrMonth);const mEv=(await mrMonthEvents()).filter(e=>!['Milestone','Start-up'].includes(e.kind));
-    const fgRows=dates.map(dd=>{const r=opsBy[dd]||{};return {date:dl(dd),p:r.fg_pressure!=null?mrFmt(mrNum(r.fg_pressure),2):'-',f:r.fg_flow!=null?mrFmt(mrNum(r.fg_flow),0):'-',c:r.fg_consumption!=null?mrFmt(mrNum(r.fg_consumption),0):'-'};});
+    const fgRows=dates.map(dd=>{const r=opsBy[dd]||{};return {date:dl(dd),p:r.fg_pressure!=null?mrFmt(mrNum(r.fg_pressure),2):'-',f:r.fg_flow!=null?mrFmt(mrNum(r.fg_flow),3):'-',c:r.fg_consumption!=null?mrFmt(mrNum(r.fg_consumption),0):'-'};});
     const fgP=mrOps.map(r=>mrNum(r.fg_pressure)).filter(x=>x!=null),fgC=mrOps.map(r=>mrNum(r.fg_consumption)).filter(x=>x!=null),fgF=mrOps.map(r=>mrNum(r.fg_flow)).filter(x=>x!=null);
     const T=await fetchAllTickets(false)||[];const ps=drpStats(T,'0000-01-01',to);const pm=drpStats(T,from,to);
     const crRows=mrCR.filter(c=>{const i=String(c.issue_date||'').slice(0,10);const cl=c.closed_date?String(c.closed_date).slice(0,10):'';return (!i||i<=to)&&!(cl&&cl<from);})
@@ -9106,7 +9106,7 @@ async function mrPrint(theme,win,glance){
         case 'hr_onboard':inner=intro+tbl(s.cols,onboard);break;
         case 'ops_power':inner=tbl([['date','Dates',20],...MR_UNITS.map(u=>[u,u,16,'c'])],powerRows,{dense:true,cap:ML+' - GTGs Power Production (MWh)',foot:`<tfoot><tr><th colspan="3">GTGs Total Power Generated:</th><th colspan="3" class="c">${pAll?mrFmt(pAll)+' MWh':'-'}</th></tr></tfoot>`});break;
         case 'ops_counters':inner=tbl([['code','Unit/Equipment',26,'c'],['s','No. Start',14,'c'],['t','No. Trip',14,'c'],['h','Monthly RHR',18,'c'],['tot','Total RHR on '+new Date(to+'T12:00:00').getDate()+' '+M,28,'c']],counters.map(c=>({code:c.code,s:c.s||'-',t:c.t||'-',h:c.nr?'Not in operation':c.h?mrFmt(c.h):'-',tot:c.nr?(c.tot?mrFmt(c.tot):'-'):c.tot?mrFmt(c.tot):'-'})),{cap:ML+' - Monthly Equipment Counters'});inner+=mEv.length?tbl([['w','Date / time',16],['u','Unit',11,'c'],['k','Event',13],['c','Cause',36],['b','Back in service',14],['d','Downtime',10,'c']],mEv.map(e=>({w:dl(evDate(e.event_at))+' '+evTime(e.event_at),u:e.equipment||'Plant',k:e.kind,c:(e.cause||'—')+(e.first_out?' (first-out: '+e.first_out+')':''),b:e.back_at?dl(evDate(e.back_at))+' '+evTime(e.back_at):'Still out',d:e.back_at?evDur(evDown(e)):'—'})),{cap:ML+' - Trips & Shutdowns'}):'';break;
-        case 'ops_fg':inner=tbl([['date','DATE',22,'c'],['p','Fuel Gas Pressure (barg)',24,'c'],['f','Daily Flow (SCFM)',22,'c'],['c','Daily Consumption (Sm³/day)',32,'c']],fgRows,{dense:true,cap:ML+' - Fuel Gas Consumption',foot:`<tfoot><tr><th>Total / Average</th><th class="c">${fgP.length?'avg '+mrFmt(fgP.reduce((a,b)=>a+b,0)/fgP.length,2):'-'}</th><th class="c">${fgF.length?'avg '+mrFmt(fgF.reduce((a,b)=>a+b,0)/fgF.length,0):'-'}</th><th class="c">${fgC.length?mrFmt(fgC.reduce((a,b)=>a+b,0),0):'-'}</th></tr></tfoot>`});break;
+        case 'ops_fg':inner=tbl([['date','DATE',22,'c'],['p','Fuel Gas Pressure (barg)',24,'c'],['f','Fuel Gas Flow (MMSCFD)',27,'c'],['c','Fuel Gas Consumption (MMBTU)',27,'c']],fgRows,{dense:true,cap:ML+' - Fuel Gas Consumption',foot:`<tfoot><tr><th>Total / Average</th><th class="c">${fgP.length?'avg '+mrFmt(fgP.reduce((a,b)=>a+b,0)/fgP.length,2):'-'}</th><th class="c">${fgF.length?'avg '+mrFmt(fgF.reduce((a,b)=>a+b,0)/fgF.length,3):'-'}</th><th class="c">${fgC.length?mrFmt(fgC.reduce((a,b)=>a+b,0),0):'-'}</th></tr></tfoot>`});break;
         case 'ops_fo':inner=tbl(s.cols,fo,{dash:true});break;
         case 'doc_sop':inner=intro+tbl(s.cols,withTotal(Array.isArray(d[s.k])?d[s.k]:[],['prog','prep']),{dash:true,cap:'Standard Operating Procedures (SOPs)'});break;
         case 'doc_wi':inner=intro+tbl(s.cols,withTotal(Array.isArray(d[s.k])?d[s.k]:[],['prog','prep']),{dash:true,cap:'Work Instructions (WIs)'});break;
@@ -9259,7 +9259,7 @@ async function dpcPrintSection(dates,E,opts){
       want('co')?safe(sbFetch('qas2_op_changeovers?select=*&done_date=gte.'+first+'&done_date=lte.'+last+'&order=done_at.asc')):[],
       want('co')?safe(sbFetch('qas2_op_cogroups?select=grp,name')):[],
       want('hours')||want('starts')||want('co')?safe(sbFetch('qas2_mr_equipment?select=code,name,sort_order&order=sort_order.asc,code.asc')):[]]);
-    const R=rd||[],O=ops||[];const f=(n,dg)=>n==null?'—':opFmt(n,dg==null?1:dg);
+    const R=rd||[],O=ops||[];const f=(n,dg)=>n==null?'0':opFmt(n,dg==null?1:dg);
     const eqName=c=>{const e=(eqs||[]).find(x=>x.code===c);return e&&e.name?e.name:c;};
     const isSnap=m=>m.mode==='level'&&m.kind!=='diesel';
     const val=(m,d)=>{const c=opMDay(R,m,d);if(!c)return null;if(m.mode==='level'){if(m.kind==='diesel')return c.days===1?opUsed(c):null;return c.lvl;}return c.v!=null&&c.v>=0&&c.days===1?c.v:null;};
@@ -9281,7 +9281,7 @@ async function dpcPrintSection(dates,E,opts){
     const mtd=!single||want('mtd');const NC=mtd?5:4;
     const line=(name,a,b,c,u,cls='')=>`<tr class="${cls}"><td>${name}</td><td class="r"><b>${a}</b></td><td class="r">${b}</td>${mtd?`<td class="r">${c}</td>`:''}<td>${u}</td></tr>`;
     const stat=(m,LL)=>{const v=LL.map(x=>V(m,x)).filter(x=>x!=null);return {avg:avg(v),max:v.length?Math.max(...v):null};};
-    const tCell=(m,x)=>{if(m.mode!=='totalizer')return null;const c=opMDay(R,m,x);if(!c)return '—';if(c.first)return `<small>first reading</small> ${f(LV(m,x),0)}`;if(c.v<0)return `<span style="color:var(--neg)">${f(c.v,0)}</span>`;return f(c.v,dgt(m))+(c.days>1?` <small>(${c.days} days)</small>`:'');};
+    const tCell=(m,x)=>{if(m.mode!=='totalizer')return null;const c=opMDay(R,m,x);if(!c)return '0';if(c.first)return `<small>first reading</small> ${f(LV(m,x),0)}`;if(c.v<0)return `<span style="color:var(--neg)">${f(c.v,0)}</span>`;return f(c.v,dgt(m))+(c.days>1?` <small>(${c.days} days)</small>`:'');};
     const mrow=m=>{const u=E(m.unit||'');if(single&&m.kind==='diesel')return line(E(nm(m)),f(LV(m,d),dgt(m)),f(LV(m,yd),dgt(m)),'—',u);
       if(single&&m.mode==='totalizer'){return line(E(nm(m)),tCell(m,d),tCell(m,yd),f(sum(m,M),0),u);}
       if(single){const t=V(m,d),y=V(m,yd);const fa=avg(M.map(x=>V(m,x)));return line(E(nm(m)),f(t,dgt(m)),f(y,dgt(m)),isSnap(m)?(m.code==='FG-PRESS'&&fa!=null?f(fa,2)+' <small>avg</small>':'—'):f(sum(m,M),0),u);}
@@ -9294,7 +9294,7 @@ async function dpcPrintSection(dates,E,opts){
         if(gl.length)rows+=single?line('<b>Total gross generation</b>',f(gOn(d)),f(gOn(yd)),f(sumF(gOn,M)),'MWh','tot'):(()=>{const gv=L.map(gOn).filter(x=>x!=null);return line('<b>Total gross generation</b>',f(sumF(gOn,L)),f(avg(gv)),f(gv.length?Math.max(...gv):null),'MWh','tot');})();
         if(net&&list.includes(net))rows+=mrow(net)+(single?line('Auxiliary consumption',f(auxOf(gOn(d),nOn(d)),2),f(auxOf(gOn(yd),nOn(yd)),2),f(auxOf(sumF(gOn,M),sumF(nOn,M)),2),'%','tot'):line('Auxiliary consumption',f(auxOf(sumF(gOn,L),sumF(nOn,L)),2),'','','%','tot'));
         rows+=list.filter(m=>!dpcIsGross(m)&&m!==net).map(mrow).join('');}
-      else if(kd==='diesel'){rows+=list.map(mrow).join('');const dd=dgt(list[0]);const cc=x=>{const o=consOn(x);return o==null?'—':f(o.v,dd)+(o.rf?` <small>(refill +${f(o.rf,dd)})</small>`:'');};
+      else if(kd==='diesel'){rows+=list.map(mrow).join('');const dd=dgt(list[0]);const cc=x=>{const o=consOn(x);return o==null?'0':f(o.v,dd)+(o.rf?` <small>(refill +${f(o.rf,dd)})</small>`:'');};
         rows+=single?line('<b>Diesel consumption</b> <small>(drop in level)</small>',cc(d),cc(yd),f(sumF(x=>{const o=consOn(x);return o?o.v:null;},M),dd),E(list[0].unit||'mm'),'tot')
           :line('<b>Diesel consumption — total</b>',f(sumF(x=>{const o=consOn(x);return o?o.v:null;},L),dd),f(avg(L.map(x=>{const o=consOn(x);return o?o.v:null;})),dd),'',E(list[0].unit||'mm'),'tot');}
       else rows+=list.map(mrow).join('');});

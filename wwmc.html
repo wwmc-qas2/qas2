@@ -7469,7 +7469,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261202-1440';
+const APP_BUILD='20261202-1515';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -8803,11 +8803,12 @@ function mrThemePicker(){
     <label class="mr-glc"><input type="checkbox" ${mrGlance?'checked':''} onchange="mrSetGlance(this.checked)"> Include “Month at a Glance” page</label></div>`;
 }
 // ── small SVG charts (scale to their box)
+function mrNiceTop(mx){if(!(mx>0))return 100;for(const st of [1,2,2.5,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000,1e5,2e5,2.5e5,5e5,1e6]){const t=Math.ceil(mx/st)*st;if(t/st<=5)return t;}return mrNice(mx,4);}
 function mrNice(mx,n){if(!(mx>0))return 100;const raw=mx/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag*n;}
 function mrFmtBig(n){if(n==null||isNaN(n))return '—';if(Math.abs(n)>=1e4&&Math.abs(n)<1e6&&n%1000===0)return (n/1000)+'k';if(Math.abs(n)>=1e6)return (Math.round(n/1e4)/100).toLocaleString('en-US')+'M';return Math.round(n).toLocaleString('en-US');}
 function mrSvgBars(days,series,cols,o={}){
   const W=o.w||640,H=o.h||200,pl=34,pb=18,pt=8,pr=6,iw=W-pl-pr,ih=H-pt-pb,N=days.length||1,F=o.mono?'JetBrains Mono,DejaVu Sans Mono,Consolas,monospace':'Inter,Segoe UI,Arial';
-  const tot=days.map((_,i)=>series.reduce((a,s)=>a+(s.v[i]||0),0));const mx=mrNice(Math.max(0,...tot),4);
+  const tot=days.map((_,i)=>series.reduce((a,s)=>a+(s.v[i]||0),0));const mx=mrNiceTop(Math.max(0,...tot)*1.05);
   const bw=iw/N;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" font-family="${F}" font-size="8.5" preserveAspectRatio="xMidYMid meet">`;
   for(let g=0;g<=4;g++){const y=pt+ih-ih*g/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${o.grid||'#EEF2F7'}" ${o.dash?'stroke-dasharray="2 3"':''}/><text x="${pl-5}" y="${y+3}" text-anchor="end" fill="#94A3B8">${mrFmtBig(mx*g/4)}</text>`;}
   days.forEach((d,i)=>{let y=pt+ih;series.forEach((sr,k)=>{const v=sr.v[i]||0;if(!v)return;const hh=ih*v/mx;y-=hh;s+=`<rect x="${(pl+i*bw+bw*.17).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw*.66).toFixed(1)}" height="${hh.toFixed(1)}" fill="${cols[k%cols.length]}"${o.round?' rx="1.4"':''}/>`;});
@@ -8817,12 +8818,13 @@ function mrSvgBars(days,series,cols,o={}){
 }
 function mrSvgLine(vals,col,o={}){
   const W=o.w||640,H=o.h||170,pl=40,pb=18,pt=8,pr=o.pr2?30:8,iw=W-pl-pr,ih=H-pt-pb,N=vals.length||1,F=o.mono?'JetBrains Mono,DejaVu Sans Mono,Consolas,monospace':'Inter,Segoe UI,Arial';
-  const mx=mrNice(Math.max(0,...vals.map(v=>v||0)),4);
-  const X=i=>pl+(N>1?iw*i/(N-1):iw/2),Y=v=>pt+ih-ih*v/mx;const id='g'+Math.random().toString(36).slice(2,8);
+  const pv=vals.filter(v=>v!=null);let lo=0,mx=mrNice(Math.max(0,...vals.map(v=>v||0)),4);
+  if(o.range&&pv.length){const a=Math.min(...pv),b=Math.max(...pv);const pad=Math.max(1,(b-a)*.15);const st=mrNiceTop((b-a+2*pad)/4)/1||1;lo=Math.max(0,Math.floor((a-pad)/st)*st);mx=lo+Math.ceil((b+pad-lo)/(4*st))*4*st;}
+  const X=i=>pl+(N>1?iw*i/(N-1):iw/2),Y=v=>pt+ih-ih*(v-lo)/(mx-lo||1);const id='g'+Math.random().toString(36).slice(2,8);
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" font-family="${F}" font-size="8.5"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".26"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>`;
-  for(let g=0;g<=4;g++){const y=pt+ih-ih*g/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${o.grid||'#EEF2F7'}" ${o.dash?'stroke-dasharray="2 3"':''}/><text x="${pl-5}" y="${y+3}" text-anchor="end" fill="#94A3B8">${mrFmtBig(mx*g/4)}</text>`;}
+  for(let g=0;g<=4;g++){const y=pt+ih-ih*g/4;const v=lo+(mx-lo)*g/4;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="${o.grid||'#EEF2F7'}" ${o.dash?'stroke-dasharray="2 3"':''}/><text x="${pl-5}" y="${y+3}" text-anchor="end" fill="#94A3B8">${o.range&&mx-lo<20?(Math.round(v*10)/10):mrFmtBig(v)}</text>`;}
   const pts=vals.map((v,i)=>v==null?null:[X(i),Y(v)]);const segs=[];let cur=[];pts.forEach(p=>{if(p)cur.push(p);else if(cur.length){segs.push(cur);cur=[];}});if(cur.length)segs.push(cur);
-  segs.forEach(sg=>{const d=sg.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');if(sg.length>1)s+=`<path d="M${d}L${sg[sg.length-1][0].toFixed(1)},${pt+ih}L${sg[0][0].toFixed(1)},${pt+ih}Z" fill="url(#${id})"/>`;s+=`<path d="M${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;if(sg.length===1)s+=`<circle cx="${sg[0][0]}" cy="${sg[0][1]}" r="2.5" fill="${col}"/>`;});
+  segs.forEach(sg=>{const d=sg.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');if(sg.length>1&&!o.range)s+=`<path d="M${d}L${sg[sg.length-1][0].toFixed(1)},${pt+ih}L${sg[0][0].toFixed(1)},${pt+ih}Z" fill="url(#${id})"/>`;s+=`<path d="M${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;if(o.dots&&sg.length>1)sg.forEach(p=>s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.6" fill="#fff" stroke="${col}" stroke-width="1.2"/>`);if(sg.length===1)s+=`<circle cx="${sg[0][0]}" cy="${sg[0][1]}" r="2.5" fill="${col}"/>`;});
   if(o.pr2){const pv=o.pr2.filter(v=>v!=null);if(pv.length){let a=Math.floor(Math.min(...pv)-1),b=Math.ceil(Math.max(...pv)+1);const Y2=v=>pt+ih-ih*(v-a)/(b-a||1);const q=o.pr2.map((v,i)=>v==null?null:[X(i),Y2(v)]).filter(Boolean);
     if(q.length>1)s+=`<path d="M${q.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}" fill="none" stroke="#F5A524" stroke-width="1.4" stroke-dasharray="3 2"/>`;s+=`<text x="${W-pr+4}" y="${pt+6}" fill="#D97706">${b}</text><text x="${W-pr+4}" y="${pt+ih}" fill="#D97706">${a}</text>`;}}
   [0,9,19,N-1].filter((x,i,a)=>x<N&&a.indexOf(x)===i).forEach(i=>s+=`<text x="${X(i).toFixed(1)}" y="${H-5}" text-anchor="middle" fill="#94A3B8">${i+1}</text>`);
@@ -8872,16 +8874,19 @@ function mrThemeBuild(theme,c){
   const k=c.k,ph=c.cover||[];const monNum=String(+c.month.slice(5,7)),yr=c.month.slice(0,4),monName=c.monthName,monShort=c.monthShort.toUpperCase();
   const unitCols={signature:['#1F3864','#4472C4','#7FC8F8','#3BAA35','#9BD18B'],blueprint:['#0A2342','#2E7DC4','#7FC8F8','#9FB3D1','#C7D7EA'],editorial:['#12264A','#4472C4','#B08D57','#3BAA35','#9DB4D6'],classic:['#1F3864','#4472C4','#7FC8F8','#3BAA35','#9BD18B']}[theme];
   const mono=theme==='blueprint';const series=c.units.map((u,i)=>({n:u,v:c.power[u]}));
-  const legend=c.units.map((u,i)=>`<span><i style="background:${unitCols[i]}"></i>${u}</span>`).join('');
+  const legend=(c.units.some(u=>(c.power[u]||[]).some(Boolean))?c.units.filter(u=>(c.power[u]||[]).some(Boolean)):c.units).map(u=>`<span><i style="background:${unitCols[c.units.indexOf(u)]}"></i>${u}</span>`).join('');
   const bars=(w,h,extra)=>mrSvgBars(c.days,series,unitCols,{w,h,mono,round:!mono,dash:mono,grid:mono?'#CBD5E1':theme==='editorial'?'#E7E3DA':'#EEF2F7',...(extra||{})});
-  const fgLine=(w,h)=>mrSvgLine(c.fg,mono?'#2E7DC4':'#4472C4',{w,h,mono,dash:mono,grid:mono?'#CBD5E1':'#EEF2F7',pr2:c.pr});
+  const fgLine=(w,h)=>mrSvgLine(c.pr,mono?'#2E7DC4':'#D97706',{w,h,mono,dash:mono,range:1,dots:1,grid:mono?'#CBD5E1':theme==='editorial'?'#E7E3DA':'#EEF2F7'});
+  const prv=c.pr.filter(v=>v!=null);const prStat=prv.length?`avg ${mrFmt(prv.reduce((a,b)=>a+b,0)/prv.length,1)} · min ${mrFmt(Math.min(...prv),1)} · max ${mrFmt(Math.max(...prv),1)} barg · ${prv.length} day${prv.length===1?'':'s'} read`:'no pressure readings this month';
+  const pTot=c.units.reduce((a,u)=>a+(c.power[u]||[]).reduce((x,v)=>x+(v||0),0),0);
   const donut=mrSvgDonut([['Closed',c.punch.closed,'#16A34A'],['Open — A',c.punch.A,'#DC2626'],['Open — B',c.punch.B,'#F5A524'],['Open — C',c.punch.C,'#7FC8F8']],{mono});
   const hl=c.highlights;const hlList=hl.length?`<ul class="g-ev">${hl.map(h=>`<li class="k-${h.k||'tx'}"><div class="dt"><b>${E(h.day||'·')}</b><span>${E(h.mon||monShort)}</span></div><div class="mk"><i></i></div><div class="bd">
       <div class="tt">${h.unit?`<b>${E(h.unit)}</b>`:''}<span>${E(h.title)}</span>${h.tag?`<em>${E(h.tag)}</em>`:''}</div>
       ${h.sub?`<div class="sb">${E(h.sub)}</div>`:''}${h.dur?`<div class="mt">${h.at?`<span>${E(h.at)}</span>`:''}${h.back?`<span>${E(h.back)}</span>`:''}<span class="du${h.out?' out':''}">${E(h.dur)}</span></div>`:''}</div></li>`).join('')}</ul>`:'<p class="g-none">No trips, shutdowns or milestones were logged in Operations ▸ Events this month.</p>';
   const meta=[['Document No.',c.docNo],['Period',c.period],['O&M Operator','Wahat Al Wusta Maintenance Company'],['Owner','Wahat Al Wusta Energy Company']];
   const kp4=[[mrFmtBig(k.power),'MWh generated'],[mrFmtBig(k.fuel),'Sm³ fuel gas'],[String(k.open),'Open punch points'],[String(k.crOpen),'Open CR cases']];
-  const spk=[[mrFmtBig(k.power),'MWh','Power generated',k.powerNote,c.dayTotals,'#1F3864'],[mrFmtBig(k.fuel),'Sm³','Fuel gas',k.fuelNote,c.fg,'#4472C4'],[mrFmtBig(k.rhr),'h','Running hours',k.rhrNote,c.dayHours,'#3BAA35'],[String(k.open),'pts','Open punch',k.punchNote,c.openTrend,'#F5A524']];
+  const prA=c.pr.filter(v=>v!=null);const fuelV=k.fuel>0?[mrFmtBig(k.fuel),'Sm³','Fuel gas']:[prA.length?mrFmt(prA.reduce((a,b)=>a+b,0)/prA.length,1):'—','barg','Fuel gas pressure · avg'];
+  const spk=[[mrFmtBig(k.power),'MWh','Power generated',k.powerNote,c.dayTotals,'#1F3864'],[fuelV[0],fuelV[1],fuelV[2],k.fuel>0?k.fuelNote:'',k.fuel>0?c.fg:prA,'#D97706'],[mrFmtBig(k.rhr),'h','Running hours',k.rhrNote,c.dayHours,'#3BAA35'],[String(k.open),'pts','Open punch',k.punchNote,c.openTrend,'#F5A524']];
   const T={};
   // ───────── SIGNATURE
   T.signature={
@@ -8894,9 +8899,9 @@ function mrThemeBuild(theme,c){
     header:`<div class="rh">${L||'<span></span>'}<div class="c"><b>Monthly Plant Report</b><span>Qassim-2 · ${E(monName)}</span></div>${EN}</div>`,
     glance:`<div class="sh"><div class="n">◆</div><div><h2 class="gh">Month at a Glance</h2><p>Key figures, trends and highlights for ${E(monName)}</p></div></div>
       <div class="kpis">${spk.map(x=>`<div class="k"><i>${E(x[2])}</i><b>${E(x[0])} <u>${E(x[1])}</u></b><small>${E(x[3]||'')}</small>${mrSpark(x[4],x[5])}</div>`).join('')}</div>
-      <div class="g2"><div class="card"><h3>Daily Power Production</h3><div class="cs">MWh per day, by unit</div>${bars(420,190)}<div class="lg">${legend}</div></div>
+      <div class="g2"><div class="card"><h3>Daily Power Production</h3><div class="cs">MWh per day, by unit · month total ${E(mrFmtBig(pTot))} MWh</div>${bars(420,190)}<div class="lg">${legend}</div></div>
         <div class="card"><h3>Punch List Status</h3><div class="cs">All points at month end</div>${donut}</div></div>
-      <div class="g2"><div class="card"><h3>Fuel Gas Consumption</h3><div class="cs">Sm³/day · dashed: pressure (barg)</div>${fgLine(420,170)}</div>
+      <div class="g2"><div class="card"><h3>Fuel Gas Pressure</h3><div class="cs">barg, daily reading · ${E(prStat)}</div>${fgLine(420,170)}</div>
         <div class="card"><h3>Highlights</h3>${hlList}</div></div>`,
     css:`
       .cv-sig{background:#0B1830}.cv-sig .ph{position:absolute;inset:0 0 auto 0;height:720px;background:center/cover no-repeat}.cv-sig .ph-none{background:radial-gradient(120% 90% at 80% 10%,#2E5597 0%,#16294A 55%,#0B1830 100%)}
@@ -8933,9 +8938,9 @@ function mrThemeBuild(theme,c){
       <div class="tb"><div class="w3"><i>Title</i>Monthly O&amp;M Report — ${E(monName)}</div><div><i>Doc No.</i>${E(c.docNo)}</div><div><i>Rev</i>00</div><div><i>Date</i>${E(c.issue)}</div><div><i>Prepared</i>${E(c.prepared)}</div><div><i>Checked</i>—</div><div><i>Approved</i>—</div></div></div>`,
     header:`<div class="rh"><div class="l">${L}</div><div class="c"><b>MONTHLY PLANT REPORT</b><span>QASSIM-2 · ${E(monShort)} ${E(yr)}</span></div><div class="r">${EN}</div></div>`,
     glance:`<div class="st"><span class="n">◆</span><span class="gh">Month at a Glance</span><span class="ln"></span></div>
-      <div class="kpis">${[['Power',mrFmtBig(k.power),'MWh · Σ month'],['Fuel gas',mrFmtBig(k.fuel),'Sm³ · Σ month'],['Open punch',String(k.open).padStart(3,'0'),`A:${c.punch.A} B:${c.punch.B} C:${c.punch.C}`],['Running hours',mrFmtBig(k.rhr),'h · Σ month']].map(x=>`<div><i>${E(x[0])}</i><b>${E(x[1])}</b><small>${E(x[2])}</small></div>`).join('')}</div>
-      <div class="box"><div class="bh"><span>FIG. 1 — DAILY POWER PRODUCTION [MWh]</span><span>${c.units.join(' · ')}</span></div><div class="bb">${bars(690,190)}</div></div>
-      <div class="two"><div class="box"><div class="bh"><span>FIG. 2 — FUEL GAS [Sm³/d]</span></div><div class="bb">${fgLine(340,170)}</div></div>
+      <div class="kpis">${[['Power',mrFmtBig(k.power),'MWh · Σ month'],[fuelV[2].replace(' · avg',''),fuelV[0],fuelV[1]+(k.fuel>0?' · Σ month':' · month average')],['Open punch',String(k.open).padStart(3,'0'),`A:${c.punch.A} B:${c.punch.B} C:${c.punch.C}`],['Running hours',mrFmtBig(k.rhr),'h · Σ month']].map(x=>`<div><i>${E(x[0])}</i><b>${E(x[1])}</b><small>${E(x[2])}</small></div>`).join('')}</div>
+      <div class="box"><div class="bh"><span>FIG. 1 — DAILY POWER PRODUCTION [MWh] · TOTAL ${E(mrFmtBig(pTot))}</span><span>${(c.units.filter(u=>(c.power[u]||[]).some(Boolean)).join(' · '))||c.units.join(' · ')}</span></div><div class="bb">${bars(690,190)}</div></div>
+      <div class="two"><div class="box"><div class="bh"><span>FIG. 2 — FUEL GAS PRESSURE [barg]</span></div><div class="bb">${fgLine(340,170)}<div class="lg">${E(prStat)}</div></div></div>
         <div class="box"><div class="bh"><span>FIG. 3 — PUNCH LIST</span></div><div class="bb">${donut}</div></div></div>
       <div class="box"><div class="bh"><span>TAB. 1 — HIGHLIGHTS</span></div><div class="bb">${hlList}</div></div>`,
     css:`
@@ -8960,7 +8965,7 @@ function mrThemeBuild(theme,c){
       .glance .g-hl li b{font-family:"JetBrains Mono","DejaVu Sans Mono",monospace;color:#2E7DC4}`
   };
   // ───────── EDITORIAL
-  const hero=hl.find(h=>h.tag==='Achieved')||hl[0];
+  const hero0=hl.find(h=>h.k==='ms'||h.tag==='Achieved')||hl[0];const hero=hero0?{t:(hero0.unit?hero0.unit+' — ':'')+(hero0.title||hero0.t||''),d:hero0.day?hero0.day+' '+(hero0.mon||''):hero0.d}:null;
   T.editorial={
     cover:`<div class="cover cv-ed"><div class="strip"><div class="num">${monNum}</div><div class="yr">${E(yr)}</div><div class="gb"></div><div class="v">Wahat Al Wusta · Qassim-2 IPP</div></div>
       <div class="logos">${L||'<span></span>'}${EN}</div>
@@ -8969,9 +8974,9 @@ function mrThemeBuild(theme,c){
       <div class="kp">${kp4.map(x=>`<div><b>${E(x[0])}</b><span>${E(x[1])}</span></div>`).join('')}</div></div>`,
     header:`<div class="rh">${L||'<span></span>'}<div class="c">Monthly Plant Report · ${E(monName)}</div>${EN}</div>`,
     glance:`<div class="k">At a glance</div><h2 class="gh">${E(c.monthOnly)}, <b>in numbers</b>.</h2>
-      <div class="big"><div><b>${E(mrFmtBig(k.power))}<small>MWh</small></b><span>Power generated</span></div><div><b>${E(mrFmtBig(k.fuel))}<small>Sm³</small></b><span>Fuel gas</span></div><div><b>${k.open}</b><span>Open punch points</span></div></div>
+      <div class="big"><div><b>${E(mrFmtBig(k.power))}<small>MWh</small></b><span>Power generated</span></div><div><b>${E(fuelV[0])}<small>${E(fuelV[1])}</small></b><span>${E(fuelV[2])}</span></div><div><b>${k.open}</b><span>Open punch points</span></div></div>
       ${hero?`<div class="q">${E(hero.t)}<small>Highlight of the month${hero.d?' · '+E(hero.d):''}</small></div>`:''}
-      <div class="cols"><div><h3>Power by day</h3>${bars(400,190)}<div class="lg">${legend}</div><h3 style="margin-top:18px">Fuel gas by day</h3>${fgLine(400,150)}</div><div><h3>Events</h3>${hlList}<h3 style="margin-top:18px">Punch list</h3>${donut}</div></div>`,
+      <div class="cols"><div><h3>Power generation by day <small class="hu">MWh · total ${E(mrFmtBig(pTot))}</small></h3>${bars(400,190)}<div class="lg">${legend}</div><h3 style="margin-top:18px">Fuel gas pressure by day <small class="hu">barg</small></h3>${fgLine(400,150)}<div class="lg">${E(prStat)}</div></div><div><h3>Events</h3>${hlList}<h3 style="margin-top:18px">Punch list</h3>${donut}</div></div>`,
     css:`
       .cv-ed{background:#fff}.cv-ed .strip{position:absolute;left:0;top:0;bottom:0;width:250px;background:#12264A}.cv-ed .num{position:absolute;left:28px;top:120px;font:900 200px/.8 Inter,Segoe UI,Arial;color:#fff;letter-spacing:-.07em}.cv-ed .yr{position:absolute;left:36px;top:300px;font:300 54px Inter,Segoe UI;color:#7FC8F8}
       .cv-ed .v{position:absolute;left:36px;bottom:60px;font:700 10px Inter,Segoe UI;letter-spacing:.36em;color:#7A8CA8;writing-mode:vertical-rl;transform:rotate(180deg);text-transform:uppercase}.cv-ed .gb{position:absolute;left:36px;top:390px;width:60px;height:5px;background:#3BAA35}
@@ -9043,6 +9048,7 @@ const MR_PDF_BASE=`
   .g-hl{list-style:none;padding:0;margin:0}.g-hl li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:7px 0;border-top:1px solid #F0F3F8;font:500 10.5px/1.4 Inter,Segoe UI,Arial;color:#1E293B;margin:0}.g-hl li:first-child{border:0}.g-hl li b{font:800 9.5px Inter,Segoe UI;color:#4472C4;letter-spacing:.04em}
   .tg{display:inline-block;font:700 8.5px Inter,Segoe UI;font-style:normal;padding:1px 7px;border-radius:20px;margin-left:4px;white-space:nowrap}.tg-ok{background:#DCFCE7;color:#15803D}.tg-tr{background:#FEE2E2;color:#B91C1C}.tg-on{background:#DBEAFE;color:#1D4ED8}.tg-hd{background:#FEF3C7;color:#B45309}
   .g-none{font:italic 10px Inter,Segoe UI;color:#94A3B8}
+  h3 small.hu{font:600 9px Inter,Segoe UI,Arial;letter-spacing:.04em;text-transform:none;color:#94A3B8;margin-left:6px}
   .g-ev{list-style:none;margin:0;padding:0;position:relative}.g-ev li{--c:#64748B;--b:#F1F5F9;display:grid;grid-template-columns:34px 14px 1fr;gap:8px;margin:0;padding:0 0 9px;position:relative;break-inside:avoid}
   .g-ev li::before{content:'';position:absolute;left:48px;top:14px;bottom:-2px;width:1.5px;background:#E2E8F0}.g-ev li:last-child::before{display:none}
   .g-ev .dt{text-align:center;line-height:1}.g-ev .dt b{display:block;font:800 15px Inter,Segoe UI,Arial;color:#0F172A}.g-ev .dt span{font:700 7.5px Inter,Segoe UI;letter-spacing:.12em;color:#64748B}

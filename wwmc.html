@@ -7314,15 +7314,15 @@ function opRenderMeters(){
       return `<tr><td><b>${escapeHtml(e.code)}</b><small>${escapeHtml(e.name||'')}</small></td><td class="r">${f('s')}</td><td class="r">${f('t')}</td></tr>`;}).join('')}</tbody></table></div>`:'';
   const entered=act.filter(m=>opMReading(m.code,d)!=null).length;
   // month grids
-  const val=(m,x)=>{const c=opMDay(opRd,m,x);if(!c)return null;if(m.mode==='level')return m.kind==='diesel'?opUsed(c):c.lvl;return c.v;};
-  const grid=(ms,title)=>{if(!ms.length)return '';const isLvl=m=>m.mode==='level'&&m.kind!=='diesel';
+  const val=(m,x)=>{const c=opMDay(opRd,m,x);if(!c)return null;if(m.mode==='level')return c.lvl;return c.v;};
+  const grid=(ms,title)=>{if(!ms.length)return '';const isLvl=m=>m.mode==='level';
     const tot=m=>{let s=0,n=0;days.forEach(x=>{const v=val(m,x);if(v!=null&&v>=0){s+=v;n++;}});return {s,n};};
-    return `<div class="mr-gh">${escapeHtml(mrMonthLabel(month,true))} — ${title}</div><div class="mr-tw"><table class="op-t op-grid-t"><thead><tr><th>Date</th>${ms.map(m=>`<th class="r">${escapeHtml(m.name.replace(/ (generation|consumption|production|level)$/i,'').replace(/ water/i,'').replace(/^Diesel tank/i,'Diesel T'))}<small>${escapeHtml(m.kind==='diesel'?m.unit+' consumed':m.unit)}</small></th>`).join('')}</tr></thead>
+    return `<div class="mr-gh">${escapeHtml(mrMonthLabel(month,true))} — ${title}</div><div class="mr-tw"><table class="op-t op-grid-t"><thead><tr><th>Date</th>${ms.map(m=>`<th class="r">${escapeHtml(m.name.replace(/ (generation|consumption|production|level)$/i,'').replace(/ water/i,'').replace(/^Diesel tank/i,'Diesel T'))}<small>${escapeHtml(m.mode==='level'?m.unit+' level':m.unit)}</small></th>`).join('')}</tr></thead>
     <tbody>${days.slice().reverse().map(x=>`<tr${x===d?' class="on"':''}><td>${escapeHtml(opDL(x))}</td>${ms.map(m=>{const v=val(m,x);
       // net export missing although the units generated → flag it, one click opens the day
       if(m.code===DPC_NET){const g=ms.filter(dpcIsGross).reduce((a,u)=>a+(val(u,x)||0),0);if(g>0&&!(v>0))return `<td class="r"><a href="#" class="op-fixnet" onclick="opSetDate('${x}');window.scrollTo({top:0,behavior:'smooth'});return false" title="The units generated ${opFmt(g,0)} MWh but net export is ${v==null?'empty':'0'} — open this day and type the auxiliary consumption (or the net export)">${v==null?'·':'0'} ⚠ fix</a></td>`;}
-      return `<td class="r">${v==null?'·':v<0?'<span class="op-bad">'+opFmt(v,0)+'</span>':opFmt(v,isLvl(m)?2:0)}</td>`;}).join('')}</tr>`).join('')}</tbody>
-    <tfoot><tr><th>${ms.every(isLvl)?'Latest':'Total'}</th>${ms.map(m=>{if(isLvl(m)){const l=dpcPrev(opRd,m.code,opAdd(days[days.length-1]||d,1));return `<th class="r">${l&&l.reading_date>=month+'-01'?opFmt(opNum(l.value),2):'—'}</th>`;}return `<th class="r">${opFmt(tot(m).s,0)}</th>`;}).join('')}</tr></tfoot></table></div>`;};
+      return `<td class="r">${v==null?'·':v<0?'<span class="op-bad">'+opFmt(v,0)+'</span>':opFmt(v,isLvl(m)?opDg(m):0)}</td>`;}).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><th>${ms.every(isLvl)?'Latest':'Total'}</th>${ms.map(m=>{if(isLvl(m)){const l=dpcPrev(opRd,m.code,opAdd(days[days.length-1]||d,1));return `<th class="r">${l&&l.reading_date>=month+'-01'?opFmt(opNum(l.value),opDg(m)):'—'}</th>`;}return `<th class="r">${opFmt(tot(m).s,0)}</th>`;}).join('')}</tr></tfoot></table></div>`;};
   const by=k=>act.filter(m=>opKindOf(m)===k);
   opEl('op-body').innerHTML=`<div class="mr-help">One entry for the whole day (<b>24 h</b>). For a totalizer type the meter reading — the site works out the day's value. Diesel and water tanks: type the <b>level</b>. Everything here fills the monthly report (sections 3.1.5 – 3.1.10) and can be added to the printed Daily Report.</div>
     <div class="op-bar"><button class="btn sm" type="button" onclick="opSetDate(opAdd(opDate,-1))" aria-label="Previous day">◀</button><label class="mr-month">Date <input type="date" value="${d}" max="${opToday()}" onchange="opSetDate(this.value)"></label>${d<opToday()?`<button class="btn sm" type="button" onclick="opSetDate(opAdd(opDate,1))" aria-label="Next day">▶</button>`:''}<span class="op-prog" id="op-prog"></span>${opCanSetup()?'<button class="btn sm" type="button" onclick="if(opDirty&&!confirm(\'You have unsaved changes. Leave without saving?\'))return;opDirty=false;opLogEdit=true;opDraw()">✏️ Customize</button>':''}</div>
@@ -7330,7 +7330,7 @@ function opRenderMeters(){
     <div class="op-lgrid">${OP_LOG_GROUPS.map(card).join('')}${stCard}</div>
     <div class="dpc-k" id="op-k"></div>
     ${ro?'':`<div class="mr-savebar" id="op-savebar"><span class="st">All saved</span><button class="btn primary" type="button" onclick="opSaveMeters(this)">Save day</button></div>`}
-    <details class="op-mv"><summary>📅 ${escapeHtml(mrMonthLabel(month,true))} — month view (every day, totals)</summary>${grid(by('power'),'power (MWh)')}${grid(by('diesel').concat(by('fuel')),'diesel')}${grid(by('water'),'water')}${grid(by('h2'),'hydrogen')}${grid(by('level'),'tank levels (m)')}</details>`;
+    <details class="op-mv"><summary>📅 ${escapeHtml(mrMonthLabel(month,true))} — month view (every day, totals)</summary>${grid(by('power'),'power (MWh)')}${grid(by('diesel').concat(by('fuel')),'diesel tank levels (m)')}${grid(by('water'),'water')}${grid(by('h2'),'hydrogen')}${grid(by('level'),'tank levels (m)')}</details>`;
   opEl('op-body').querySelectorAll('input.op-in').forEach(i=>i.addEventListener('input',()=>{opDirty=true;i.classList.add('chg');if(i.dataset.m){const m=opMeters.find(x=>x.code===i.dataset.m);i.closest('tr').querySelector('.op-mc').innerHTML=opLogCell(m,opNum(i.value),opDate);}opLogCalc();opLogNav();const sb=opEl('op-savebar');if(sb){sb.classList.add('dirty');sb.querySelector('.st').textContent='Unsaved changes';}}));
   opEl('op-body').querySelectorAll('.op-lgrid input.op-in').forEach(i=>i.setAttribute('enterkeyhint','next'));
   opEl('op-body').querySelectorAll('input.op-hsum').forEach(t=>{if(!opMHours(t.dataset.m,d)&&opMReading(t.dataset.m,d)!=null)t.dataset.old='1';});
@@ -7473,7 +7473,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261202-1530';
+const APP_BUILD='20261202-1540';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

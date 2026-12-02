@@ -467,6 +467,7 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .wk-none{font-size:12.5px;color:#94A3B8;padding:2px 2px 4px}.wk-sug{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px}.wk-sug span{font-size:11px;color:#64748B}.wk-sug button{border:1px dashed #94A3B8;background:#fff;border-radius:999px;font:inherit;font-size:12px;padding:3px 9px;cursor:pointer;text-align:left}.wk-sug i{font-style:normal;color:#64748B;margin-left:4px}
 .wk-pv{display:flex;flex-direction:column;gap:8px}.wk-pvh{font-size:12px;font-weight:700;color:#1F3864}.wk-pv textarea{flex:1;min-height:52vh;font:13px/1.55 Consolas,'Segoe UI',monospace;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;background:#F0FDF4;resize:vertical;white-space:pre-wrap}.wk-btn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:820px){.wk-g{grid-template-columns:1fr}.wk-pv textarea{min-height:40vh}.wk-r{grid-template-columns:minmax(0,1fr) 118px 26px}}
+.mr-hb{cursor:help;border-bottom:1px dotted #94A3B8}.mr-hb.warn{color:#B45309;font-weight:700}
 .ev-down{font-size:13px;color:#334155}.ev-ph{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.ev-pt{position:relative}.ev-pt img{width:84px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #E2E8F0}.ev-pt button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:20px;height:20px;background:#DC2626;color:#fff;cursor:pointer;line-height:20px;padding:0}
 .ev-dl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ev-dl div{border:1px solid #E2E8F0;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}.ev-dl div:hover{background:#F8FAFC}.ev-dl b{margin:0 4px}.ev-dl small{display:block;color:#64748B}
 @media (max-width:640px){.ev-k{grid-template-columns:1fr 1fr}.ev-f{grid-template-columns:1fr}}
@@ -6856,7 +6857,7 @@ async function opSaveHours(btn){
 async function opFeedMonthly(d){
   try{const cur=(await sbFetch('qas2_mr_ops_daily?report_date=eq.'+d+'&select=*')||[])[0]||{report_date:d,power:{},counters:{}};
     const counters=Object.assign({},cur.counters||{});let ch=false;
-    opEq.filter(e=>e.in_report!==false&&!opIsNR(e.code)).forEach(e=>{const x=opHoursOnDay(e.code,d);if(x&&x.h>=0&&x.h<=24*x.days+0.05){const o=Object.assign({},counters[e.code]||{});if(o.h!==Math.round(x.h*10)/10){o.h=Math.round(x.h*10)/10;counters[e.code]=o;ch=true;}}});
+    opEq.filter(e=>e.in_report!==false&&!opIsNR(e.code)).forEach(e=>{const x=opHoursOnDay(e.code,d);if(x&&x.h>=0&&x.h<=24*x.days+0.05){const o=Object.assign({},counters[e.code]||{});if(o.h!==Math.round(x.h*10)/10||(o.dd||1)!==x.days){o.h=Math.round(x.h*10)/10;if(x.days>1)o.dd=x.days;else delete o.dd;counters[e.code]=o;ch=true;}}});
     let fgc=cur.fg_consumption;const fgm=opMeters.find(m=>m.code==='FG-CONS'&&m.active!==false)||opMeters.find(m=>m.code==='FG-PLANT');if(fgm){const c=opMCons(fgm,d);if(c&&c.v>=0&&c.days===1&&opNum(fgc)!==c.v){fgc=c.v;ch=true;}}
     const fgx={};[['FG-PRESS','fg_pressure'],['FG-FLOW','fg_flow']].forEach(([code,col])=>{const v=opMReading(code,d);if(v!=null&&opNum(cur[col])!==v){fgx[col]=v;ch=true;}});
     const power=Object.assign({},cur.power||{});opMeters.filter(m=>DPC_PKEY[m.code]&&m.active!==false).forEach(m=>{const c=opMCons(m,d);if(c&&c.v>=0&&c.days===1){const v=Math.round(c.v*100)/100;if(power[DPC_PKEY[m.code]]!==v){power[DPC_PKEY[m.code]]=v;ch=true;}}});
@@ -7468,7 +7469,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261201-1215';
+const APP_BUILD='20261202-1400';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -8583,16 +8584,16 @@ function mrRenderOps(){
   const tot={p:{},g:0,s:0,t:0,h:0};let missing=0;
   const rows=dates.map(d=>{const r=mrOpsRow(d);const p=r.power||{};const c=r.counters||{};const future=d>today;
     const g=MR_UNITS.reduce((a,u)=>a+(mrNum(p[u])||0),0);const has=MR_UNITS.some(u=>mrNum(p[u])!=null);
-    let st=0,tr=0,hr=0;Object.values(c).forEach(v=>{st+=v.s||0;tr+=v.t||0;hr+=v.h||0;});
+    let st=0,tr=0,hr=0;Object.values(c).forEach(v=>{st+=v.s||0;tr+=v.t||0;hr+=v.h||0;});const hb=Object.entries(c).filter(([,v])=>v.h).sort((a,b)=>b[1].h-a[1].h);const hmax=hb.reduce((m,[,v])=>Math.max(m,v.dd||1),1);const hTip=hb.map(([k,v])=>`${k}: ${mrFmt(v.h,1)} h${v.dd>1?' (covers '+v.dd+' days)':''}`).join('\n');
     MR_UNITS.forEach(u=>{if(mrNum(p[u])!=null)tot.p[u]=(tot.p[u]||0)+mrNum(p[u]);});tot.g+=g;tot.s+=st;tot.t+=tr;tot.h+=hr;
     const miss=!future&&!has&&r.fg_pressure==null&&!Object.keys(c).length;if(miss)missing++;
     return `<tr class="${future?'mr-future':''}${miss?' mr-miss':''}"><th>${d.slice(8)} ${new Date(d+'T00:00:00').toLocaleString('en-GB',{weekday:'short'})}</th>
       ${MR_UNITS.map(u=>`<td class="r">${mrNum(p[u])!=null?mrFmt(mrNum(p[u]),0):'·'}</td>`).join('')}<td class="r"><b>${has?mrFmt(g,0):'·'}</b></td>
-      <td class="r">${r.fg_pressure!=null?mrFmt(mrNum(r.fg_pressure),2):'·'}</td><td class="r">${st||tr?st+' / '+tr:'·'}</td><td class="r">${hr?mrFmt(hr,1):'·'}</td>
+      <td class="r">${r.fg_pressure!=null?mrFmt(mrNum(r.fg_pressure),2):'·'}</td><td class="r">${st||tr?st+' / '+tr:'·'}</td><td class="r">${hr?`<span class="mr-hb${hmax>1||hr>24*hb.length?' warn':''}" title="${escapeHtml('Hours since the previous counter reading, all equipment added together:\n'+hTip+(hmax>1?'\n\n⚠ Some counters were last read more than a day before, so several days of hours fall on this date.':''))}">${mrFmt(hr,1)}${hmax>1?' ⚠':''}</span>`:'·'}</td>
       <td>${future?'':`<button type="button" class="mr-link" onclick="mrOpenLog('${d}')">${miss?'Enter':'Open'}</button>`}</td></tr>`;}).join('');
   mrEl('mr-body').innerHTML=`<div class="mr-help">Nothing is typed here. Daily figures are entered once in <b>Operations ▸ Daily Log</b> (power, fuel gas, diesel, water, tanks, hydrogen, starts &amp; trips) and <b>Operations ▸ Running Hours</b>; this page shows what reached the report. Press <b>Open</b> on a day to correct it.</div>
    <div class="mr-bar"><button class="btn primary" type="button" onclick="mrOpenLog()">Open Daily Log</button>${missing?`<span class="mr-note"><b class="op-bad">${missing}</b> past day${missing===1?'':'s'} with nothing logged (highlighted)</span>`:'<span class="mr-note">✓ Every past day has data</span>'}</div>
-   <div class="mr-tw"><table class="mr-ops mr-opsv"><thead><tr><th rowspan="2">Date</th><th colspan="${MR_UNITS.length+1}">Power production (MWh) · 3.1.5</th><th rowspan="2">Fuel gas<br>barg · 3.1.7</th><th rowspan="2">Starts / trips<br>3.1.6</th><th rowspan="2">Running<br>hours</th><th rowspan="2"></th></tr>
+   <div class="mr-tw"><table class="mr-ops mr-opsv"><thead><tr><th rowspan="2">Date</th><th colspan="${MR_UNITS.length+1}">Power production (MWh) · 3.1.5</th><th rowspan="2">Fuel gas<br>barg · 3.1.7</th><th rowspan="2">Starts / trips<br>3.1.6</th><th rowspan="2" title="All equipment added together: the hours each counter went up since its previous reading. Hover a number for the breakdown.">Running hours<br><small style="font-weight:500">all equipment · Σ</small></th><th rowspan="2"></th></tr>
    <tr>${MR_UNITS.map(u=>`<th>${u}</th>`).join('')}<th>Gross</th></tr></thead><tbody>${rows}</tbody>
    <tfoot><tr><th>Total</th>${MR_UNITS.map(u=>`<td class="r"><b>${tot.p[u]!=null?mrFmt(tot.p[u],0):'-'}</b></td>`).join('')}<td class="r"><b>${mrFmt(tot.g,0)}</b></td><td></td><td class="r"><b>${tot.s} / ${tot.t}</b></td><td class="r"><b>${mrFmt(tot.h,1)}</b></td><td></td></tr></tfoot></table></div>`;
 }

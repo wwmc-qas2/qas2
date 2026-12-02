@@ -483,6 +483,7 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .gs-h{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#1F3864;padding:12px 8px 4px}.gs-h span{background:#EEF2F7;border-radius:999px;padding:0 7px;margin-left:4px}.gs-more{font-size:12px;color:#64748B;padding:4px 10px}
 .gs-i{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit}.gs-i:hover,.gs-i:focus{background:#F1F5F9;outline:0}.gs-i b{color:#1F3864;white-space:nowrap}.gs-i em{font-style:normal;color:#64748B;font-size:12px;margin-left:auto}.gs-i small{flex-basis:100%;color:#334155;font-size:12.5px}
 .gs-s{font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;background:#FEF3C7;color:#92400E;white-space:nowrap}.gs-s.ok{background:#DCFCE7;color:#166534}.gs-p{font-size:11px;font-weight:800}
+.op-fixnet{color:#B91C1C;font-weight:700;text-decoration:none;white-space:nowrap}.op-fixnet:hover{text-decoration:underline}
 .op-lc-wide{grid-column:1/-1;min-width:0}.op-lc-wide .op-lh{flex-wrap:wrap;row-gap:6px}.op-hsw{display:inline-flex;border:1px solid #CBD5E1;border-radius:8px;overflow:hidden;margin-left:10px}.op-hsw button{border:0;background:#fff;font-size:12px;padding:4px 10px;cursor:pointer;color:#475569}.op-hsw button.on{background:#1F3864;color:#fff;cursor:default}
 .op-hrw{overflow:auto;max-height:560px;border:1px solid #E2E8F0;border-radius:10px;margin-top:8px}.op-hr-t{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}.op-hr-t th,.op-hr-t td{padding:3px 4px;border-bottom:1px solid #F1F5F9;text-align:center}
 .op-hr-t thead th{position:sticky;top:0;background:#F8FAFC;z-index:2;font-weight:700;color:#1F3864;border-bottom:1px solid #CBD5E1;height:40px;box-sizing:border-box}.op-hr-t thead tr.dt th{top:40px;background:#EEF2F7;border-bottom:2px solid #1F3864;height:auto;font-size:12.5px}.op-hr-t thead tr.dt th:first-child{text-align:left;padding-left:8px;white-space:nowrap}
@@ -7317,7 +7318,10 @@ function opRenderMeters(){
   const grid=(ms,title)=>{if(!ms.length)return '';const isLvl=m=>m.mode==='level'&&m.kind!=='diesel';
     const tot=m=>{let s=0,n=0;days.forEach(x=>{const v=val(m,x);if(v!=null&&v>=0){s+=v;n++;}});return {s,n};};
     return `<div class="mr-gh">${escapeHtml(mrMonthLabel(month,true))} — ${title}</div><div class="mr-tw"><table class="op-t op-grid-t"><thead><tr><th>Date</th>${ms.map(m=>`<th class="r">${escapeHtml(m.name.replace(/ (generation|consumption|production|level)$/i,'').replace(/ water/i,'').replace(/^Diesel tank/i,'Diesel T'))}<small>${escapeHtml(m.kind==='diesel'?m.unit+' consumed':m.unit)}</small></th>`).join('')}</tr></thead>
-    <tbody>${days.slice().reverse().map(x=>`<tr${x===d?' class="on"':''}><td>${escapeHtml(opDL(x))}</td>${ms.map(m=>{const v=val(m,x);return `<td class="r">${v==null?'·':v<0?'<span class="op-bad">'+opFmt(v,0)+'</span>':opFmt(v,isLvl(m)?2:0)}</td>`;}).join('')}</tr>`).join('')}</tbody>
+    <tbody>${days.slice().reverse().map(x=>`<tr${x===d?' class="on"':''}><td>${escapeHtml(opDL(x))}</td>${ms.map(m=>{const v=val(m,x);
+      // net export missing although the units generated → flag it, one click opens the day
+      if(m.code===DPC_NET){const g=ms.filter(dpcIsGross).reduce((a,u)=>a+(val(u,x)||0),0);if(g>0&&!(v>0))return `<td class="r"><a href="#" class="op-fixnet" onclick="opSetDate('${x}');window.scrollTo({top:0,behavior:'smooth'});return false" title="The units generated ${opFmt(g,0)} MWh but net export is ${v==null?'empty':'0'} — open this day and type the auxiliary consumption (or the net export)">${v==null?'·':'0'} ⚠ fix</a></td>`;}
+      return `<td class="r">${v==null?'·':v<0?'<span class="op-bad">'+opFmt(v,0)+'</span>':opFmt(v,isLvl(m)?2:0)}</td>`;}).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr><th>${ms.every(isLvl)?'Latest':'Total'}</th>${ms.map(m=>{if(isLvl(m)){const l=dpcPrev(opRd,m.code,opAdd(days[days.length-1]||d,1));return `<th class="r">${l&&l.reading_date>=month+'-01'?opFmt(opNum(l.value),2):'—'}</th>`;}return `<th class="r">${opFmt(tot(m).s,0)}</th>`;}).join('')}</tr></tfoot></table></div>`;};
   const by=k=>act.filter(m=>opKindOf(m)===k);
   opEl('op-body').innerHTML=`<div class="mr-help">One entry for the whole day (<b>24 h</b>). For a totalizer type the meter reading — the site works out the day's value. Diesel and water tanks: type the <b>level</b>. Everything here fills the monthly report (sections 3.1.5 – 3.1.10) and can be added to the printed Daily Report.</div>
@@ -7469,7 +7473,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261202-1510';
+const APP_BUILD='20261202-1530';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

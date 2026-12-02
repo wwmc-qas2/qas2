@@ -7469,7 +7469,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261202-1515';
+const APP_BUILD='20261202-1505';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -8885,7 +8885,7 @@ function mrThemeBuild(theme,c){
       ${h.sub?`<div class="sb">${E(h.sub)}</div>`:''}${h.dur?`<div class="mt">${h.at?`<span>${E(h.at)}</span>`:''}${h.back?`<span>${E(h.back)}</span>`:''}<span class="du${h.out?' out':''}">${E(h.dur)}</span></div>`:''}</div></li>`).join('')}</ul>`:'<p class="g-none">No trips, shutdowns or milestones were logged in Operations ▸ Events this month.</p>';
   const meta=[['Document No.',c.docNo],['Period',c.period],['O&M Operator','Wahat Al Wusta Maintenance Company'],['Owner','Wahat Al Wusta Energy Company']];
   const kp4=[[mrFmtBig(k.power),'MWh generated'],[mrFmtBig(k.fuel),'Sm³ fuel gas'],[String(k.open),'Open punch points'],[String(k.crOpen),'Open CR cases']];
-  const prA=c.pr.filter(v=>v!=null);const fuelV=k.fuel>0?[mrFmtBig(k.fuel),'Sm³','Fuel gas']:[prA.length?mrFmt(prA.reduce((a,b)=>a+b,0)/prA.length,1):'—','barg','Fuel gas pressure · avg'];
+  const prA=c.pr.filter(v=>v!=null);const prLi=c.pr.map((v,i)=>v==null?-1:i).filter(i=>i>=0).pop();const fuelV=k.fuel>0?[mrFmtBig(k.fuel),'Sm³','Fuel gas']:[prLi!=null?mrFmt(c.pr[prLi],1):'—','barg','Fuel gas pressure · last reading'+(prLi!=null?' '+(prLi+1)+' '+c.monthShort:'')];
   const spk=[[mrFmtBig(k.power),'MWh','Power generated',k.powerNote,c.dayTotals,'#1F3864'],[fuelV[0],fuelV[1],fuelV[2],k.fuel>0?k.fuelNote:'',k.fuel>0?c.fg:prA,'#D97706'],[mrFmtBig(k.rhr),'h','Running hours',k.rhrNote,c.dayHours,'#3BAA35'],[String(k.open),'pts','Open punch',k.punchNote,c.openTrend,'#F5A524']];
   const T={};
   // ───────── SIGNATURE
@@ -8938,7 +8938,7 @@ function mrThemeBuild(theme,c){
       <div class="tb"><div class="w3"><i>Title</i>Monthly O&amp;M Report — ${E(monName)}</div><div><i>Doc No.</i>${E(c.docNo)}</div><div><i>Rev</i>00</div><div><i>Date</i>${E(c.issue)}</div><div><i>Prepared</i>${E(c.prepared)}</div><div><i>Checked</i>—</div><div><i>Approved</i>—</div></div></div>`,
     header:`<div class="rh"><div class="l">${L}</div><div class="c"><b>MONTHLY PLANT REPORT</b><span>QASSIM-2 · ${E(monShort)} ${E(yr)}</span></div><div class="r">${EN}</div></div>`,
     glance:`<div class="st"><span class="n">◆</span><span class="gh">Month at a Glance</span><span class="ln"></span></div>
-      <div class="kpis">${[['Power',mrFmtBig(k.power),'MWh · Σ month'],[fuelV[2].replace(' · avg',''),fuelV[0],fuelV[1]+(k.fuel>0?' · Σ month':' · month average')],['Open punch',String(k.open).padStart(3,'0'),`A:${c.punch.A} B:${c.punch.B} C:${c.punch.C}`],['Running hours',mrFmtBig(k.rhr),'h · Σ month']].map(x=>`<div><i>${E(x[0])}</i><b>${E(x[1])}</b><small>${E(x[2])}</small></div>`).join('')}</div>
+      <div class="kpis">${[['Power',mrFmtBig(k.power),'MWh · Σ month'],[k.fuel>0?'Fuel gas':'Fuel gas pressure',fuelV[0],fuelV[1]+(k.fuel>0?' · Σ month':' · last reading'+(prLi!=null?' '+(prLi+1)+' '+c.monthShort:''))],['Open punch',String(k.open).padStart(3,'0'),`A:${c.punch.A} B:${c.punch.B} C:${c.punch.C}`],['Running hours',mrFmtBig(k.rhr),'h · Σ month']].map(x=>`<div><i>${E(x[0])}</i><b>${E(x[1])}</b><small>${E(x[2])}</small></div>`).join('')}</div>
       <div class="box"><div class="bh"><span>FIG. 1 — DAILY POWER PRODUCTION [MWh] · TOTAL ${E(mrFmtBig(pTot))}</span><span>${(c.units.filter(u=>(c.power[u]||[]).some(Boolean)).join(' · '))||c.units.join(' · ')}</span></div><div class="bb">${bars(690,190)}</div></div>
       <div class="two"><div class="box"><div class="bh"><span>FIG. 2 — FUEL GAS PRESSURE [barg]</span></div><div class="bb">${fgLine(340,170)}<div class="lg">${E(prStat)}</div></div></div>
         <div class="box"><div class="bh"><span>FIG. 3 — PUNCH LIST</span></div><div class="bb">${donut}</div></div></div>

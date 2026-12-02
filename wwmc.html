@@ -7473,7 +7473,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261202-1540';
+const APP_BUILD='20261202-1550';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -9073,10 +9073,16 @@ async function mrPrint(theme,win,glance){
     await mrLoad();
     const d=mrRow.data,M=mrMonthLabel(mrMonth),ML=mrMonthLabel(mrMonth,true),{from,to,days}=mrRange(mrMonth);
     const E=x=>escapeHtml(x==null?'':String(x));
-    const para=v=>{const t=(v==null?'':String(v)).trim();if(!t)return '<p class="na">NA</p>';
-      return t.split(/\n{2,}/).map(b=>{const ls=b.split('\n');if(ls.every(l=>/^\s*[•\-\*]/.test(l)||!l.trim()))return '<ul>'+ls.filter(l=>l.trim()).map(l=>'<li>'+E(l.replace(/^\s*[•\-\*]\s*/,''))+'</li>').join('')+'</ul>';
-        const head=ls.length>1&&!/^\s*[•\-\*]/.test(ls[0])&&/^\d{1,2}(\s*[~–-]\s*\d{1,2})?\s+\w+/.test(ls[0])?'<p class="per">'+E(ls[0])+'</p>':'';const rest=head?ls.slice(1):ls;
-        return head+(rest.every(l=>/^\s*[•\-\*]/.test(l))?'<ul>'+rest.map(l=>'<li>'+E(l.replace(/^\s*[•\-\*]\s*/,''))+'</li>').join('')+'</ul>':'<p>'+rest.map(E).join('<br>')+'</p>');}).join('');};
+    // bullets typed or pasted in any form (•, -, *, ▪, ●, ◦, Word/Wingdings symbols that the PDF font cannot draw) become a real list
+    const BUL=/^\s*(?:[•●▪■◦‣⁃∙·\-\*–—►▶✓✔➢➤→]|[-]|�)+\s*/;const isB=l=>BUL.test(l)&&l.replace(BUL,'').trim().length>0;
+    const para=v=>{const t=(v==null?'':String(v)).replace(/\r/g,'').trim();if(!t)return '<p class="na">NA</p>';
+      const out=[];let ul=[],pp=[];const flushP=()=>{if(pp.length){const head=pp.length>1&&/^\d{1,2}(\s*[~–-]\s*\d{1,2})?\s+\w+/.test(pp[0])&&pp[0].length<40;out.push((head?'<p class="per">'+E(pp[0])+'</p>':'')+'<p>'+(head?pp.slice(1):pp).map(E).join('<br>')+'</p>');pp=[];}};
+      const flushU=()=>{if(ul.length){out.push('<ul>'+ul.map(l=>'<li>'+E(l)+'</li>').join('')+'</ul>');ul=[];}};
+      const ls=t.split('\n');ls.forEach((l,i)=>{if(!l.trim()){flushP();const nx=ls.slice(i+1).find(x=>x.trim());if(!(ul.length&&nx&&isB(nx)))flushU();return;}
+        if(isB(l)){flushP();ul.push(l.replace(BUL,'').trim());}
+        else if(ul.length&&/^\s{2,}\S/.test(l)){ul[ul.length-1]+=' '+l.trim();}
+        else{flushU();if(/^\d{1,2}(\s*[~–-]\s*\d{1,2})?\s+[A-Za-z]{3}\w*\s*$/.test(l.trim())){flushP();out.push('<p class="per">'+E(l.trim())+'</p>');}else pp.push(l.trim());}});
+      flushP();flushU();return out.join('');};
     const tbl=(cols,rows,opts={})=>{if(!rows.length)return '<p class="na">NA</p>';return `<table class="t${opts.dense?' dense':''}">${opts.cap?`<caption>${E(opts.cap)}</caption>`:''}<thead><tr>${opts.num?'<th style="width:6%">Sr. No.</th>':''}${cols.map(c=>`<th style="width:${c[2]}%">${E(c[1])}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${opts.num?`<td class="c">${i+1}.</td>`:''}${cols.map(c=>`<td class="${c[3]||''}">${E(r[c[0]]??(opts.dash?'-':''))}</td>`).join('')}</tr>`).join('')}</tbody>${opts.foot||''}</table>`;};
     const H=(no,t,lvl)=>`<h${lvl} id="s${E(no).replace(/\./g,'_')}">${no?'<span class="no">'+E(lvl===2&&/^\d$/.test(no)?'0'+no:no)+'</span>':''}<span class="tx">${E(t)}</span></h${lvl}>`;
     const lvl=s=>!s.no||!s.no.includes('.')?2:s.no.split('.').length===2?3:4;

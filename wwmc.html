@@ -7469,7 +7469,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261202-1430';
+const APP_BUILD='20261202-1440';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -8856,7 +8856,7 @@ function mrEvHighlights(L,d,max){const r=mrRange(mrMonth);const inM=x=>x&&evDate
     const k=e.kind==='Trip'?'tr':e.kind==='Planned shutdown'?'pl':'sd';
     out.push({...x,unit:u,title:(e.kind==='Trip'?'Unit trip':e.kind)+(e.first_out?' · '+e.first_out:''),sub:cause,dur:e.back_at?evDur(dn):'Out of service',back:e.back_at?'Back '+(evDate(e.back_at)===evDate(e.event_at)?evTime(e.back_at):dd(e.back_at).day+' '+dd(e.back_at).mon+' '+evTime(e.back_at)):'',out:!e.back_at,tag:e.kind==='Trip'?'Trip':e.kind==='Planned shutdown'?'Planned':e.kind==='Forced shutdown'?'Forced shutdown':e.kind,k,rank:1,ts:e.event_at,at:evTime(e.event_at)});});
   out.sort((a,b)=>a.rank-b.rank||new Date(a.ts)-new Date(b.ts));
-  if(out.length<(max||6))mrHighlights(d,(max||6)-out.length).forEach(h=>{if(out.some(o=>o.title===h.t))return;const m=String(h.d||'').match(/^(\S+)\s+(\S+)$/);out.push({day:m?m[1]:'',mon:m?m[2]:'',title:h.t,tag:h.tag,k:h.cls==='ok'?'ok':h.cls==='hd'?'hd':'tx'});});
+  // only the events log — the 3.1.1 text is not repeated here
   return out.slice(0,max||6);}
 function mrHighlights(d,max){
   const out=[];const src=String(d.ops_events||'')+'\n'+String(d.exec||'');let per='';
@@ -8878,7 +8878,7 @@ function mrThemeBuild(theme,c){
   const donut=mrSvgDonut([['Closed',c.punch.closed,'#16A34A'],['Open — A',c.punch.A,'#DC2626'],['Open — B',c.punch.B,'#F5A524'],['Open — C',c.punch.C,'#7FC8F8']],{mono});
   const hl=c.highlights;const hlList=hl.length?`<ul class="g-ev">${hl.map(h=>`<li class="k-${h.k||'tx'}"><div class="dt"><b>${E(h.day||'·')}</b><span>${E(h.mon||monShort)}</span></div><div class="mk"><i></i></div><div class="bd">
       <div class="tt">${h.unit?`<b>${E(h.unit)}</b>`:''}<span>${E(h.title)}</span>${h.tag?`<em>${E(h.tag)}</em>`:''}</div>
-      ${h.sub?`<div class="sb">${E(h.sub)}</div>`:''}${h.dur?`<div class="mt">${h.at?`<span>${E(h.at)}</span>`:''}${h.back?`<span>${E(h.back)}</span>`:''}<span class="du${h.out?' out':''}">${E(h.dur)}</span></div>`:''}</div></li>`).join('')}</ul>`:'<p class="g-none">Add the Operation Event Summary (3.1.1) to show the month’s highlights here.</p>';
+      ${h.sub?`<div class="sb">${E(h.sub)}</div>`:''}${h.dur?`<div class="mt">${h.at?`<span>${E(h.at)}</span>`:''}${h.back?`<span>${E(h.back)}</span>`:''}<span class="du${h.out?' out':''}">${E(h.dur)}</span></div>`:''}</div></li>`).join('')}</ul>`:'<p class="g-none">No trips, shutdowns or milestones were logged in Operations ▸ Events this month.</p>';
   const meta=[['Document No.',c.docNo],['Period',c.period],['O&M Operator','Wahat Al Wusta Maintenance Company'],['Owner','Wahat Al Wusta Energy Company']];
   const kp4=[[mrFmtBig(k.power),'MWh generated'],[mrFmtBig(k.fuel),'Sm³ fuel gas'],[String(k.open),'Open punch points'],[String(k.crOpen),'Open CR cases']];
   const spk=[[mrFmtBig(k.power),'MWh','Power generated',k.powerNote,c.dayTotals,'#1F3864'],[mrFmtBig(k.fuel),'Sm³','Fuel gas',k.fuelNote,c.fg,'#4472C4'],[mrFmtBig(k.rhr),'h','Running hours',k.rhrNote,c.dayHours,'#3BAA35'],[String(k.open),'pts','Open punch',k.punchNote,c.openTrend,'#F5A524']];

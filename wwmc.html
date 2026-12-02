@@ -7469,7 +7469,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261202-1420';
+const APP_BUILD='20261202-1430';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -8848,13 +8848,15 @@ function mrPlantSchematic(c){
 }
 // highlights from the "Operation Event Summary" text (or the executive summary bullets)
 // highlights for the glance page: milestones and trips / shutdowns from Operations ▸ Events first, then the 3.1.1 text
-function mrEvHighlights(L,d,max){const r=mrRange(mrMonth);const inM=x=>x&&evDate(x)>=r.from&&evDate(x)<=r.to;const dd=ts=>{const x=new Date(evDate(ts)+'T12:00:00');return String(x.getDate()).padStart(2,'0')+' '+x.toLocaleString('en-GB',{month:'short'}).toUpperCase();};
-  const out=[];(L||[]).filter(e=>inM(e.event_at)).forEach(e=>{const u=e.equipment||'Plant';
-    if(e.kind==='Milestone')out.push({d:dd(e.event_at),t:`${u} — ${e.cause||'Milestone'}`,tag:'Milestone',cls:'ok',rank:0,ts:e.event_at});
-    else if(e.kind==='Start-up')return;
-    else{const dn=evDown(e);out.push({d:dd(e.event_at),t:`${u} ${e.kind.toLowerCase()} — ${String(e.cause||'cause under investigation').replace(/\s+/g,' ').replace(/\.$/,'')}${e.back_at?` · back in service ${evDate(e.back_at)===evDate(e.event_at)?evTime(e.back_at):dd(e.back_at)+' '+evTime(e.back_at)} (${evDur(dn)})`:' · still out of service'}`,tag:e.kind==='Trip'?'Trip':e.kind==='Planned shutdown'?'Planned':e.kind==='Forced shutdown'?'Shutdown':e.kind,cls:e.kind==='Planned shutdown'?'on':'tr',rank:1,ts:e.event_at});}});
+function mrEvHighlights(L,d,max){const r=mrRange(mrMonth);const inM=x=>x&&evDate(x)>=r.from&&evDate(x)<=r.to;
+  const dd=ts=>{const x=new Date(evDate(ts)+'T12:00:00');return {day:String(x.getDate()).padStart(2,'0'),mon:x.toLocaleString('en-GB',{month:'short'}).toUpperCase(),wd:x.toLocaleString('en-GB',{weekday:'short'})};};
+  const out=[];(L||[]).filter(e=>inM(e.event_at)&&e.kind!=='Start-up').forEach(e=>{const u=e.equipment||'Plant';const x=dd(e.event_at);
+    if(e.kind==='Milestone'){out.push({...x,unit:u,title:e.cause||'Milestone',sub:`Achieved ${x.wd} ${evTime(e.event_at)}${e.notes?' · '+String(e.notes).replace(/\s+/g,' '):''}`,tag:'Milestone',k:'ms',rank:0,ts:e.event_at});return;}
+    const dn=evDown(e);const cause=String(e.cause||'Cause under investigation').replace(/\s+/g,' ').replace(/\.$/,'');
+    const k=e.kind==='Trip'?'tr':e.kind==='Planned shutdown'?'pl':'sd';
+    out.push({...x,unit:u,title:(e.kind==='Trip'?'Unit trip':e.kind)+(e.first_out?' · '+e.first_out:''),sub:cause,dur:e.back_at?evDur(dn):'Out of service',back:e.back_at?'Back '+(evDate(e.back_at)===evDate(e.event_at)?evTime(e.back_at):dd(e.back_at).day+' '+dd(e.back_at).mon+' '+evTime(e.back_at)):'',out:!e.back_at,tag:e.kind==='Trip'?'Trip':e.kind==='Planned shutdown'?'Planned':e.kind==='Forced shutdown'?'Forced shutdown':e.kind,k,rank:1,ts:e.event_at,at:evTime(e.event_at)});});
   out.sort((a,b)=>a.rank-b.rank||new Date(a.ts)-new Date(b.ts));
-  if(out.length<(max||6))mrHighlights(d,(max||6)-out.length).forEach(h=>{if(!out.some(o=>o.t===h.t))out.push(h);});
+  if(out.length<(max||6))mrHighlights(d,(max||6)-out.length).forEach(h=>{if(out.some(o=>o.title===h.t))return;const m=String(h.d||'').match(/^(\S+)\s+(\S+)$/);out.push({day:m?m[1]:'',mon:m?m[2]:'',title:h.t,tag:h.tag,k:h.cls==='ok'?'ok':h.cls==='hd'?'hd':'tx'});});
   return out.slice(0,max||6);}
 function mrHighlights(d,max){
   const out=[];const src=String(d.ops_events||'')+'\n'+String(d.exec||'');let per='';
@@ -8874,7 +8876,9 @@ function mrThemeBuild(theme,c){
   const bars=(w,h,extra)=>mrSvgBars(c.days,series,unitCols,{w,h,mono,round:!mono,dash:mono,grid:mono?'#CBD5E1':theme==='editorial'?'#E7E3DA':'#EEF2F7',...(extra||{})});
   const fgLine=(w,h)=>mrSvgLine(c.fg,mono?'#2E7DC4':'#4472C4',{w,h,mono,dash:mono,grid:mono?'#CBD5E1':'#EEF2F7',pr2:c.pr});
   const donut=mrSvgDonut([['Closed',c.punch.closed,'#16A34A'],['Open — A',c.punch.A,'#DC2626'],['Open — B',c.punch.B,'#F5A524'],['Open — C',c.punch.C,'#7FC8F8']],{mono});
-  const hl=c.highlights;const hlList=hl.length?`<ul class="g-hl">${hl.map(h=>`<li><b>${E(h.d||monShort)}</b><span>${E(h.t)}${h.tag?` <em class="tg tg-${h.cls}">${E(h.tag)}</em>`:''}</span></li>`).join('')}</ul>`:'<p class="g-none">Add the Operation Event Summary (3.1.1) to show the month’s highlights here.</p>';
+  const hl=c.highlights;const hlList=hl.length?`<ul class="g-ev">${hl.map(h=>`<li class="k-${h.k||'tx'}"><div class="dt"><b>${E(h.day||'·')}</b><span>${E(h.mon||monShort)}</span></div><div class="mk"><i></i></div><div class="bd">
+      <div class="tt">${h.unit?`<b>${E(h.unit)}</b>`:''}<span>${E(h.title)}</span>${h.tag?`<em>${E(h.tag)}</em>`:''}</div>
+      ${h.sub?`<div class="sb">${E(h.sub)}</div>`:''}${h.dur?`<div class="mt">${h.at?`<span>${E(h.at)}</span>`:''}${h.back?`<span>${E(h.back)}</span>`:''}<span class="du${h.out?' out':''}">${E(h.dur)}</span></div>`:''}</div></li>`).join('')}</ul>`:'<p class="g-none">Add the Operation Event Summary (3.1.1) to show the month’s highlights here.</p>';
   const meta=[['Document No.',c.docNo],['Period',c.period],['O&M Operator','Wahat Al Wusta Maintenance Company'],['Owner','Wahat Al Wusta Energy Company']];
   const kp4=[[mrFmtBig(k.power),'MWh generated'],[mrFmtBig(k.fuel),'Sm³ fuel gas'],[String(k.open),'Open punch points'],[String(k.crOpen),'Open CR cases']];
   const spk=[[mrFmtBig(k.power),'MWh','Power generated',k.powerNote,c.dayTotals,'#1F3864'],[mrFmtBig(k.fuel),'Sm³','Fuel gas',k.fuelNote,c.fg,'#4472C4'],[mrFmtBig(k.rhr),'h','Running hours',k.rhrNote,c.dayHours,'#3BAA35'],[String(k.open),'pts','Open punch',k.punchNote,c.openTrend,'#F5A524']];
@@ -9039,6 +9043,15 @@ const MR_PDF_BASE=`
   .g-hl{list-style:none;padding:0;margin:0}.g-hl li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:7px 0;border-top:1px solid #F0F3F8;font:500 10.5px/1.4 Inter,Segoe UI,Arial;color:#1E293B;margin:0}.g-hl li:first-child{border:0}.g-hl li b{font:800 9.5px Inter,Segoe UI;color:#4472C4;letter-spacing:.04em}
   .tg{display:inline-block;font:700 8.5px Inter,Segoe UI;font-style:normal;padding:1px 7px;border-radius:20px;margin-left:4px;white-space:nowrap}.tg-ok{background:#DCFCE7;color:#15803D}.tg-tr{background:#FEE2E2;color:#B91C1C}.tg-on{background:#DBEAFE;color:#1D4ED8}.tg-hd{background:#FEF3C7;color:#B45309}
   .g-none{font:italic 10px Inter,Segoe UI;color:#94A3B8}
+  .g-ev{list-style:none;margin:0;padding:0;position:relative}.g-ev li{--c:#64748B;--b:#F1F5F9;display:grid;grid-template-columns:34px 14px 1fr;gap:8px;margin:0;padding:0 0 9px;position:relative;break-inside:avoid}
+  .g-ev li::before{content:'';position:absolute;left:48px;top:14px;bottom:-2px;width:1.5px;background:#E2E8F0}.g-ev li:last-child::before{display:none}
+  .g-ev .dt{text-align:center;line-height:1}.g-ev .dt b{display:block;font:800 15px Inter,Segoe UI,Arial;color:#0F172A}.g-ev .dt span{font:700 7.5px Inter,Segoe UI;letter-spacing:.12em;color:#64748B}
+  .g-ev .mk{display:flex;justify-content:center;padding-top:3px}.g-ev .mk i{width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid var(--c);box-sizing:border-box;position:relative;z-index:1}.g-ev li.k-ms .mk i{border-radius:2px;transform:rotate(45deg);width:10px;height:10px;background:var(--c)}
+  .g-ev .bd{border:1px solid #E8EDF4;border-left:3px solid var(--c);border-radius:6px;padding:5px 8px 6px;background:#fff}
+  .g-ev .tt{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;font:600 10.5px/1.35 Inter,Segoe UI,Arial;color:#0F172A}.g-ev .tt b{font-weight:800;color:var(--c)}.g-ev .tt em{margin-left:auto;font:800 7px Inter,Segoe UI;letter-spacing:.1em;text-transform:uppercase;font-style:normal;color:var(--c);background:var(--b);border-radius:3px;padding:2px 5px;white-space:nowrap}
+  .g-ev .sb{font:400 9.5px/1.45 Inter,Segoe UI,Arial;color:#475569;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .g-ev .mt{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:3px;font:600 8.5px Inter,Segoe UI;color:#64748B;font-variant-numeric:tabular-nums}.g-ev .mt .du{margin-left:auto;color:var(--c);font-weight:800}.g-ev .mt .du.out{color:#fff;background:#B91C1C;border-radius:3px;padding:0 5px}
+  .g-ev li.k-ms{--c:#15803D;--b:#DCFCE7}.g-ev li.k-tr{--c:#B91C1C;--b:#FEE2E2}.g-ev li.k-sd{--c:#C2410C;--b:#FFEDD5}.g-ev li.k-pl{--c:#4338CA;--b:#E0E7FF}.g-ev li.k-ok{--c:#15803D;--b:#DCFCE7}.g-ev li.k-hd{--c:#B45309;--b:#FEF3C7}.g-ev li.k-tx{--c:#4472C4;--b:#EFF4FB}
 `;
 
 async function mrPrint(theme,win,glance){

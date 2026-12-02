@@ -7469,7 +7469,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261202-1410';
+const APP_BUILD='20261202-1420';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -8847,6 +8847,15 @@ function mrPlantSchematic(c){
   return s;
 }
 // highlights from the "Operation Event Summary" text (or the executive summary bullets)
+// highlights for the glance page: milestones and trips / shutdowns from Operations ▸ Events first, then the 3.1.1 text
+function mrEvHighlights(L,d,max){const r=mrRange(mrMonth);const inM=x=>x&&evDate(x)>=r.from&&evDate(x)<=r.to;const dd=ts=>{const x=new Date(evDate(ts)+'T12:00:00');return String(x.getDate()).padStart(2,'0')+' '+x.toLocaleString('en-GB',{month:'short'}).toUpperCase();};
+  const out=[];(L||[]).filter(e=>inM(e.event_at)).forEach(e=>{const u=e.equipment||'Plant';
+    if(e.kind==='Milestone')out.push({d:dd(e.event_at),t:`${u} — ${e.cause||'Milestone'}`,tag:'Milestone',cls:'ok',rank:0,ts:e.event_at});
+    else if(e.kind==='Start-up')return;
+    else{const dn=evDown(e);out.push({d:dd(e.event_at),t:`${u} ${e.kind.toLowerCase()} — ${String(e.cause||'cause under investigation').replace(/\s+/g,' ').replace(/\.$/,'')}${e.back_at?` · back in service ${evDate(e.back_at)===evDate(e.event_at)?evTime(e.back_at):dd(e.back_at)+' '+evTime(e.back_at)} (${evDur(dn)})`:' · still out of service'}`,tag:e.kind==='Trip'?'Trip':e.kind==='Planned shutdown'?'Planned':e.kind==='Forced shutdown'?'Shutdown':e.kind,cls:e.kind==='Planned shutdown'?'on':'tr',rank:1,ts:e.event_at});}});
+  out.sort((a,b)=>a.rank-b.rank||new Date(a.ts)-new Date(b.ts));
+  if(out.length<(max||6))mrHighlights(d,(max||6)-out.length).forEach(h=>{if(!out.some(o=>o.t===h.t))out.push(h);});
+  return out.slice(0,max||6);}
 function mrHighlights(d,max){
   const out=[];const src=String(d.ops_events||'')+'\n'+String(d.exec||'');let per='';
   src.split('\n').forEach(l=>{const t=l.trim();if(!t)return;
@@ -9028,7 +9037,7 @@ const MR_PDF_BASE=`
   table.t.dense{font-size:8.6pt}table.t.dense td{padding:.75mm 2mm}table.t.dense th{padding:1.3mm 2mm}
   .lg{display:flex;gap:12px;flex-wrap:wrap;font:600 9.5px Inter,Segoe UI,Arial;color:#475569;margin-top:6px}.lg span{display:flex;align-items:center;gap:5px}.lg i{width:9px;height:9px;border-radius:2px;display:inline-block}
   .g-hl{list-style:none;padding:0;margin:0}.g-hl li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:7px 0;border-top:1px solid #F0F3F8;font:500 10.5px/1.4 Inter,Segoe UI,Arial;color:#1E293B;margin:0}.g-hl li:first-child{border:0}.g-hl li b{font:800 9.5px Inter,Segoe UI;color:#4472C4;letter-spacing:.04em}
-  .tg{display:inline-block;font:700 8.5px Inter,Segoe UI;font-style:normal;padding:1px 7px;border-radius:20px;margin-left:4px;white-space:nowrap}.tg-ok{background:#DCFCE7;color:#15803D}.tg-on{background:#DBEAFE;color:#1D4ED8}.tg-hd{background:#FEF3C7;color:#B45309}
+  .tg{display:inline-block;font:700 8.5px Inter,Segoe UI;font-style:normal;padding:1px 7px;border-radius:20px;margin-left:4px;white-space:nowrap}.tg-ok{background:#DCFCE7;color:#15803D}.tg-tr{background:#FEE2E2;color:#B91C1C}.tg-on{background:#DBEAFE;color:#1D4ED8}.tg-hd{background:#FEF3C7;color:#B45309}
   .g-none{font:italic 10px Inter,Segoe UI;color:#94A3B8}
 `;
 
@@ -9113,7 +9122,7 @@ async function mrPrint(theme,win,glance){
       period:fmtLong(from)+' – '+fmtLong(to),issue:fmtLong(today),prepared:currentUser?.name||'WWMC O&M Team',cover:cover.filter(Boolean),
       days:dates,units:used,power:powerBy,dayTotals,fg:fgArr,pr:prArr,dayHours,openTrend:openTrend.length>1?openTrend:[ps.openAt.length,ps.openAt.length],
       punch:{A:ps.openAt.filter(x=>pri(x)==='A').length,B:ps.openAt.filter(x=>pri(x)==='B').length,C:ps.openAt.filter(x=>!['A','B'].includes(pri(x))).length,closed:ps.closed.length},
-      highlights:mrHighlights(d,6),
+      highlights:mrEvHighlights(await mrMonthEvents(),d,7),
       k:{power:pAll,fuel:fgTot,rhr,open:ps.openAt.length,crOpen,
         powerNote:unitsOn.length?unitsOn.join(' · ')+' online':'No production recorded',fuelNote:prArr.some(v=>v!=null)?'avg '+mrFmt(fgP.reduce((a,b)=>a+b,0)/fgP.length,1)+' barg':'',
         rhrNote:topU?topU.code+' · '+mrFmt(mrNum(topU.h))+' h':'',punchNote:pm.closed.length+' closed · '+pm.raised.length+' raised'}};

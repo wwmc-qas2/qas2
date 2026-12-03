@@ -7111,7 +7111,7 @@ async function wkPdf(){const a=opEl('wk-a').value,b=opEl('wk-b').value;const E=s
     const page=`<section class="page evr wkp">${evrHead('Weekly Operations Update',per,[['Ref.',`<b>${E(ref)}</b>`],['Week',E(per)],['Prepared by',E(currentUser?.name||'')],['Issued',E(D(opToday()))]])}
       <div class="sk"><div style="--c:#15803D"><b>${cnt('Completed')}</b><span>Completed</span></div><div style="--c:#1D4ED8"><b>${cnt('Ongoing')}</b><span>Ongoing</span></div><div style="--c:#B45309"><b>${cnt('Pending')}</b><span>Pending</span></div><div style="--c:#B91C1C"><b>${cnt('On hold')}</b><span>On hold</span></div><div style="--c:${trips?'#B91C1C':'#64748B'}"><b>${trips}</b><span>Trips</span></div><div style="--c:#15803D"><b>${ms}</b><span>Milestones</span></div></div>
       ${secs}
-      <div class="sec sig"><h3>Sign-off</h3><table class="sg"><thead><tr><th></th><th>Prepared by (Shift Charge Engineer)</th><th>Reviewed by (Operations Manager)</th></tr></thead><tbody><tr><th>Name</th><td>${E(currentUser?.name||'')}</td><td></td></tr><tr class="s"><th>Signature</th><td></td><td></td></tr><tr><th>Date</th><td>${E(D(opToday()))}</td><td></td></tr></tbody></table>${evrFoot(ref)}</div></section>`;
+      <div class="sec">${evrFoot(ref)}</div></section>`;
     let html=evrDoc('Weekly Operations Update — '+per,[page]).replace('</style>',WK_PCSS+'</style>');
     w.document.open();w.document.write(await sbResolveHtml(html));w.document.close();}
   catch(er){try{w.document.body.innerHTML='<p style="font:14px Arial;padding:30px;color:#B91C1C">Could not build the report: '+escapeHtml(er.message)+'</p>';}catch(_){}}}
@@ -7498,7 +7498,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261203-1350';
+const APP_BUILD='20261203-1400';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

@@ -7085,7 +7085,17 @@ const WK_KW={cc:/chem(ical)?\.?\s*clea?n+(ing)?|acid\s*(clean|circulat|wash|stag
 // wkRows: {sec,title,st,note,auto,key,hidden}. Manual rows are kept week to week (weekly_items); changes to automatic rows are kept by event (weekly_auto).
 let wkDrInfo='',wkRows=[],wkSug=[],wkEv=[],wkAutoOv={},wkLead='',wkLeadEdited=false,wkSaveT=null,wkShowNA=true;
 function wkStMap(s){s=String(s||'');return /complet/i.test(s)?'Completed':/progress|ongoing/i.test(s)?'Ongoing':/hold/i.test(s)?'On hold':'Pending';}
-function wkShort(e){const c=String(e.cause||'').replace(/\s+/g,' ').trim();const m=c.match(/due to (?:the )?(?:operation of (?:the )?)?([^.;,]+)/i);let t=m?m[1]:(e.first_out||c);t=t.trim().replace(/\.$/,'');return t.length>70?t.slice(0,68).replace(/\s\S*$/,''):t;}
+function wkShort(e){const c=String(e.cause||'').replace(/\s+/g,' ').trim();const m=c.match(/due to (?:the )?(?:operation of (?:the )?)?([^.;,]+)/i);let t=m?m[1]:(e.first_out||c);
+  t=t.trim().replace(/\.$/,'').replace(/^(the\s+)?(unit\s+)?(trip(ped)?|shut\s*down)\s+(by|due to|on|from)\s+(the\s+)?/i,'');t=t.length>70?t.slice(0,68).replace(/\s\S*$/,''):t;return t.charAt(0).toUpperCase()+t.slice(1);}
+// daily-report wording → short, plain report wording (no "Today, attended …", no cut-off "…")
+function wkClean(t,max){max=max||95;let x=String(t||'').replace(/\s+/g,' ').trim().replace(/^[•\-*▪●]\s*/,'');const pf=x.match(/^([^–:]{2,45}?)\s+[–-]\s+(.{15,})$/);if(pf)x=pf[2];
+  for(let i=0;i<4;i++)x=x.replace(/^(today|yesterday|tonight)('s)?\s*,?\s*/i,'').replace(/^(we|i|the team|team|engineers?)\s+(have\s+|has\s+)?/i,'').replace(/^(was|were|is|are|been)\s+/i,'').replace(/^(involved|engaged)\s+(in\s+)?/i,'')
+    .replace(/^(attend(ed|ing|s)?|witness(ed|ing)?|participat(ed|ing)\s+in|carr(ied|ying)\s+out|perform(ed|ing|s)?|conduct(ed|ing)?|support(ed|ing)?|follow(ed|ing)\s+up(\s+on)?|joined|did|done)\s+(on\s+|with\s+|in\s+)?(the\s+)?/i,'');
+  x=x.replace(/\.{2,}|…/g,'').trim();x=x.split(/(?<=[a-z0-9)\]])\.\s+(?=[A-Z])/)[0].replace(/[.;,:\s]+$/,'');
+  if(x.length>max){const c=x.slice(0,max);const k=Math.max(c.lastIndexOf(','),c.lastIndexOf(';'),c.lastIndexOf(' – '),c.lastIndexOf(' - '),c.lastIndexOf(' ('));x=k>max*0.5?c.slice(0,k):c.replace(/\s+\S*$/,'');}
+  for(let i=0;i<3;i++)x=x.replace(/\s+(for|with|and|of|to|the|in|on|at|by|following|after|a|an|from)$/i,'').replace(/[,;:\s–-]+$/,'');
+  x=x.replace(/\bnumber\s+(one|two|three|four|five|\d+)\b/gi,(m,n)=>'No. '+({one:1,two:2,three:3,four:4,five:5}[n.toLowerCase()]||n)).replace(/\bswitch\s+gear\b/gi,'switchgear');
+  return x.charAt(0).toUpperCase()+x.slice(1);}
 function wkDD(ts){const d=new Date(evDate(ts)+'T12:00:00');return d.getDate()+' '+d.toLocaleString('en-GB',{month:'short'});}
 // unit key: GTG11 / GT 11 / GT-11 → GT11, STG21 → ST21
 function wkNorm(t){return String(t||'').replace(/\bgas\s*turbine\s*(?:no\.?\s*|#\s*)?(\d{1,2})\b/gi,'GT$1').replace(/\bsteam\s*turbine\s*(?:no\.?\s*|#\s*)?(\d{1,2})\b/gi,'ST$1').replace(/\b(GTG?|STG?|HRSG|BSDG|EDG|DG)\s*(?:no\.?\s*|#\s*|-\s*|_\s*)(\d{1,2})\b/gi,'$1$2');}
@@ -7122,23 +7132,25 @@ async function wkLoad(){const a=opEl('wk-a').value,b=opEl('wk-b').value;const bo
   const inR=x=>x&&evDate(x)>=a&&evDate(x)<=b;const auto=[];
   const ovr=r=>{r.auto=1;r.base={title:r.title,st:r.st,note:r.note};const o=wkAutoOv[r.key];if(o&&o.v===2){['title','st','note'].forEach(f=>{if(o[f]!=null)r[f]=o[f];});r.hidden=!!o.hidden;}auto.push(r);};const backs=[];
   ev.forEach(e=>{const u=e.equipment||'Plant';let r=null,bk=null;
-    if(e.kind==='Start-up'&&inR(e.event_at))r={sec:'su',title:`${u} start-up & synchronization (${wkDD(e.event_at)})`,st:'Completed',note:''};
-    else if(/shutdown/i.test(e.kind)&&inR(e.event_at)){bk=wkBack(e,ev,dr);r={sec:'su',title:`${u} ${e.kind.toLowerCase()}${e.kind==='Forced shutdown'&&e.cause?' – '+wkShort(e):''} (${wkDD(e.event_at)})`,st:bk?'Completed':'Ongoing',note:bk?bk.txt:'Out of service'};}
-    else if(['Trip','Runback','Load rejection'].includes(e.kind)&&inR(e.event_at)){bk=e.kind==='Trip'?wkBack(e,ev,dr):null;r={sec:'tr',title:`${u} ${e.kind.toLowerCase()} – ${wkShort(e)||'cause under investigation'} (${wkDD(e.event_at)})`,st:bk||e.kind!=='Trip'?'Completed':'Ongoing',note:e.kind==='Trip'?(bk?bk.txt:'Out of service'):''};}
+    const at=x=>wkDD(x)+', '+evTime(x);
+    if(e.kind==='Start-up'&&inR(e.event_at))r={sec:'su',title:`${u} start-up – synchronized ${at(e.event_at)}`,st:'Completed',note:''};
+    else if(/shutdown/i.test(e.kind)&&inR(e.event_at)){bk=wkBack(e,ev,dr);r={sec:'su',title:`${u} ${e.kind.toLowerCase()}${e.cause?' – '+wkShort(e):''} – ${at(e.event_at)}`,st:bk?'Completed':'Ongoing',note:bk?'':'Out of service'};}
+    else if(['Trip','Runback','Load rejection'].includes(e.kind)&&inR(e.event_at)){bk=e.kind==='Trip'?wkBack(e,ev,dr):null;r={sec:'tr',title:`${u} ${e.kind.toLowerCase()} – ${wkShort(e)||'Cause under investigation'} – ${at(e.event_at)}`,st:bk||e.kind!=='Trip'?'Completed':'Ongoing',note:e.kind==='Trip'?(bk&&bk.r.sync?`Back in service ${wkDD(bk.d+'T12:00:00')}, ${bk.r.sync}`:bk?'Back in service':'Out of service'):''};}
     else if(e.kind==='Milestone'&&inR(e.event_at))r={sec:'ms',title:`${u} – ${e.cause||'milestone'} (${wkDD(e.event_at)})`,st:'Completed',note:''};
-    if(r){r.key='ev'+e.id;ovr(r);}
-    if(bk&&bk.d>=a&&bk.d<=b){const t=[bk.r.start?'started '+bk.r.start:'',bk.r.sync?'synchronized '+bk.r.sync:''].filter(Boolean).join(', ');backs.push({u:wkUnit(e.equipment),d:bk.d});
-      ovr({sec:'su',title:`${u} start-up & synchronization after the ${e.kind.toLowerCase()} of ${wkDD(e.event_at)} (${wkDD(bk.d+'T12:00:00')})`,st:'Completed',note:t?t[0].toUpperCase()+t.slice(1):'Back in service',key:'su'+e.id});}});
+    if(r){r.key='ev'+e.id;r.t=e.event_at;ovr(r);}
+    if(bk&&bk.d>=a&&bk.d<=b){backs.push({u:wkUnit(e.equipment),d:bk.d});
+      ovr({sec:'su',title:`${u} start-up after ${e.kind==='Trip'?'trip':e.kind.toLowerCase()} – synchronized ${wkDD(bk.d+'T12:00:00')}${bk.r.sync?', '+bk.r.sync:''}`,st:'Completed',note:'',key:'su'+e.id,t:bk.r.sync?new Date(bk.d+'T'+bk.r.sync).toISOString():bk.d});}});
+  {const su=auto.filter(r=>r.sec==='su').sort((x,y)=>new Date(x.t)-new Date(y.t));const rest=auto.filter(r=>r.sec!=='su');auto.length=0;auto.push(...su,...rest);}
   // a start-up logged on its own for the same unit and day is the same start-up — keep one line
   for(let i=auto.length-1;i>=0;i--){const r=auto[i];if(r.sec==='su'&&/^ev/.test(r.key)){const e=ev.find(x=>'ev'+x.id===r.key);if(e&&e.kind==='Start-up'&&backs.some(k=>k.u&&k.u===wkUnit(e.equipment)&&k.d===evDate(e.event_at)))auto.splice(i,1);}}
   // chemical cleaning / preservation / testing from the daily reports of the chosen period: one line per unit, latest wording and status
   const SECN={cc:'chemical cleaning',pr:'preservation',te:'testing'};const grp=new Map();
   dr.forEach(r=>{const its=drShowItems(r)||[];const ach=String(r.achievements||'').split(/\n+|•/).map(t=>t.trim()).filter(t=>t&&!/^(none|nil|n\/?a|no\b|-|–)/i.test(t)).map(act=>({sys:r.system_worked||'',act,st:'Completed'}));
-    its.concat(ach).forEach(x=>{const act=String(x.act||'').replace(/\s+/g,' ').trim();if(!act)return;const sys=String(x.sys||'').trim();const sec=['cc','pr','te'].find(k=>WK_KW[k].test(sys+' '+act));if(!sec)return;
+    const got=new Set();its.map(x=>({...x,it:1})).concat(ach).forEach(x=>{const act=String(x.act||'').replace(/\s+/g,' ').trim();if(!act)return;const sys=String(x.sys||'').trim();const sec=['cc','pr','te'].find(k=>WK_KW[k].test(sys+' '+act));if(!sec)return;if(!x.it&&got.has(sec))return;got.add(sec);
       const u=wkUnit(act)||wkUnit(sys);const k=sec+'|'+(u||act.toLowerCase().slice(0,40));const g=grp.get(k)||{sec,u,n:0,st:''};g.n++;g.last=r.report_date;g.act=act;g.st=x.st?wkStMap(x.st):/\b(complet\w*|done|finished|accomplished)\b/i.test(act)?'Completed':/\bon\s*hold|suspend|stopp?ed\b/i.test(act)?'On hold':/\b(pending|awaiting|waiting)\b/i.test(act)?'Pending':'Ongoing';grp.set(k,g);});});
   const cut=(t,n)=>t.length>n?t.slice(0,n-2).replace(/\s\S*$/,'')+'…':t;
   grp.forEach((g,k)=>{if(saved.some(v=>v.sec===g.sec&&((g.u&&wkUnit(v.title)===g.u)||v.title.toLowerCase()===g.act.toLowerCase())))return;
-    const title=g.u?`${g.u} ${SECN[g.sec]}`:cut(g.act,110);const note=(g.u?cut(g.act,90)+' ':'')+`(daily report ${wkDD(g.last+'T12:00:00')})`;
+    const title=g.u?`${g.u} ${SECN[g.sec]}`:wkClean(g.act,100);const note=g.u?wkClean(g.act,90):'';
     const r={sec:g.sec,title,st:g.st||'Ongoing',note,auto:1,key:'dr:'+k};r.base={title:r.title,st:r.st,note:r.note};const o=wkAutoOv[r.key];if(o&&o.v===2){['title','st','note'].forEach(f=>{if(o[f]!=null)r[f]=o[f];});r.hidden=!!o.hidden;}auto.push(r);});
   wkSug=[];wkDrInfo=`${dr.length} daily report${dr.length===1?'':'s'} read (${a} → ${b})`+(drErr?' — could not read: '+drErr:'');
   wkRows=auto.concat(saved.map(x=>({sec:x.sec,title:x.title,st:x.st||'Ongoing',note:x.note||''})));
@@ -7153,7 +7165,7 @@ function wkAutoLead(){const R=wkRows.filter(r=>!r.hidden&&r.title.trim());const 
   return (N?`Of ${N} activit${N===1?'y':'ies'} this week, ${lst(parts)}. `:'No activities were recorded this week. ')+kp.join('. ')+'.';}
 function wkDraw(){const E=escapeHtml;const box=opEl('wk-rows');const st=(r,i)=>`<select class="wk-st" style="--c:${WK_COL[r.st]||'#1D4ED8'}" onchange="wkSet(${i},'st',this.value);this.style.setProperty('--c',WK_COL[this.value])">${WK_ST.map(([s,ic])=>`<option value="${s}"${r.st===s?' selected':''}>${ic} ${s}</option>`).join('')}</select>`;
   box.innerHTML=(wkDrInfo?`<div class="wk-dri">${E(wkDrInfo)}</div>`:'')+WK_SECS.map(([k,l,au],n)=>{const all=wkRows.map((r,i)=>({r,i})).filter(x=>x.r.sec===k);const R=all.filter(x=>!x.r.hidden),H=all.filter(x=>x.r.hidden);const S=wkSug.map((s,i)=>({s,i})).filter(x=>x.s.sec===k);
-    return `<div class="wk-s"><div class="wk-h"><span class="wk-n">${n+1}</span><b>${E(l)}</b><em>${R.length||'N/A'}</em>${au?'<small>auto · Events log</small>':''}<button type="button" class="btn sm" onclick="wkAdd('${k}')">＋ Add</button></div>
+    return `<div class="wk-s"><div class="wk-h"><span class="wk-n">${n+1}</span><b>${E(l)}</b><em>${R.length||'N/A'}</em>${au?'<small>automatic</small>':''}<button type="button" class="btn sm" onclick="wkAdd('${k}')">＋ Add</button></div>
       ${R.length?R.map(({r,i},j)=>`<div class="wk-r${r.auto?' au':''}"><div class="wk-mv"><button type="button" title="Move up" ${j?'':'disabled'} onclick="wkMove(${i},-1)">▲</button><button type="button" title="Move down" ${j<R.length-1?'':'disabled'} onclick="wkMove(${i},1)">▼</button></div>
         <div class="wk-tx"><input class="wk-ti" data-i="${i}" value="${E(r.title)}" placeholder="Activity" oninput="wkSet(${i},'title',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();wkAdd('${k}',${i})}" aria-label="Activity"><input class="wk-nt" value="${E(r.note||'')}" placeholder="Remarks (optional)" oninput="wkSet(${i},'note',this.value)" aria-label="Remarks"></div>
         ${st(r,i)}<button type="button" class="wk-x" title="${r.auto?'Hide from this report':'Delete'}" onclick="wkDel(${i})" aria-label="Remove">×</button></div>`).join(''):`<div class="wk-none">No activity this week — prints as <b>N/A</b></div>`}
@@ -7208,7 +7220,7 @@ async function wkPdf(){const a=opEl('wk-a').value,b=opEl('wk-b').value;const E=s
     const R=wkRows.filter(r=>!r.hidden&&r.title.trim());const cnt=s=>R.filter(r=>r.st===s).length;const {wk,ref}=wkRef(b);
     const pill=s=>`<span class="st" style="color:${WK_COL[s]||'#1D4ED8'};background:${(WK_COL[s]||'#1D4ED8')}14">${E(s)}</span>`;
     let rows='';WK_SECS.forEach(([k,l,au],n)=>{const L=R.filter(r=>r.sec===k);if(!L.length&&!wkShowNA)return;
-      rows+=`<tr class="g"><td colspan="4"><span class="n">${n+1}</span> ${E(l)}${au?'<small>from the events log</small>':''}</td></tr>`;
+      rows+=`<tr class="g"><td colspan="4"><span class="n">${n+1}</span> ${E(l)}</td></tr>`;
       rows+=L.length?L.map((r,j)=>`<tr class="i"><td class="no">${n+1}.${j+1}</td><td>${E(r.title.trim())}</td><td class="rm">${E((r.note||'').trim())||'—'}</td><td class="s">${pill(r.st)}</td></tr>`).join('')
         :`<tr class="i na"><td class="no">—</td><td>No activity this week</td><td class="rm"></td><td class="s"><span class="st">N/A</span></td></tr>`;});
     const tr=R.filter(r=>r.sec==='tr').length,ms=R.filter(r=>r.sec==='ms').length;
@@ -7646,7 +7658,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-0510';
+const APP_BUILD='20261206-0550';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

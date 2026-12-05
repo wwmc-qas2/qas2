@@ -7081,19 +7081,24 @@ function wkStMap(s){s=String(s||'');return /complet/i.test(s)?'Completed':/progr
 function wkShort(e){const c=String(e.cause||'').replace(/\s+/g,' ').trim();const m=c.match(/due to (?:the )?(?:operation of (?:the )?)?([^.;,]+)/i);let t=m?m[1]:(e.first_out||c);t=t.trim().replace(/\.$/,'');return t.length>70?t.slice(0,68).replace(/\s\S*$/,''):t;}
 function wkDD(ts){const d=new Date(evDate(ts)+'T12:00:00');return d.getDate()+' '+d.toLocaleString('en-GB',{month:'short'});}
 // unit key: GTG11 / GT 11 / GT-11 → GT11, STG21 → ST21
-function wkUnit(t){const m=String(t||'').match(/\b(GTG?|STG?|HRSG|BSDG|EDG|DG)\s*-?\s*(\d{1,2})\b/i);if(!m)return '';const p=m[1].toUpperCase().replace(/^GTG$/,'GT').replace(/^STG$/,'ST');return p+m[2];}
+function wkNorm(t){return String(t||'').replace(/\bgas\s*turbine\s*(?:no\.?\s*|#\s*)?(\d{1,2})\b/gi,'GT$1').replace(/\bsteam\s*turbine\s*(?:no\.?\s*|#\s*)?(\d{1,2})\b/gi,'ST$1').replace(/\b(GTG?|STG?|HRSG|BSDG|EDG|DG)\s*(?:no\.?\s*|#\s*|-\s*|_\s*)(\d{1,2})\b/gi,'$1$2');}
+function wkUnit(t){const m=wkNorm(t).match(/\b(GTG?|STG?|HRSG|BSDG|EDG|DG)\s*-?\s*(\d{1,2})\b/i);if(!m)return '';const p=m[1].toUpperCase().replace(/^GTG$/,'GT').replace(/^STG$/,'ST');return p+m[2];}
 // start / synchronization times for a unit, read from free text (event notes, daily reports)
-function wkSyncFrom(text,unit){if(!text||!unit)return null;const ure=new RegExp('\\b'+unit.replace(/(\d+)$/,'G?\\s*-?\\s*$1')+'\\b','i');let out=null;
-  String(text).split(/(?<=[.;\n])\s+|\n|•/).forEach(sn=>{if(!ure.test(sn)||!/synchroni[sz]|\bsync|start|fired|roll|back in service|re-?energi[sz]|load(ed)?\b/i.test(sn))return;
-    const re=/\b([01]?\d|2[0-3])[:.]([0-5]\d)\s*(hrs?|h\b)?/g;let m,r={};while((m=re.exec(sn))){const hm=m[1].padStart(2,'0')+':'+m[2];const pre=sn.slice(Math.max(0,m.index-45),m.index).toLowerCase();
+function wkSyncFrom(text,unit,loose){if(!text||!unit)return null;const ure=new RegExp('\\b'+unit.replace(/(\d+)$/,'G?\\s*$1')+'\\b','i');let out=null;
+  wkNorm(text).split(/(?<=[.;])\s+|\n|•|▪|●/).forEach(sn=>{if(out||(!loose&&!ure.test(sn))||!/synchroni[sz]|\bsync|start|fired|roll|back in service|re-?energi[sz]|\bon\s*grid|load(ed)?\b/i.test(sn))return;
+    const re=/\b(?:([01]?\d|2[0-3])[:.]([0-5]\d)|([01]\d|2[0-3])([0-5]\d)\s*(?:hrs?|h)\b)/gi;let m,r={};while((m=re.exec(sn))){const hm=(m[1]||m[3]).padStart(2,'0')+':'+(m[2]||m[4]);const pre=sn.slice(Math.max(0,m.index-45),m.index).toLowerCase();
       if(/synchroni[sz]|sync|grid|breaker/.test(pre.slice(-30)))r.sync=r.sync||hm;else if(/start|fired|roll|ignit|light/.test(pre))r.start=r.start||hm;else if(/back in service|load/.test(pre))r.sync=r.sync||hm;else if(!r.start)r.start=hm;}
-    if((r.sync||r.start)&&!out)out=r;});return out;}
+    if(r.sync||r.start)out=r;});return out;}
 // "Back in service" remark for a trip / shutdown: events log first (back_at, a later Start-up event, notes), then the daily reports
 function wkBack(e,evs,dr){const u=wkUnit(e.equipment)||wkUnit(e.cause);const d0=evDate(e.event_at),t0=evTime(e.event_at);const fmt=(d,r)=>{const p=[];if(r.start)p.push('started '+r.start);if(r.sync)p.push('synchronized '+r.sync);return {txt:'Back in service – '+p.join(', ')+' ('+wkDD(d+'T12:00:00')+')',d,r};};
   if(e.back_at){const r={sync:evTime(e.back_at)};const n=wkSyncFrom(e.notes,u);if(n&&n.start&&n.start<=r.sync)r.start=n.start;return fmt(evDate(e.back_at),r);}
-  if(u){const su=evs.filter(x=>x.kind==='Start-up'&&x.id!==e.id&&wkUnit(x.equipment)===u&&x.event_at>e.event_at).sort((a,b)=>a.event_at<b.event_at?-1:1)[0];if(su)return fmt(evDate(su.event_at),{sync:evTime(su.event_at)});}
+  if(u){const su=evs.filter(x=>x.kind==='Start-up'&&x.id!==e.id&&wkUnit(x.equipment)===u&&x.event_at>e.event_at).sort((a,b)=>a.event_at<b.event_at?-1:1)[0];if(su)return fmt(evDate(su.event_at),{sync:evTime(su.event_at)});
+    for(const x of evs.filter(x=>x.id!==e.id&&x.event_at>e.event_at&&wkUnit(x.equipment)===u)){const f=wkSyncFrom([x.cause,x.notes].filter(Boolean).join('. '),u,true);if(f)return fmt(evDate(x.event_at),f);}}
   const n=wkSyncFrom(e.notes,u);if(n&&(!n.start||n.start>t0||n.sync))return fmt(d0,n);
-  for(const r of (dr||[]).filter(r=>r.report_date>=d0)){const txt=[r.content,r.achievements,r.issues,...(Array.isArray(r.items)?r.items.map(x=>(x.sys||'')+' '+(x.act||'')):[])].filter(Boolean).join('\n');const f=wkSyncFrom(txt,u);if(!f)continue;if(r.report_date===d0&&(f.sync||f.start)<=t0)continue;return fmt(r.report_date,f);}
+  const ok=(d,f)=>f&&!(d===d0&&(f.sync||f.start)<=t0);
+  for(const r of (dr||[]).filter(r=>r.report_date>=d0)){const its=Array.isArray(r.items)?r.items:[];
+    for(const x of its){const f=wkSyncFrom(x.act,u,wkUnit(x.sys)===u)||wkSyncFrom((x.sys||'')+': '+(x.act||''),u);if(ok(r.report_date,f))return fmt(r.report_date,f);}
+    const f=wkSyncFrom([r.content,r.achievements,r.issues].filter(Boolean).join('\n'),u,!its.length&&wkUnit(r.system_worked)===u);if(ok(r.report_date,f))return fmt(r.report_date,f);}
   return null;}
 function wkRef(b){const d=new Date(b+'T12:00:00');const j=new Date(d.getFullYear(),0,1);const wk=Math.ceil(((d-j)/864e5+j.getDay()+1)/7);return {wk,ref:`WK-${b.slice(0,4)}-${String(wk).padStart(2,'0')}`};}
 async function wkOpen(){const t=opToday();opEl('wk-a').value=opAdd(t,-6);opEl('wk-b').value=t;try{wkShowNA=localStorage.getItem('qas2_wk_na')!=='0';}catch(e){}const c=opEl('wk-na');if(c)c.checked=wkShowNA;opEl('wk-bg').classList.add('show');await wkLoad();}
@@ -7576,7 +7581,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-0300';
+const APP_BUILD='20261206-0320';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

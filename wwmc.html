@@ -461,12 +461,25 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .evr-pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.evr-pre button{border:1px solid #CBD5E1;background:#fff;border-radius:999px;font:inherit;font-size:12.5px;padding:4px 11px;cursor:pointer}.evr-pre button:hover{background:#F1F5F9}
 .evr-dt{display:flex;gap:12px;flex-wrap:wrap}.evr-dt label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#64748B}.evr-dt input,#evr-ti{font:inherit;font-size:14px;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px}
 .evr-ck{display:flex;flex-wrap:wrap;gap:6px 14px}.evr-ck.col{flex-direction:column}.evr-ck label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
-.wk-top{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}.wk-top label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#64748B}.wk-top input{font:inherit;font-size:14px;padding:6px 9px;border:1px solid #CBD5E1;border-radius:8px}.wk-top .mr-note{flex:1;min-width:220px;font-size:12px}
-.wk-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}.wk-rows{max-height:62vh;overflow:auto;padding-right:4px}.wk-s{border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;margin-bottom:8px}.wk-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}.wk-h b{color:#1F3864;font-size:13.5px}.wk-h small{color:#64748B;font-size:11px}.wk-h .btn{margin-left:auto}
-.wk-r{display:grid;grid-template-columns:minmax(0,1fr) 140px 26px;gap:6px;margin-bottom:5px}.wk-r input,.wk-r select{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #CBD5E1;border-radius:7px;min-width:0}.wk-r.au input{background:#F8FAFC}.wk-x{border:0;background:#F1F5F9;border-radius:6px;cursor:pointer;color:#64748B;font-size:16px}.wk-x:hover{background:#FEE2E2;color:#B91C1C}
-.wk-none{font-size:12.5px;color:#94A3B8;padding:2px 2px 4px}.wk-sug{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px}.wk-sug span{font-size:11px;color:#64748B}.wk-sug button{border:1px dashed #94A3B8;background:#fff;border-radius:999px;font:inherit;font-size:12px;padding:3px 9px;cursor:pointer;text-align:left}.wk-sug i{font-style:normal;color:#64748B;margin-left:4px}
-.wk-pv{display:flex;flex-direction:column;gap:8px}.wk-pvh{font-size:12px;font-weight:700;color:#1F3864}.wk-pv textarea{flex:1;min-height:52vh;font:13px/1.55 Consolas,'Segoe UI',monospace;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;background:#F0FDF4;resize:vertical;white-space:pre-wrap}.wk-btn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-@media (max-width:820px){.wk-g{grid-template-columns:1fr}.wk-pv textarea{min-height:40vh}.wk-r{grid-template-columns:minmax(0,1fr) 118px 26px}}
+.wk-top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:12px}.wk-top label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#64748B}.wk-top input[type=date]{font:inherit;font-size:14px;padding:6px 9px;border:1px solid #CBD5E1;border-radius:8px}
+.wk-qk{display:flex;gap:6px}.wk-top .wk-ck{flex-direction:row;align-items:center;gap:6px;font-size:12.5px;color:#334155;padding-bottom:7px}.wk-sv{margin-left:auto;font-size:12px;color:#15803D;padding-bottom:8px}
+.wk-g{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px}.wk-rows{max-height:64vh;overflow:auto;padding-right:4px}
+.wk-s{border:1px solid #E2E8F0;border-radius:12px;padding:9px 10px 7px;margin-bottom:9px;background:#fff}.wk-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.wk-n{width:22px;height:22px;border-radius:6px;background:#1F3864;color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:800}.wk-h b{color:#1F3864;font-size:13.5px}
+.wk-h em{font-style:normal;font-size:11px;font-weight:700;color:#64748B;background:#F1F5F9;border-radius:999px;padding:1px 8px}.wk-h small{color:#64748B;font-size:11px}.wk-h .btn{margin-left:auto}
+.wk-r{display:grid;grid-template-columns:22px minmax(0,1fr) 138px 28px;gap:6px;align-items:start;padding:6px 0;border-top:1px solid #F1F5F9}.wk-r:first-of-type{border-top:0}
+.wk-mv{display:flex;flex-direction:column;gap:2px}.wk-mv button{border:0;background:#F1F5F9;color:#64748B;border-radius:4px;font-size:8px;height:16px;cursor:pointer;padding:0}.wk-mv button:hover:not(:disabled){background:#DBEAFE;color:#1D4ED8}.wk-mv button:disabled{opacity:.35;cursor:default}
+.wk-tx{display:flex;flex-direction:column;gap:3px;min-width:0}.wk-tx input{font:inherit;border:1px solid #CBD5E1;border-radius:7px;min-width:0}.wk-ti{font-size:13.5px!important;padding:6px 9px}.wk-nt{font-size:12px!important;padding:4px 9px;color:#475569;border-style:dashed!important;background:#FCFDFE}
+.wk-tx input:focus{outline:2px solid #93C5FD;outline-offset:0;border-color:#60A5FA}.wk-r.au .wk-ti{background:#F8FAFC}
+.wk-st{font:inherit;font-size:12.5px;font-weight:700;padding:6px 6px;border:1px solid #CBD5E1;border-left:4px solid var(--c);border-radius:7px;color:var(--c);background:#fff;min-width:0}
+.wk-x{border:0;background:#F1F5F9;border-radius:6px;cursor:pointer;color:#64748B;font-size:17px;height:32px}.wk-x:hover{background:#FEE2E2;color:#B91C1C}
+.wk-none{font-size:12.5px;color:#94A3B8;padding:2px 2px 4px}.wk-none b{color:#64748B}.wk-hid{font-size:11.5px;color:#64748B;padding:3px 2px}.wk-hid a{color:#1D4ED8}
+.wk-sug{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:5px}.wk-sug span{font-size:11px;color:#64748B}.wk-sug button{border:1px dashed #94A3B8;background:#fff;border-radius:999px;font:inherit;font-size:12px;padding:3px 9px;cursor:pointer;text-align:left}.wk-sug button:hover{border-color:#1D4ED8;color:#1D4ED8}.wk-sug i{font-style:normal;color:#64748B;margin-left:4px}
+.wk-pv{display:flex;flex-direction:column;gap:7px}.wk-pvh{display:flex;align-items:baseline;gap:8px;font-size:12.5px;font-weight:700;color:#1F3864}.wk-pvh small{font-weight:400;color:#64748B;font-size:11px}.wk-pvh a{margin-left:auto;font-size:12px;font-weight:600;color:#1D4ED8;text-decoration:none}
+.wk-lead{font:inherit;font-size:13px;line-height:1.5;padding:9px 11px;border:1px solid #CBD5E1;border-radius:10px;resize:vertical;background:#FFFDF5}
+.wk-pv #wk-out{flex:1;min-height:38vh;font:12.5px/1.55 Consolas,'Segoe UI',monospace;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;background:#F0FDF4;resize:vertical;white-space:pre-wrap}.wk-btn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wk-tip{margin-top:10px;font-size:11.5px;color:#64748B;border-top:1px solid #F1F5F9;padding-top:8px}
+@media (max-width:820px){.wk-g{grid-template-columns:1fr}.wk-pv #wk-out{min-height:30vh}.wk-r{grid-template-columns:20px minmax(0,1fr) 112px 26px}.wk-sv{margin-left:0}}
 .mr-hb{cursor:help;border-bottom:1px dotted #94A3B8}.mr-hb.warn{color:#B45309;font-weight:700}
 .ev-down{font-size:13px;color:#334155}.ev-ph{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.ev-pt{position:relative}.ev-pt img{width:84px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #E2E8F0}.ev-pt button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:20px;height:20px;background:#DC2626;color:#fff;cursor:pointer;line-height:20px;padding:0}
 .ev-dl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ev-dl div{border:1px solid #E2E8F0;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}.ev-dl div:hover{background:#F8FAFC}.ev-dl b{margin:0 4px}.ev-dl small{display:block;color:#64748B}
@@ -1672,9 +1685,15 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
 <div class="modal-bg" id="is-bg"><div class="modal" style="max-width:820px;width:96vw"><div class="modal-head"><h3 id="is-title">Major issue</h3><button onclick="isClose()" aria-label="Close">&times;</button></div>
   <div class="modal-body"><div id="is-body"></div><div id="is-foot" style="display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap"></div></div></div></div>
 <div class="modal-bg gs-bg" id="gs-bg" onclick="if(event.target===this)gsClose()"><div class="modal gs-m"><div class="gs-in"><span>🔍</span><input id="gs-q" type="search" autocomplete="off" placeholder="Search punch list, issues, trips, CR cases…" oninput="gsInput()" aria-label="Search"><button type="button" onclick="gsClose()" aria-label="Close">Esc</button></div><div id="gs-r" class="gs-r"></div></div></div>
-<div class="modal-bg" id="wk-bg"><div class="modal" style="max-width:980px;width:97vw"><div class="modal-head"><h3>Weekly update — WhatsApp</h3><button onclick="document.getElementById('wk-bg').classList.remove('show')" aria-label="Close">&times;</button></div>
-  <div class="modal-body"><div class="wk-top"><label>From<input type="date" id="wk-a" onchange="wkLoad()"></label><label>To<input type="date" id="wk-b" onchange="wkLoad()"></label><span class="mr-note">Last 7 days up to today. Start-ups, shutdowns, trips and milestones come from Operations ▸ Events; the other activities are kept for next week.</span></div>
-  <div class="wk-g"><div id="wk-rows" class="wk-rows"></div><div class="wk-pv"><div class="wk-pvh">Message</div><textarea id="wk-out" readonly></textarea><div class="wk-btn"><button class="btn" type="button" onclick="wkSave()">Save list</button><button class="btn" type="button" onclick="wkPdf()">PDF report (e-mail)</button><button class="btn" type="button" onclick="wkWhatsApp()">Open WhatsApp</button><button class="btn primary" type="button" onclick="wkCopy()">Copy message</button></div></div></div></div></div></div>
+<div class="modal-bg" id="wk-bg"><div class="modal" style="max-width:1100px;width:97vw"><div class="modal-head"><h3>Weekly Operations Update</h3><button onclick="wkSave(true);document.getElementById('wk-bg').classList.remove('show')" aria-label="Close">&times;</button></div>
+  <div class="modal-body"><div class="wk-top"><label>From<input type="date" id="wk-a" onchange="wkLoad()"></label><label>To<input type="date" id="wk-b" onchange="wkLoad()"></label>
+    <div class="wk-qk"><button type="button" class="btn sm" onclick="wkWeek(0)">Last 7 days</button><button type="button" class="btn sm" onclick="wkWeek(1)">Week before</button></div>
+    <label class="wk-ck"><input type="checkbox" id="wk-na" checked onchange="wkNA(this.checked)"> Show empty sections as N/A</label><span id="wk-saved" class="wk-sv"></span></div>
+  <div class="wk-g"><div id="wk-rows" class="wk-rows"></div>
+    <div class="wk-pv"><div class="wk-pvh">Summary <small>printed at the top of the PDF and the message</small><a href="#" onclick="wkLeadAuto();return false" title="Rebuild from the list">↺ Auto</a></div><textarea id="wk-lead" class="wk-lead" rows="4" oninput="wkLeadIn(this.value)"></textarea>
+      <div class="wk-pvh">WhatsApp message <small>preview</small></div><textarea id="wk-out" readonly></textarea>
+      <div class="wk-btn"><button class="btn" type="button" onclick="wkClearDone()" title="Remove completed items you added, ready for a new week">Remove completed</button><span style="flex:1"></span><button class="btn" type="button" onclick="wkPdf()">PDF report (e-mail)</button><button class="btn" type="button" onclick="wkWhatsApp()">Open WhatsApp</button><button class="btn primary" type="button" onclick="wkCopy()">Copy message</button></div></div></div>
+  <div class="wk-tip">Tips: press <b>Enter</b> in an activity to add the next one · ▲▼ to reorder · × deletes (events-log items are only hidden from this report) · everything saves automatically and your items carry over to next week.</div></div></div></div>
 <div class="modal-bg" id="evr-bg"><div class="modal" style="max-width:760px;width:96vw"><div class="modal-head"><h3>Trips &amp; Events report</h3><button onclick="document.getElementById('evr-bg').classList.remove('show')" aria-label="Close">&times;</button></div>
   <div class="modal-body"><div id="evr-body"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" type="button" onclick="document.getElementById('evr-bg').classList.remove('show')">Cancel</button><button class="btn primary" type="button" onclick="evrGenerate(this)">Generate report</button></div></div></div></div>
 <div class="modal-bg" id="ev-bg"><div class="modal" style="max-width:720px;width:96vw"><div class="modal-head"><h3 id="ev-title">Event</h3><button onclick="evClose()" aria-label="Close">&times;</button></div>
@@ -7054,85 +7073,109 @@ function evPrintCards(EL,one,E){const col=k=>EV_PCOL[k]||EV_PCOL.Other;const wd=
 // ══ WEEKLY UPDATE — short WhatsApp message: titles + status, sent Sunday morning
 const WK_SECS=[['su','Start-up / Shutdown',1],['tr','Trips',1],['cc','Chemical Cleaning',0],['pr','Preservation',0],['te','Testing',0],['ms','Milestones',1],['ot','Other Major Activities',0]];
 const WK_ST=[['Completed','✅'],['Ongoing','🔄'],['Pending','⏳'],['On hold','⛔']];
+const WK_COL={Completed:'#15803D',Ongoing:'#1D4ED8',Pending:'#B45309','On hold':'#B91C1C'};
 const WK_KW={cc:/chemical\s*clean|acid\s*clean|pickling|passivat|alkaline\s*(clean|boil)|degreas/i,pr:/preserv|lay-?up|n2\s*capping|nitrogen\s*(capping|blanket)|vci\b|dehumidif/i,te:/\btest(s|ing)?\b|loop\s*check|commissioning\s*check|\bfat\b|\bsat\b|function\s*check|interlock\s*check/i};
-let wkRows=[],wkSug=[],wkEv=[];
+// wkRows: {sec,title,st,note,auto,key,hidden}. Manual rows are kept week to week (weekly_items); changes to automatic rows are kept by event (weekly_auto).
+let wkRows=[],wkSug=[],wkEv=[],wkAutoOv={},wkLead='',wkLeadEdited=false,wkSaveT=null,wkShowNA=true;
 function wkStMap(s){s=String(s||'');return /complet/i.test(s)?'Completed':/progress|ongoing/i.test(s)?'Ongoing':/hold/i.test(s)?'On hold':'Pending';}
-function wkShort(e){const c=String(e.cause||'').replace(/\s+/g,' ').trim();const m=c.match(/due to (?:the )?(?:operation of (?:the )?)?([^.;,]+)/i);let t=m?m[1]:(e.first_out||c);t=t.trim().replace(/\.$/,'');return t.length>60?t.slice(0,58).replace(/\s\S*$/,'')+'…':t;}
+function wkShort(e){const c=String(e.cause||'').replace(/\s+/g,' ').trim();const m=c.match(/due to (?:the )?(?:operation of (?:the )?)?([^.;,]+)/i);let t=m?m[1]:(e.first_out||c);t=t.trim().replace(/\.$/,'');return t.length>70?t.slice(0,68).replace(/\s\S*$/,''):t;}
 function wkDD(ts){const d=new Date(evDate(ts)+'T12:00:00');return d.getDate()+' '+d.toLocaleString('en-GB',{month:'short'});}
-async function wkOpen(){const t=opToday();opEl('wk-a').value=opAdd(t,-6);opEl('wk-b').value=t;opEl('wk-bg').classList.add('show');await wkLoad();}
+function wkRef(b){const d=new Date(b+'T12:00:00');const j=new Date(d.getFullYear(),0,1);const wk=Math.ceil(((d-j)/864e5+j.getDay()+1)/7);return {wk,ref:`WK-${b.slice(0,4)}-${String(wk).padStart(2,'0')}`};}
+async function wkOpen(){const t=opToday();opEl('wk-a').value=opAdd(t,-6);opEl('wk-b').value=t;try{wkShowNA=localStorage.getItem('qas2_wk_na')!=='0';}catch(e){}const c=opEl('wk-na');if(c)c.checked=wkShowNA;opEl('wk-bg').classList.add('show');await wkLoad();}
+function wkWeek(n){const t=opToday();const b=opAdd(t,-7*n);opEl('wk-a').value=opAdd(b,-6);opEl('wk-b').value=b;wkLoad();}
 async function wkLoad(){const a=opEl('wk-a').value,b=opEl('wk-b').value;const box=opEl('wk-rows');box.innerHTML='<div class="mr-note">Collecting the week…</div>';
   let ev=[],dr=[];try{ev=(await sbFetch(`qas2_op_events?select=*&deleted_at=is.null&or=(and(event_at.gte.${a},event_at.lt.${opAdd(b,1)}),and(back_at.gte.${a},back_at.lt.${opAdd(b,1)}))&order=event_at.asc`))||[];}catch(e){}
   wkEv=ev;
   try{dr=(await sbFetch(`qas2_daily_reports?select=report_date,items,content,system_worked&report_date=gte.${a}&report_date=lte.${b}&order=report_date.asc`))||[];}catch(e){}
+  let saved=[];wkAutoOv={};try{const st=(await sbFetch('qas2_op_settings?select=key,value&key=in.(weekly_items,weekly_auto)'))||[];st.forEach(x=>{if(x.key==='weekly_items'&&Array.isArray(x.value))saved=x.value;if(x.key==='weekly_auto'&&x.value&&typeof x.value==='object')wkAutoOv=x.value;});}catch(e){}
   const inR=x=>x&&evDate(x)>=a&&evDate(x)<=b;const auto=[];
-  ev.forEach(e=>{const u=e.equipment||'Plant';
-    if(e.kind==='Start-up'&&inR(e.event_at))auto.push({sec:'su',title:`${u} start-up & synchronization (${wkDD(e.event_at)})`,st:'Completed',auto:1});
-    else if(/shutdown/i.test(e.kind)&&inR(e.event_at))auto.push({sec:'su',title:`${u} ${e.kind.toLowerCase()}${e.kind==='Forced shutdown'&&e.cause?' – '+wkShort(e):''} (${wkDD(e.event_at)})`,st:e.back_at?'Completed':'Ongoing',note:e.back_at?'back in service':'out of service',auto:1});
-    else if(['Trip','Runback','Load rejection'].includes(e.kind)&&inR(e.event_at))auto.push({sec:'tr',title:`${u} ${e.kind.toLowerCase()} – ${wkShort(e)||'cause under investigation'} (${wkDD(e.event_at)})`,st:e.back_at||e.kind!=='Trip'?'Completed':'Ongoing',note:e.kind==='Trip'?(e.back_at?'back in service':'out of service'):'',auto:1});
-    else if(e.kind==='Milestone'&&inR(e.event_at))auto.push({sec:'ms',title:`${u} – ${e.cause||'milestone'} (${wkDD(e.event_at)})`,st:'Completed',auto:1});});
-  // saved items (carried over week to week) + suggestions from the daily reports
-  let saved=[];try{const st=(await sbFetch('qas2_op_settings?select=value&key=eq.weekly_items'))||[];saved=Array.isArray(st[0]&&st[0].value)?st[0].value:[];}catch(e){}
-  const seen=new Map();dr.forEach(r=>(drShowItems(r)||[]).forEach(x=>{const act=String(x.act||'').replace(/\s+/g,' ').trim();const sys=String(x.sys||'').trim();const txt=(sys&&!act.toLowerCase().includes(sys.toLowerCase())&&!/\b(GTG?|STG?|HRSG|GSUT|UAT)\s?-?\d{1,2}\b/i.test(act)?sys+' – ':'')+act;const sec=['cc','pr','te'].find(k=>WK_KW[k].test(txt));if(!sec)return;const k=txt.toLowerCase().slice(0,90);seen.set(k,{sec,title:txt.length>90?txt.slice(0,88).replace(/\s\S*$/,'')+'…':txt,st:wkStMap(x.st)});}));
+  ev.forEach(e=>{const u=e.equipment||'Plant';let r=null;
+    if(e.kind==='Start-up'&&inR(e.event_at))r={sec:'su',title:`${u} start-up & synchronization (${wkDD(e.event_at)})`,st:'Completed',note:''};
+    else if(/shutdown/i.test(e.kind)&&inR(e.event_at))r={sec:'su',title:`${u} ${e.kind.toLowerCase()}${e.kind==='Forced shutdown'&&e.cause?' – '+wkShort(e):''} (${wkDD(e.event_at)})`,st:e.back_at?'Completed':'Ongoing',note:e.back_at?'Back in service':'Out of service'};
+    else if(['Trip','Runback','Load rejection'].includes(e.kind)&&inR(e.event_at))r={sec:'tr',title:`${u} ${e.kind.toLowerCase()} – ${wkShort(e)||'cause under investigation'} (${wkDD(e.event_at)})`,st:e.back_at||e.kind!=='Trip'?'Completed':'Ongoing',note:e.kind==='Trip'?(e.back_at?'Back in service':'Out of service'):''};
+    else if(e.kind==='Milestone'&&inR(e.event_at))r={sec:'ms',title:`${u} – ${e.cause||'milestone'} (${wkDD(e.event_at)})`,st:'Completed',note:''};
+    if(r){r.auto=1;r.key='ev'+e.id;const o=wkAutoOv[r.key];if(o)Object.assign(r,{title:o.title??r.title,st:o.st??r.st,note:o.note??r.note,hidden:!!o.hidden});auto.push(r);}});
+  const seen=new Map();dr.forEach(r=>(drShowItems(r)||[]).forEach(x=>{const act=String(x.act||'').replace(/\s+/g,' ').trim();const sys=String(x.sys||'').trim();const txt=(sys&&!act.toLowerCase().includes(sys.toLowerCase())&&!/\b(GTG?|STG?|HRSG|GSUT|UAT)\s?-?\d{1,2}\b/i.test(act)?sys+' – ':'')+act;const sec=['cc','pr','te'].find(k=>WK_KW[k].test(txt));if(!sec)return;const k=txt.toLowerCase().slice(0,90);seen.set(k,{sec,title:txt.length>110?txt.slice(0,108).replace(/\s\S*$/,''):txt,st:wkStMap(x.st)});}));
   wkSug=[...seen.values()].filter(s=>!saved.some(v=>v.title.toLowerCase()===s.title.toLowerCase()));
-  wkRows=auto.concat(saved.map(x=>({sec:x.sec,title:x.title,st:x.st})));wkDraw();}
-function wkDraw(){const E=escapeHtml;const box=opEl('wk-rows');
-  box.innerHTML=WK_SECS.map(([k,l,au],n)=>{const R=wkRows.map((r,i)=>({r,i})).filter(x=>x.r.sec===k);const S=wkSug.map((s,i)=>({s,i})).filter(x=>x.s.sec===k);
-    return `<div class="wk-s"><div class="wk-h"><b>${n+1}. ${E(l)}</b>${au?'<small>from Operations ▸ Events — automatic</small>':''}${!au||k==='ot'?`<button type="button" class="btn sm" onclick="wkAdd('${k}')">＋ Add</button>`:''}</div>
-      ${R.length?R.map(({r,i})=>`<div class="wk-r${r.auto?' au':''}"><input value="${E(r.title)}" oninput="wkRows[${i}].title=this.value;wkText()" aria-label="Activity"><select onchange="wkRows[${i}].st=this.value;wkText()">${WK_ST.map(([s,ic])=>`<option value="${s}"${r.st===s?' selected':''}>${ic} ${s}</option>`).join('')}</select><button type="button" class="wk-x" onclick="wkRows.splice(${i},1);wkDraw()" aria-label="Remove">×</button></div>`).join(''):`<div class="wk-none">No activity this week</div>`}
-      ${S.length?`<div class="wk-sug"><span>From the daily reports:</span>${S.map(({s,i})=>`<button type="button" onclick="wkTake(${i})">＋ ${E(s.title)} <i>${E(s.st)}</i></button>`).join('')}</div>`:''}</div>`;}).join('');wkText();}
-function wkAdd(k){wkRows.push({sec:k,title:'',st:'Ongoing'});wkDraw();const inp=[...opEl('wk-rows').querySelectorAll('.wk-r input')].find(x=>x.value==='');if(inp)inp.focus();}
-function wkTake(i){const s=wkSug.splice(i,1)[0];if(s)wkRows.push({sec:s.sec,title:s.title,st:s.st});wkDraw();}
+  wkRows=auto.concat(saved.map(x=>({sec:x.sec,title:x.title,st:x.st||'Ongoing',note:x.note||''})));
+  wkLeadEdited=false;try{const L=JSON.parse(localStorage.getItem('qas2_wk_lead')||'null');if(L&&L.a===a&&L.b===b&&L.t){wkLead=L.t;wkLeadEdited=true;}}catch(e){}
+  wkDraw();wkSaved('');}
+// automatic opening paragraph: the numbers, then the key points
+function wkAutoLead(){const R=wkRows.filter(r=>!r.hidden&&r.title.trim());const N=R.length;const cnt=s=>R.filter(r=>r.st===s).length;const parts=[];
+  [['Completed','were completed','was completed'],['Ongoing','are ongoing','is ongoing'],['Pending','are pending','is pending'],['On hold','are on hold','is on hold']].forEach(([s,p1,p0])=>{const c=cnt(s);if(c)parts.push(`${c} ${c===1?p0:p1}`);});
+  const lst=x=>x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0]||'';
+  const ms=R.filter(r=>r.sec==='ms').map(r=>r.title.trim()),tr=R.filter(r=>r.sec==='tr').length,oos=R.filter(r=>/out of service/i.test(r.note||'')).map(r=>r.title.split(/\s+/)[0]);
+  const kp=[];if(ms.length)kp.push((ms.length===1?'Milestone achieved: ':'Milestones achieved: ')+ms.join('; '));kp.push(tr?`${tr} trip${tr>1?'s':''} recorded`:'No trips recorded');if(oos.length)kp.push([...new Set(oos)].join(', ')+' out of service');
+  return (N?`Of ${N} activit${N===1?'y':'ies'} this week, ${lst(parts)}. `:'No activities were recorded this week. ')+kp.join('. ')+'.';}
+function wkDraw(){const E=escapeHtml;const box=opEl('wk-rows');const st=(r,i)=>`<select class="wk-st" style="--c:${WK_COL[r.st]||'#1D4ED8'}" onchange="wkSet(${i},'st',this.value);this.style.setProperty('--c',WK_COL[this.value])">${WK_ST.map(([s,ic])=>`<option value="${s}"${r.st===s?' selected':''}>${ic} ${s}</option>`).join('')}</select>`;
+  box.innerHTML=WK_SECS.map(([k,l,au],n)=>{const all=wkRows.map((r,i)=>({r,i})).filter(x=>x.r.sec===k);const R=all.filter(x=>!x.r.hidden),H=all.filter(x=>x.r.hidden);const S=wkSug.map((s,i)=>({s,i})).filter(x=>x.s.sec===k);
+    return `<div class="wk-s"><div class="wk-h"><span class="wk-n">${n+1}</span><b>${E(l)}</b><em>${R.length||'N/A'}</em>${au?'<small>auto · Events log</small>':''}<button type="button" class="btn sm" onclick="wkAdd('${k}')">＋ Add</button></div>
+      ${R.length?R.map(({r,i},j)=>`<div class="wk-r${r.auto?' au':''}"><div class="wk-mv"><button type="button" title="Move up" ${j?'':'disabled'} onclick="wkMove(${i},-1)">▲</button><button type="button" title="Move down" ${j<R.length-1?'':'disabled'} onclick="wkMove(${i},1)">▼</button></div>
+        <div class="wk-tx"><input class="wk-ti" data-i="${i}" value="${E(r.title)}" placeholder="Activity" oninput="wkSet(${i},'title',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();wkAdd('${k}',${i})}" aria-label="Activity"><input class="wk-nt" value="${E(r.note||'')}" placeholder="Remarks (optional)" oninput="wkSet(${i},'note',this.value)" aria-label="Remarks"></div>
+        ${st(r,i)}<button type="button" class="wk-x" title="${r.auto?'Hide from this report':'Delete'}" onclick="wkDel(${i})" aria-label="Remove">×</button></div>`).join(''):`<div class="wk-none">No activity this week — prints as <b>N/A</b></div>`}
+      ${H.length?`<div class="wk-hid">${H.length} hidden from the events log · <a href="#" onclick="wkUnhide('${k}');return false">show again</a></div>`:''}
+      ${S.length?`<div class="wk-sug"><span>From the daily reports:</span>${S.map(({s,i})=>`<button type="button" onclick="wkTake(${i})">＋ ${E(s.title)} <i>${E(s.st)}</i></button>`).join('')}</div>`:''}</div>`;}).join('');
+  if(!wkLeadEdited)wkLead=wkAutoLead();const ld=opEl('wk-lead');if(ld&&document.activeElement!==ld)ld.value=wkLead;wkText();}
+function wkChanged(){wkText();if(!wkLeadEdited){wkLead=wkAutoLead();const ld=opEl('wk-lead');if(ld)ld.value=wkLead;}clearTimeout(wkSaveT);wkSaved('…');wkSaveT=setTimeout(()=>wkSave(true),1200);}
+function wkSet(i,f,v){const r=wkRows[i];if(!r)return;r[f]=v;wkChanged();}
+function wkMove(i,d){const k=wkRows[i].sec;let j=i+d;while(j>=0&&j<wkRows.length&&(wkRows[j].sec!==k||wkRows[j].hidden))j+=d;if(j<0||j>=wkRows.length)return;[wkRows[i],wkRows[j]]=[wkRows[j],wkRows[i]];wkDraw();wkChanged();}
+function wkDel(i){const r=wkRows[i];if(!r)return;if(r.auto)r.hidden=true;else wkRows.splice(i,1);wkDraw();wkChanged();}
+function wkUnhide(k){wkRows.forEach(r=>{if(r.sec===k&&r.auto)r.hidden=false;});wkDraw();wkChanged();}
+function wkAdd(k,after){const r={sec:k,title:'',st:'Ongoing',note:''};if(after!=null)wkRows.splice(after+1,0,r);else wkRows.push(r);wkDraw();const i=wkRows.indexOf(r);const row=opEl('wk-rows').querySelector(`.wk-ti[data-i="${i}"]`);if(row){row.focus();row.scrollIntoView({block:'nearest'});}}
+function wkTake(i){const s=wkSug.splice(i,1)[0];if(s)wkRows.push({sec:s.sec,title:s.title,st:s.st,note:''});wkDraw();wkChanged();}
+function wkClearDone(){const n=wkRows.filter(r=>!r.auto&&r.st==='Completed').length;if(!n){showToast('No completed items to remove.');return;}if(!confirm(`Remove ${n} completed item${n>1?'s':''} from the list? (events-log items stay)`))return;wkRows=wkRows.filter(r=>r.auto||r.st!=='Completed');wkDraw();wkChanged();}
+function wkLeadIn(v){wkLead=v;wkLeadEdited=true;try{localStorage.setItem('qas2_wk_lead',JSON.stringify({a:opEl('wk-a').value,b:opEl('wk-b').value,t:v}));}catch(e){}wkText();}
+function wkLeadAuto(){wkLeadEdited=false;try{localStorage.removeItem('qas2_wk_lead');}catch(e){}wkLead=wkAutoLead();opEl('wk-lead').value=wkLead;wkText();}
+function wkNA(on){wkShowNA=on;try{localStorage.setItem('qas2_wk_na',on?'1':'0');}catch(e){}wkText();}
+function wkSaved(t){const s=opEl('wk-saved');if(s)s.textContent=t==='…'?'Saving…':t==='ok'?'Saved ✓':t==='err'?'Not saved — check connection':'';}
 function wkText(){const a=opEl('wk-a').value,b=opEl('wk-b').value;const D=x=>new Date(x+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});
   const ic=s=>(WK_ST.find(x=>x[0]===s)||['','•'])[1];
-  const out=[`*QAS2 – Weekly Operations Update*`,`Week: ${D(a)} – ${D(b)} ${b.slice(0,4)}`,''];
-  WK_SECS.forEach(([k,l],n)=>{const R=wkRows.filter(r=>r.sec===k&&r.title.trim());out.push(`*${n+1}. ${l}*`);if(!R.length)out.push('• N/A');R.forEach(r=>out.push(`• ${r.title.trim()} – ${ic(r.st)} ${r.st}${r.note&&r.st==='Completed'?', '+r.note:r.note&&r.st!=='Completed'?' – '+r.note:''}`));out.push('');});
+  const out=[`*QAS2 – Weekly Operations Update*`,`Week: ${D(a)} – ${D(b)} ${b.slice(0,4)}`,''];if(wkLead.trim())out.push(wkLead.trim(),'');
+  WK_SECS.forEach(([k,l],n)=>{const R=wkRows.filter(r=>r.sec===k&&!r.hidden&&r.title.trim());if(!R.length&&!wkShowNA)return;out.push(`*${n+1}. ${l}*`);if(!R.length)out.push('• N/A');R.forEach(r=>out.push(`• ${r.title.trim()} – ${ic(r.st)} ${r.st}${r.note?' ('+r.note.trim()+')':''}`));out.push('');});
   out.push('Status: ✅ Completed · 🔄 Ongoing · ⏳ Pending · ⛔ On hold');opEl('wk-out').value=out.join('\n');}
-async function wkSave(silent){const keep=wkRows.filter(r=>!r.auto&&r.title.trim()).map(r=>({sec:r.sec,title:r.title.trim(),st:r.st}));
-  try{await sbUpsert('qas2_op_settings',[{key:'weekly_items',value:keep}],'key');if(!silent)showToast('Saved — these activities will be there next week too ✓');}catch(e){if(!silent)showToast('Could not save: '+e.message,'error');}}
+async function wkSave(silent){clearTimeout(wkSaveT);const keep=wkRows.filter(r=>!r.auto&&r.title.trim()).map(r=>({sec:r.sec,title:r.title.trim(),st:r.st,note:(r.note||'').trim()}));
+  const ov={...wkAutoOv};wkRows.filter(r=>r.auto).forEach(r=>{ov[r.key]={title:r.title,st:r.st,note:r.note||'',hidden:!!r.hidden};});wkAutoOv=ov;
+  try{await sbUpsert('qas2_op_settings',[{key:'weekly_items',value:keep},{key:'weekly_auto',value:ov}],'key');wkSaved('ok');if(!silent)showToast('Saved — your activities will be there next week too ✓');}catch(e){wkSaved('err');if(!silent)showToast('Could not save: '+e.message,'error');}}
 async function wkCopy(){const t=opEl('wk-out').value;try{await navigator.clipboard.writeText(t);showToast('Copied — paste it in the WhatsApp group ✓');}catch(e){opEl('wk-out').select();document.execCommand('copy');showToast('Copied ✓');}wkSave(true);}
 function wkWhatsApp(){wkSave(true);window.open('https://wa.me/?text='+encodeURIComponent(opEl('wk-out').value),'_blank');}
-// weekly update as an A4 PDF for e-mail (same sections and statuses as the WhatsApp message)
-const WK_PCSS=`.wkm{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:#0F1E36;padding:15mm 17mm 11mm!important}
-.wkm .lh{display:flex;justify-content:space-between;align-items:center}.wkm .lh img{height:52px}.wkm .lh .co{text-align:right;font-size:10px;color:#475569;line-height:1.5}.wkm .lh .co b{display:block;font-size:12.5px;color:#0F2747}
-.wkm .r1{height:2px;background:#0F2747;margin:10px 0 2px}.wkm .r2{height:1px;background:#0F2747;margin-bottom:16px}
-.wkm h1{font-size:13.5px;letter-spacing:.24em;text-transform:uppercase;font-weight:800;color:#0F2747;text-align:center;margin:0 0 13px}
-.wkm .mm{display:grid;grid-template-columns:66px 1fr 54px auto;gap:5px 10px;font-size:11px;padding:9px 0;border-top:1px solid #CBD5E1;border-bottom:1px solid #CBD5E1;margin-bottom:14px}
-.wkm .mm b{color:#64748B;font-weight:700;text-transform:uppercase;font-size:9px;letter-spacing:.08em;padding-top:2px}
-.wkm .lead{font-size:11.5px;line-height:1.65;color:#1E293B;margin:0 0 14px;outline:none;border-radius:4px}
-@media screen{.wkm .lead:hover,.wkm .lead:focus{background:#FFFBEA;box-shadow:0 0 0 4px #FFFBEA}.wkm .lead:focus{box-shadow:0 0 0 4px #FFFBEA,0 0 0 5px #E5C766}}
-.wkm .sc{margin-bottom:11px;break-inside:avoid}
-.wkm .sc h2{font-size:11px;font-weight:800;color:#0F2747;text-transform:uppercase;letter-spacing:.08em;display:flex;gap:8px;align-items:baseline;border-bottom:1px solid #0F2747;padding-bottom:3px;margin:0 0 4px}
-.wkm .sc h2 span{color:#94A3B8}.wkm .sc h2 small{margin-left:auto;font-weight:500;text-transform:none;letter-spacing:0;color:#94A3B8;font-size:9.5px}
-.wkm .ln{display:flex;align-items:baseline;font-size:11px;padding:3px 0}.wkm .ln .a{max-width:78%}.wkm .ln .a em{font-style:normal;color:#64748B;font-size:10px}
-.wkm .ln .dt{flex:1;min-width:20px;border-bottom:1px dotted #94A3B8;margin:0 8px;transform:translateY(-3px)}
-.wkm .ln .s{font-weight:800;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.wkm .ln.na .a,.wkm .ln.na .s{color:#94A3B8}
-.wkm .key{margin-top:12px;font-size:9.5px;color:#64748B;display:flex;gap:14px}.wkm .key i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
-.wkm .ft{margin-top:auto;padding-top:14px}`;
+// weekly update as an A4 PDF for e-mail (same sections, statuses and summary as the WhatsApp message)
+const WK_PCSS=`.wkm{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:#0F1E36;padding:13mm 15mm 10mm!important;font-feature-settings:"tnum"}
+.wkm .hd{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:12px;border-bottom:3px solid #0F2747}
+.wkm .hd img{height:54px}.wkm .hd .tt{text-align:right}.wkm .hd .tt small{display:block;font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#2563EB}
+.wkm .hd h1{margin:2px 0 1px;font-size:21px;font-weight:800;letter-spacing:-.01em;color:#0F2747}.wkm .hd .tt span{font-size:10.5px;color:#475569}
+.wkm .meta{display:grid;grid-template-columns:1fr 1.7fr 1.3fr 1fr;border:1px solid #D5DEE9;border-top:0;background:#F6F8FB}
+.wkm .meta div{padding:6px 10px;border-left:1px solid #D5DEE9}.wkm .meta div:first-child{border-left:0}.wkm .meta b{display:block;font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#64748B}.wkm .meta span{font-size:10.5px;font-weight:600}
+.wkm .sum{margin:14px 0 12px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:stretch;border:1px solid #D5DEE9;border-left:4px solid #0F2747;border-radius:0 8px 8px 0;padding:10px 14px}
+.wkm .kp{display:grid;grid-template-columns:repeat(3,62px);gap:6px 4px;align-content:center;padding-right:14px;border-right:1px solid #E2E8F0}
+.wkm .kp div{text-align:center}.wkm .kp b{display:block;font-size:18px;font-weight:800;line-height:1.1}.wkm .kp span{font-size:7.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#64748B}
+.wkm .sum h3{margin:0 0 4px;font-size:8.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2563EB}.wkm .sum p{margin:0;font-size:11px;line-height:1.6;color:#1E293B;white-space:pre-line}
+.wkm h2{margin:6px 0 6px;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#0F2747}
+.wkm table{width:100%;border-collapse:collapse;font-size:10.5px}.wkm thead th{background:#0F2747;color:#fff;font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-align:left;padding:6px 9px}
+.wkm tr.g td{background:#EEF3F9;padding:5px 9px;font-weight:800;font-size:10px;color:#0F2747;letter-spacing:.02em;border-top:1px solid #C9D6E6}.wkm tr.g td small{font-weight:500;color:#64748B;font-size:8.5px;letter-spacing:0;margin-left:6px}
+.wkm tr.g .n{display:inline-block;min-width:16px;color:#2563EB}
+.wkm tr.i td{padding:6px 9px;border-bottom:1px solid #E5EAF1;vertical-align:top;line-height:1.4}.wkm tr.i td.no{color:#94A3B8;width:28px;font-size:9.5px}.wkm tr.i td.rm{color:#475569;font-size:9.8px;width:26%}
+.wkm tr.i td.s{width:92px;text-align:right}.wkm .st{display:inline-block;min-width:74px;text-align:center;padding:2px 7px;border-radius:3px;font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.wkm tr.na td{color:#94A3B8;font-style:italic}.wkm tr.na .st{background:#F1F5F9;color:#94A3B8;font-style:normal}
+.wkm table{break-inside:auto}.wkm tr{break-inside:avoid}.wkm tr.g{break-after:avoid}
+.wkm .ft{margin-top:auto;padding-top:12px}`;
 async function wkPdf(){const a=opEl('wk-a').value,b=opEl('wk-b').value;const E=s=>escapeHtml(s==null?'':String(s));
   const w=window.open('','_blank');if(!w){showToast('Allow pop-ups for this site to open the report.','error');return;}w.document.write('<p style="font:15px Segoe UI,Arial;padding:40px;color:#1F3864">Building the weekly report…</p>');
   try{wkSave(true);const D=x=>new Date(x+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});const per=D(a)+' – '+D(b);
-    const R=wkRows.filter(r=>r.title.trim());const cnt=s=>R.filter(r=>r.st===s).length;
-    const COL={Completed:'#15803D',Ongoing:'#1D4ED8',Pending:'#B45309','On hold':'#B91C1C'};
-    const wk=(()=>{const d=new Date(b+'T12:00:00');const j=new Date(d.getFullYear(),0,1);return Math.ceil(((d-j)/864e5+j.getDay()+1)/7);})();const ref=`WK-${b.slice(0,4)}-${String(wk).padStart(2,'0')}`;
-    const secs=WK_SECS.map(([k,l,au],n)=>{const L=R.filter(r=>r.sec===k);
-      const ls=L.length?L.map(r=>`<div class="ln"><span class="a">${E(r.title.trim())}${r.note?` <em>· ${E(r.note.charAt(0).toUpperCase()+r.note.slice(1))}</em>`:''}</span><span class="dt"></span><span class="s" style="color:${COL[r.st]||'#1D4ED8'}">${E(r.st)}</span></div>`).join('')
-        :`<div class="ln na"><span class="a">No activity this week</span><span class="dt"></span><span class="s">N/A</span></div>`;
-      return `<div class="sc"><h2><span>${String(n+1).padStart(2,'0')}</span>${E(l)}${au?'<small>from the events log</small>':''}</h2>${ls}</div>`;}).join('');
-    // opening paragraph: the numbers, then the key points (milestones and trips) — it can be edited on screen before printing
-    const N=R.length,parts=[];[['Completed','were completed','was completed'],['Ongoing','are ongoing','is ongoing'],['Pending','are pending','is pending'],['On hold','are on hold','is on hold']].forEach(([s,p1,p0])=>{const c=cnt(s);if(c)parts.push(`<b>${c}</b> ${c===1?p0:p1}`);});
-    const lst=x=>x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0]||'';
-    const ms=R.filter(r=>r.sec==='ms').map(r=>E(r.title.trim())),tr=R.filter(r=>r.sec==='tr').length;const kp=[];
-    if(ms.length)kp.push((ms.length===1?'milestone achieved: ':'milestones achieved: ')+ms.join('; '));kp.push(tr?`${tr} trip${tr>1?'s':''} recorded`:'no trips recorded');
-    const lead=`Please find below the status of the main operations activities for the week. `+(N?`Of <b>${N}</b> activit${N===1?'y':'ies'}, ${lst(parts)}. `:'No activities were recorded this week. ')+`Key points: ${kp.join('; ')}.`;
-    const key=Object.keys(COL).map(s=>`<span><i style="background:${COL[s]}"></i>${s}: ${cnt(s)}</span>`).join('')+'<span>N/A: no activity</span>';
-    const page=`<section class="page wkm"><div class="lh"><img src="${WWMC_LOGO}" alt="WWMC"><div class="co"><b>Wahat Al Wusta Maintenance Co.</b>Al-Qassim 2 CCGT IPP · 1,980 MW<br>Operations Department</div></div><div class="r1"></div><div class="r2"></div>
-      <h1>Weekly Operations Update</h1>
-      <div class="mm"><b>To</b><span>Operations Manager</span><b>Ref.</b><span>${E(ref)}</span><b>From</b><span>${E(currentUser?.name||'')}</span><b>Date</b><span>${E(D(opToday()))}</span><b>Period</b><span style="grid-column:2/-1">${E(per)}</span></div>
-      <p class="lead" contenteditable="true" spellcheck="false" title="You can edit this paragraph before printing">${lead}</p>
-      ${secs}<div class="key">${key}</div>
+    const R=wkRows.filter(r=>!r.hidden&&r.title.trim());const cnt=s=>R.filter(r=>r.st===s).length;const {wk,ref}=wkRef(b);
+    const pill=s=>`<span class="st" style="color:${WK_COL[s]||'#1D4ED8'};background:${(WK_COL[s]||'#1D4ED8')}14">${E(s)}</span>`;
+    let rows='';WK_SECS.forEach(([k,l,au],n)=>{const L=R.filter(r=>r.sec===k);if(!L.length&&!wkShowNA)return;
+      rows+=`<tr class="g"><td colspan="4"><span class="n">${n+1}</span> ${E(l)}${au?'<small>from the events log</small>':''}</td></tr>`;
+      rows+=L.length?L.map((r,j)=>`<tr class="i"><td class="no">${n+1}.${j+1}</td><td>${E(r.title.trim())}</td><td class="rm">${E((r.note||'').trim())||'—'}</td><td class="s">${pill(r.st)}</td></tr>`).join('')
+        :`<tr class="i na"><td class="no">—</td><td>No activity this week</td><td class="rm"></td><td class="s"><span class="st">N/A</span></td></tr>`;});
+    const tr=R.filter(r=>r.sec==='tr').length,ms=R.filter(r=>r.sec==='ms').length;
+    const k=(v,l,c)=>`<div><b style="color:${c}">${v}</b><span>${l}</span></div>`;
+    const page=`<section class="page wkm"><div class="hd"><img src="${WWMC_LOGO}" alt="WWMC"><div class="tt"><small>Al-Qassim 2 CCGT IPP · 1,980 MW · Operations</small><h1>Weekly Operations Update</h1><span>Week ${wk} · ${E(per)}</span></div></div>
+      <div class="meta"><div><b>Ref.</b><span>${E(ref)}</span></div><div><b>Period</b><span>${E(per)}</span></div><div><b>Prepared by</b><span>${E(currentUser?.name||'')}</span></div><div><b>Issued</b><span>${E(D(opToday()))}</span></div></div>
+      <div class="sum"><div class="kp">${k(cnt('Completed'),'Completed',WK_COL.Completed)}${k(cnt('Ongoing'),'Ongoing',WK_COL.Ongoing)}${k(cnt('Pending'),'Pending',WK_COL.Pending)}${k(cnt('On hold'),'On hold',WK_COL['On hold'])}${k(tr,'Trips',tr?'#B91C1C':'#64748B')}${k(ms,'Milestones','#15803D')}</div>
+        <div><h3>Summary</h3><p>${E(wkLead.trim())}</p></div></div>
+      <h2>Activity status</h2><table><thead><tr><th>#</th><th>Activity</th><th>Remarks</th><th style="text-align:right">Status</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="ft">${evrFoot(ref).replace('Operations ▸ Events','Operations')}</div></section>`;
-    let html=evrDoc('Weekly Operations Update — '+per,[page]).replace('</style>',WK_PCSS+'</style>');
+    let html=evrDoc('Weekly Operations Update — '+per,[page]).replace('</style>',WK_PCSS+'</style>').replace('<style>','<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>');
     w.document.open();w.document.write(await sbResolveHtml(html));w.document.close();}
   catch(er){try{w.document.body.innerHTML='<p style="font:14px Arial;padding:30px;color:#B91C1C">Could not build the report: '+escapeHtml(er.message)+'</p>';}catch(_){}}}
 // ══ EVENTS REPORT — one event (A4 sheet) or a period report built from chosen options (like the Daily Report)
@@ -7518,7 +7561,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-0200';
+const APP_BUILD='20261206-0230';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

@@ -484,7 +484,7 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .wk-pv{display:flex;flex-direction:column;gap:7px}.wk-pvh{display:flex;align-items:baseline;gap:8px;font-size:12.5px;font-weight:700;color:#1F3864}.wk-pvh small{font-weight:400;color:#64748B;font-size:11px}.wk-pvh a{margin-left:auto;font-size:12px;font-weight:600;color:#1D4ED8;text-decoration:none}
 .wk-lead{font:inherit;font-size:13px;line-height:1.5;padding:9px 11px;border:1px solid #CBD5E1;border-radius:10px;resize:vertical;background:#FFFDF5}
 .wk-pv #wk-out{flex:1;min-height:38vh;font:12.5px/1.55 Consolas,'Segoe UI',monospace;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;background:#F0FDF4;resize:vertical;white-space:pre-wrap}.wk-btn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.wk-tip{margin-top:10px;font-size:11.5px;color:#64748B;border-top:1px solid #F1F5F9;padding-top:8px}
+.wk-dri{font-size:11.5px;color:#64748B;margin:0 2px 8px}.wk-tip{margin-top:10px;font-size:11.5px;color:#64748B;border-top:1px solid #F1F5F9;padding-top:8px}
 @media (max-width:820px){.wk-g{grid-template-columns:1fr}.wk-pv #wk-out{min-height:30vh}.wk-r{grid-template-columns:20px minmax(0,1fr) 112px 26px}.wk-sv{margin-left:0}}
 .mr-hb{cursor:help;border-bottom:1px dotted #94A3B8}.mr-hb.warn{color:#B45309;font-weight:700}
 .ev-down{font-size:13px;color:#334155}.ev-ph{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.ev-pt{position:relative}.ev-pt img{width:84px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #E2E8F0}.ev-pt button{position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:20px;height:20px;background:#DC2626;color:#fff;cursor:pointer;line-height:20px;padding:0}
@@ -7083,7 +7083,7 @@ const WK_ST=[['Completed','✅'],['Ongoing','🔄'],['Pending','⏳'],['On hold'
 const WK_COL={Completed:'#15803D',Ongoing:'#1D4ED8',Pending:'#B45309','On hold':'#B91C1C'};
 const WK_KW={cc:/chem(ical)?\.?\s*clea?n+(ing)?|acid\s*(clean|circulat|wash|stage|inject|dosing)|pickling|passivat|alkaline\s*(clean|boil|stage)|degreas|citric|\bedta\b|neutrali[sz]|boil-?\s*out/i,pr:/preserv|lay-?up|n2\s*capping|nitrogen\s*(capping|blanket)|vci\b|dehumidif/i,te:/\btest(s|ing)?\b|loop\s*check|commissioning\s*check|\bfat\b|\bsat\b|function\s*check|interlock\s*check/i};
 // wkRows: {sec,title,st,note,auto,key,hidden}. Manual rows are kept week to week (weekly_items); changes to automatic rows are kept by event (weekly_auto).
-let wkRows=[],wkSug=[],wkEv=[],wkAutoOv={},wkLead='',wkLeadEdited=false,wkSaveT=null,wkShowNA=true;
+let wkDrInfo='',wkRows=[],wkSug=[],wkEv=[],wkAutoOv={},wkLead='',wkLeadEdited=false,wkSaveT=null,wkShowNA=true;
 function wkStMap(s){s=String(s||'');return /complet/i.test(s)?'Completed':/progress|ongoing/i.test(s)?'Ongoing':/hold/i.test(s)?'On hold':'Pending';}
 function wkShort(e){const c=String(e.cause||'').replace(/\s+/g,' ').trim();const m=c.match(/due to (?:the )?(?:operation of (?:the )?)?([^.;,]+)/i);let t=m?m[1]:(e.first_out||c);t=t.trim().replace(/\.$/,'');return t.length>70?t.slice(0,68).replace(/\s\S*$/,''):t;}
 function wkDD(ts){const d=new Date(evDate(ts)+'T12:00:00');return d.getDate()+' '+d.toLocaleString('en-GB',{month:'short'});}
@@ -7113,7 +7113,7 @@ function wkWeek(n){const t=opToday();const b=opAdd(t,-7*n);opEl('wk-a').value=op
 async function wkLoad(){const a=opEl('wk-a').value,b=opEl('wk-b').value;const box=opEl('wk-rows');box.innerHTML='<div class="mr-note">Collecting the week…</div>';
   let ev=[],dr=[];try{ev=(await sbFetch(`qas2_op_events?select=*&deleted_at=is.null&or=(and(event_at.gte.${a},event_at.lt.${opAdd(b,1)}),and(back_at.gte.${a},back_at.lt.${opAdd(b,1)}))&order=event_at.asc`))||[];}catch(e){}
   wkEv=ev;
-  try{dr=(await sbFetch(`qas2_daily_reports?select=report_date,items,content,system_worked,achievements,issues&report_date=gte.${a}&report_date=lte.${b}&order=report_date.asc`))||[];}catch(e){}
+  let drErr='';try{dr=(await sbFetch(`qas2_daily_reports?select=report_date,items,content,system_worked,achievements,issues&report_date=gte.${a}&report_date=lte.${b}&order=report_date.asc`))||[];}catch(e){drErr=e.message;try{dr=(await sbFetch(`qas2_daily_reports?select=*&report_date=gte.${a}&report_date=lte.${b}&order=report_date.asc`))||[];drErr='';}catch(e2){}}
   let saved=[];wkAutoOv={};try{const st=(await sbFetch('qas2_op_settings?select=key,value&key=in.(weekly_items,weekly_auto)'))||[];st.forEach(x=>{if(x.key==='weekly_items'&&Array.isArray(x.value))saved=x.value;if(x.key==='weekly_auto'&&x.value&&typeof x.value==='object')wkAutoOv=x.value;});}catch(e){}
   const inR=x=>x&&evDate(x)>=a&&evDate(x)<=b;const auto=[];
   ev.forEach(e=>{const u=e.equipment||'Plant';let r=null;
@@ -7131,7 +7131,7 @@ async function wkLoad(){const a=opEl('wk-a').value,b=opEl('wk-b').value;const bo
   grp.forEach((g,k)=>{if(saved.some(v=>v.sec===g.sec&&((g.u&&wkUnit(v.title)===g.u)||v.title.toLowerCase()===g.act.toLowerCase())))return;
     const title=g.u?`${g.u} ${SECN[g.sec]}`:cut(g.act,110);const note=(g.u?cut(g.act,90)+' ':'')+`(daily report ${wkDD(g.last+'T12:00:00')})`;
     const r={sec:g.sec,title,st:g.st||'Ongoing',note,auto:1,key:'dr:'+k};r.base={title:r.title,st:r.st,note:r.note};const o=wkAutoOv[r.key];if(o&&o.v===2){['title','st','note'].forEach(f=>{if(o[f]!=null)r[f]=o[f];});r.hidden=!!o.hidden;}auto.push(r);});
-  wkSug=[];
+  wkSug=[];wkDrInfo=`${dr.length} daily report${dr.length===1?'':'s'} read (${a} → ${b})`+(drErr?' — could not read: '+drErr:'');
   wkRows=auto.concat(saved.map(x=>({sec:x.sec,title:x.title,st:x.st||'Ongoing',note:x.note||''})));
   wkLeadEdited=false;try{const L=JSON.parse(localStorage.getItem('qas2_wk_lead')||'null');if(L&&L.a===a&&L.b===b&&L.t){wkLead=L.t;wkLeadEdited=true;}}catch(e){}
   wkDraw();wkSaved('');}
@@ -7143,7 +7143,7 @@ function wkAutoLead(){const R=wkRows.filter(r=>!r.hidden&&r.title.trim());const 
   const kp=[];if(ms.length)kp.push((ms.length===1?'Milestone achieved: ':'Milestones achieved: ')+ms.join('; '));kp.push(tr?`${tr} trip${tr>1?'s':''} recorded`:'No trips recorded');if(oos.length)kp.push([...new Set(oos)].join(', ')+' out of service');
   return (N?`Of ${N} activit${N===1?'y':'ies'} this week, ${lst(parts)}. `:'No activities were recorded this week. ')+kp.join('. ')+'.';}
 function wkDraw(){const E=escapeHtml;const box=opEl('wk-rows');const st=(r,i)=>`<select class="wk-st" style="--c:${WK_COL[r.st]||'#1D4ED8'}" onchange="wkSet(${i},'st',this.value);this.style.setProperty('--c',WK_COL[this.value])">${WK_ST.map(([s,ic])=>`<option value="${s}"${r.st===s?' selected':''}>${ic} ${s}</option>`).join('')}</select>`;
-  box.innerHTML=WK_SECS.map(([k,l,au],n)=>{const all=wkRows.map((r,i)=>({r,i})).filter(x=>x.r.sec===k);const R=all.filter(x=>!x.r.hidden),H=all.filter(x=>x.r.hidden);const S=wkSug.map((s,i)=>({s,i})).filter(x=>x.s.sec===k);
+  box.innerHTML=(wkDrInfo?`<div class="wk-dri">${E(wkDrInfo)}</div>`:'')+WK_SECS.map(([k,l,au],n)=>{const all=wkRows.map((r,i)=>({r,i})).filter(x=>x.r.sec===k);const R=all.filter(x=>!x.r.hidden),H=all.filter(x=>x.r.hidden);const S=wkSug.map((s,i)=>({s,i})).filter(x=>x.s.sec===k);
     return `<div class="wk-s"><div class="wk-h"><span class="wk-n">${n+1}</span><b>${E(l)}</b><em>${R.length||'N/A'}</em>${au?'<small>auto · Events log</small>':''}<button type="button" class="btn sm" onclick="wkAdd('${k}')">＋ Add</button></div>
       ${R.length?R.map(({r,i},j)=>`<div class="wk-r${r.auto?' au':''}"><div class="wk-mv"><button type="button" title="Move up" ${j?'':'disabled'} onclick="wkMove(${i},-1)">▲</button><button type="button" title="Move down" ${j<R.length-1?'':'disabled'} onclick="wkMove(${i},1)">▼</button></div>
         <div class="wk-tx"><input class="wk-ti" data-i="${i}" value="${E(r.title)}" placeholder="Activity" oninput="wkSet(${i},'title',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();wkAdd('${k}',${i})}" aria-label="Activity"><input class="wk-nt" value="${E(r.note||'')}" placeholder="Remarks (optional)" oninput="wkSet(${i},'note',this.value)" aria-label="Remarks"></div>
@@ -7637,7 +7637,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-0440';
+const APP_BUILD='20261206-0450';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

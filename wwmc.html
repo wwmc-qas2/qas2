@@ -7107,21 +7107,30 @@ function wkBack(e,evs,dr){const u=wkUnit(e.equipment)||wkUnit(e.cause);const d0=
     for(const x of its){const f=wkSyncFrom(x.act,u,wkUnit(x.sys)===u)||wkSyncFrom((x.sys||'')+': '+(x.act||''),u);if(ok(r.report_date,f))return fmt(r.report_date,f,'daily report of '+wkDD(r.report_date+'T12:00:00'));}
     const f=wkSyncFrom([r.content,r.achievements,r.issues].filter(Boolean).join('\n'),u,!its.length&&wkUnit(r.system_worked)===u);if(ok(r.report_date,f))return fmt(r.report_date,f,'daily report of '+wkDD(r.report_date+'T12:00:00'));}
   return null;}
+// daily reports for a period — with the activity table where the database has it, otherwise from the report text
+async function wkDrFetch(q){const base='report_date,content,system_worked,achievements,issues';
+  if(drHasItems!==false){try{return (await sbFetch(`qas2_daily_reports?select=${base},items&${q}&order=report_date.asc&limit=5000`))||[];}catch(e){if(!/items/i.test(e.message))throw e;drHasItems=false;}}
+  return (await sbFetch(`qas2_daily_reports?select=${base}&${q}&order=report_date.asc&limit=5000`))||[];}
 function wkRef(b){const d=new Date(b+'T12:00:00');const j=new Date(d.getFullYear(),0,1);const wk=Math.ceil(((d-j)/864e5+j.getDay()+1)/7);return {wk,ref:`WK-${b.slice(0,4)}-${String(wk).padStart(2,'0')}`};}
 async function wkOpen(){const t=opToday();opEl('wk-a').value=opAdd(t,-6);opEl('wk-b').value=t;try{wkShowNA=localStorage.getItem('qas2_wk_na')!=='0';}catch(e){}const c=opEl('wk-na');if(c)c.checked=wkShowNA;opEl('wk-bg').classList.add('show');await wkLoad();}
 function wkWeek(n){const t=opToday();const b=opAdd(t,-7*n);opEl('wk-a').value=opAdd(b,-6);opEl('wk-b').value=b;wkLoad();}
 async function wkLoad(){const a=opEl('wk-a').value,b=opEl('wk-b').value;const box=opEl('wk-rows');box.innerHTML='<div class="mr-note">Collecting the week…</div>';
   let ev=[],dr=[];try{ev=(await sbFetch(`qas2_op_events?select=*&deleted_at=is.null&or=(and(event_at.gte.${a},event_at.lt.${opAdd(b,1)}),and(back_at.gte.${a},back_at.lt.${opAdd(b,1)}))&order=event_at.asc`))||[];}catch(e){}
   wkEv=ev;
-  let drErr='';try{dr=(await sbFetch(`qas2_daily_reports?select=report_date,items,content,system_worked,achievements,issues&report_date=gte.${a}&report_date=lte.${b}&order=report_date.asc`))||[];}catch(e){drErr=e.message;try{dr=(await sbFetch(`qas2_daily_reports?select=*&report_date=gte.${a}&report_date=lte.${b}&order=report_date.asc`))||[];drErr='';}catch(e2){}}
+  let drErr='';dr=await wkDrFetch(`report_date=gte.${a}&report_date=lte.${b}`).catch(e=>{drErr=e.message;return [];});
   let saved=[];wkAutoOv={};try{const st=(await sbFetch('qas2_op_settings?select=key,value&key=in.(weekly_items,weekly_auto)'))||[];st.forEach(x=>{if(x.key==='weekly_items'&&Array.isArray(x.value))saved=x.value;if(x.key==='weekly_auto'&&x.value&&typeof x.value==='object')wkAutoOv=x.value;});}catch(e){}
   const inR=x=>x&&evDate(x)>=a&&evDate(x)<=b;const auto=[];
-  ev.forEach(e=>{const u=e.equipment||'Plant';let r=null;
-    if(e.kind==='Start-up'&&inR(e.event_at)&&!ev.some(x=>['Trip','Forced shutdown'].includes(x.kind)&&!x.back_at&&x.event_at<e.event_at&&wkUnit(x.equipment)&&wkUnit(x.equipment)===wkUnit(e.equipment)))r={sec:'su',title:`${u} start-up & synchronization (${wkDD(e.event_at)})`,st:'Completed',note:''};
-    else if(/shutdown/i.test(e.kind)&&inR(e.event_at)){const bk=wkBack(e,ev,dr);r={sec:'su',title:`${u} ${e.kind.toLowerCase()}${e.kind==='Forced shutdown'&&e.cause?' – '+wkShort(e):''} (${wkDD(e.event_at)})`,st:bk?'Completed':'Ongoing',note:bk?bk.txt:'Out of service'};}
-    else if(['Trip','Runback','Load rejection'].includes(e.kind)&&inR(e.event_at)){const bk=e.kind==='Trip'?wkBack(e,ev,dr):null;r={sec:'tr',title:`${u} ${e.kind.toLowerCase()} – ${wkShort(e)||'cause under investigation'} (${wkDD(e.event_at)})`,st:bk||e.kind!=='Trip'?'Completed':'Ongoing',note:e.kind==='Trip'?(bk?bk.txt:'Out of service'):''};}
+  const ovr=r=>{r.auto=1;r.base={title:r.title,st:r.st,note:r.note};const o=wkAutoOv[r.key];if(o&&o.v===2){['title','st','note'].forEach(f=>{if(o[f]!=null)r[f]=o[f];});r.hidden=!!o.hidden;}auto.push(r);};const backs=[];
+  ev.forEach(e=>{const u=e.equipment||'Plant';let r=null,bk=null;
+    if(e.kind==='Start-up'&&inR(e.event_at))r={sec:'su',title:`${u} start-up & synchronization (${wkDD(e.event_at)})`,st:'Completed',note:''};
+    else if(/shutdown/i.test(e.kind)&&inR(e.event_at)){bk=wkBack(e,ev,dr);r={sec:'su',title:`${u} ${e.kind.toLowerCase()}${e.kind==='Forced shutdown'&&e.cause?' – '+wkShort(e):''} (${wkDD(e.event_at)})`,st:bk?'Completed':'Ongoing',note:bk?bk.txt:'Out of service'};}
+    else if(['Trip','Runback','Load rejection'].includes(e.kind)&&inR(e.event_at)){bk=e.kind==='Trip'?wkBack(e,ev,dr):null;r={sec:'tr',title:`${u} ${e.kind.toLowerCase()} – ${wkShort(e)||'cause under investigation'} (${wkDD(e.event_at)})`,st:bk||e.kind!=='Trip'?'Completed':'Ongoing',note:e.kind==='Trip'?(bk?bk.txt:'Out of service'):''};}
     else if(e.kind==='Milestone'&&inR(e.event_at))r={sec:'ms',title:`${u} – ${e.cause||'milestone'} (${wkDD(e.event_at)})`,st:'Completed',note:''};
-    if(r){r.auto=1;r.key='ev'+e.id;r.base={title:r.title,st:r.st,note:r.note};const o=wkAutoOv[r.key];if(o&&o.v===2){['title','st','note'].forEach(f=>{if(o[f]!=null)r[f]=o[f];});r.hidden=!!o.hidden;}auto.push(r);}});
+    if(r){r.key='ev'+e.id;ovr(r);}
+    if(bk&&bk.d>=a&&bk.d<=b){const t=[bk.r.start?'started '+bk.r.start:'',bk.r.sync?'synchronized '+bk.r.sync:''].filter(Boolean).join(', ');backs.push({u:wkUnit(e.equipment),d:bk.d});
+      ovr({sec:'su',title:`${u} start-up & synchronization after the ${e.kind.toLowerCase()} of ${wkDD(e.event_at)} (${wkDD(bk.d+'T12:00:00')})`,st:'Completed',note:t?t[0].toUpperCase()+t.slice(1):'Back in service',key:'su'+e.id});}});
+  // a start-up logged on its own for the same unit and day is the same start-up — keep one line
+  for(let i=auto.length-1;i>=0;i--){const r=auto[i];if(r.sec==='su'&&/^ev/.test(r.key)){const e=ev.find(x=>'ev'+x.id===r.key);if(e&&e.kind==='Start-up'&&backs.some(k=>k.u&&k.u===wkUnit(e.equipment)&&k.d===evDate(e.event_at)))auto.splice(i,1);}}
   // chemical cleaning / preservation / testing from the daily reports of the chosen period: one line per unit, latest wording and status
   const SECN={cc:'chemical cleaning',pr:'preservation',te:'testing'};const grp=new Map();
   dr.forEach(r=>{const its=drShowItems(r)||[];const ach=String(r.achievements||'').split(/\n+|•/).map(t=>t.trim()).filter(t=>t&&!/^(none|nil|n\/?a|no\b|-|–)/i.test(t)).map(act=>({sys:r.system_worked||'',act,st:'Completed'}));
@@ -7325,7 +7334,7 @@ function evDayCard(d,ro){const ce=opLogEquip();const L=opEv.filter(e=>evDate(e.e
 function evIsOpen(e){return ['Trip','Forced shutdown','Planned shutdown'].includes(e.kind)&&!e.back_at;}
 let evRtsSug={};
 async function evRtsFind(){const open=opEv.filter(evIsOpen);evRtsSug={};if(!open.length)return evRtsSug;const d0=open.map(e=>evDate(e.event_at)).sort()[0];let dr=[];
-  try{dr=(await sbFetch(`qas2_daily_reports?select=report_date,items,content,system_worked,achievements,issues&report_date=gte.${d0}&order=report_date.asc`))||[];}catch(e){}
+  try{dr=await wkDrFetch(`report_date=gte.${d0}`);}catch(e){}
   open.forEach(e=>{const s=wkBack(e,opEv,dr);if(s)evRtsSug[e.id]=s;});return evRtsSug;}
 async function evRtsFill(){const els=[...document.querySelectorAll('[data-rts]')];if(!els.length)return;const open=opEv.filter(evIsOpen).sort((a,b)=>new Date(a.event_at)-new Date(b.event_at));
   if(!open.length){els.forEach(el=>{const w=el.closest('.rts-wrap');if(w)w.remove();});return;}
@@ -7637,7 +7646,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-0450';
+const APP_BUILD='20261206-0510';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

@@ -438,6 +438,12 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .evx-msb{background:#fff!important;border:1px solid #16A34A!important;color:#15803D!important}.evx-msb:hover{background:#F0FDF4!important}
 .evx-kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border:1px solid #E2E8F0;border-radius:12px;margin-bottom:12px;overflow:hidden}.evx-kpi div{padding:12px 16px;border-left:1px solid #EEF2F7;display:flex;flex-direction:column;gap:2px}.evx-kpi div:first-child{border-left:0}
 .evx-kpi span{font-size:11.5px;color:#64748B;font-weight:600}.evx-kpi b{font-size:22px;font-weight:700;color:#0F172A;font-variant-numeric:tabular-nums}.evx-kpi .bad b{color:#B91C1C}.evx-kpi .warn b{color:#B45309}.evx-kpi .ms b{color:#15803D}
+.rts-wrap{border:1px solid #FECACA;background:#FFF7F7;border-radius:12px;padding:10px 12px;margin-bottom:12px}.rts-h{font-size:13px;font-weight:800;color:#991B1B;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.rts-h small{font-weight:500;color:#64748B;font-size:11.5px}
+.rts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:#fff;border:1px solid #F1D5D5;border-radius:10px;padding:9px 11px;margin-top:6px}.rts-m{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px}.rts-u{font-weight:800;color:#0F1E36}.rts-k{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:#FEE2E2;color:#991B1B}.rts-w{color:#475569}.rts-c{color:#64748B;font-size:12px;flex-basis:100%}
+.rts-s{grid-column:1;font-size:12.5px;color:#14532D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:5px 9px}.rts-s.none{color:#64748B;background:#F8FAFC;border-color:#E2E8F0}.rts-sg{font-size:11px;font-weight:700;color:#15803D;margin-right:6px;text-transform:uppercase;letter-spacing:.04em}
+.rts-b{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:5px}@media (max-width:640px){.rts{grid-template-columns:1fr}.rts-b{grid-column:1;grid-row:auto;flex-direction:row}}
+.rts-f{display:flex;flex-direction:column;gap:10px}.rts-f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:#334155}.rts-f input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;font-weight:400}.rts-f small{font-weight:400;color:#94A3B8}
+.rts-ev{font-size:13px;color:#334155;background:#F8FAFC;border-radius:8px;padding:8px 10px}.rts-hint{font-size:12px;color:#15803D}
 .evx-alert{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:13px}.evx-alert>b{color:#991B1B}.evx-alert button{border:1px solid #FCA5A5;background:#fff;color:#991B1B;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}
 .evx-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.evx-grid aside{position:sticky;top:150px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px}
 .evx-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 8px}.evx-h h3{margin:0;font-size:15px;font-weight:700;color:#0F172A}.evx-h span{font-size:12px;color:#64748B}
@@ -6987,11 +6993,12 @@ async function opRenderEvents(){
       <label>Type<select onchange="evFt=this.value;opRenderEvents()"><option value="">All</option>${typeOpts.map(([t])=>`<option${evFt===t?' selected':''}>${t}</option>`).join('')}</select></label></div>
       ${ce?`<div class="evx-act"><button class="btn" type="button" onclick="wkOpen()">${EV_IC.msg} Weekly update</button><button class="btn" type="button" onclick="evrOpen()">${EV_IC.print} Report</button><button class="btn evx-msb" type="button" onclick="evEdit(null,{kind:'Milestone'})">${EV_IC.ms} Add milestone</button><button class="btn primary" type="button" onclick="evEdit(null)">${EV_IC.plus} Log trip / event</button></div>`:''}</div>
     <div class="evx-kpi"><div class="${trips?'bad':''}"><span>Trips</span><b>${trips}</b></div><div><span>Starts</span><b>${starts}</b></div><div><span>Unplanned downtime</span><b>${down?evDur(down):'0'}</b></div><div class="${open?'warn':''}"><span>Open investigations</span><b>${open}</b></div><div class="ms"><span>Milestones</span><b>${MS.length}</b></div></div>
-    ${stillOut.length?`<div class="evx-alert"><b>Out of service</b>${stillOut.map(e=>`<button type="button" onclick="evEdit(${e.id})">${E(e.equipment||'Plant')} — since ${E(evWhen(e.event_at))} · add start-up time</button>`).join('')}</div>`:''}
+    ${opEv.some(evIsOpen)?`<div class="rts-wrap"><div class="rts-h">Out of service — confirm the return to service<small>the time you save here goes to the Daily, Weekly and Monthly reports</small></div><div data-rts><div class="mr-note">Looking for the start-up time…</div></div></div>`:''}
     <div class="evx-grid"><section><div class="evx-h"><h3>Trips &amp; events</h3><span>${F.length} in ${E(mrMonthLabel(evMonth,true))}</span></div>
       ${days.length?days.map(g=>`<div class="evx-day"><div class="evx-dh">${E(dayName(g.d))}<span>${g.L.length} event${g.L.length>1?'s':''}</span></div>${g.L.map(card).join('')}</div>`).join('')
         :`<div class="evx-empty">No ${evFt?E(evFt.toLowerCase())+' ':''}events logged for ${E(mrMonthLabel(evMonth,true))}${evFq?' on '+E(evFq):''}.</div>`}</section>
       <aside><div class="evx-h"><h3>Milestones</h3><span>${FM.length}</span></div>${FM.length?`<div class="evm">${FM.slice().sort((a,b)=>new Date(a.event_at)-new Date(b.event_at)).map(msItem).join('')}</div>`:`<div class="evx-empty">No milestones in ${E(mrMonthLabel(evMonth,true))}.${ce?`<br><button type="button" class="btn sm evx-msb" style="margin-top:8px" onclick="evEdit(null,{kind:'Milestone'})">${EV_IC.ms} Add milestone</button>`:''}</div>`}</aside></div>`;
+  if(opEv.some(evIsOpen))evRtsFill();
   if(evOpenId){const i=evOpenId;evOpenId=null;evEdit(i);}}
 // ── form
 function evClose(){opEl('ev-bg').classList.remove('show');evPending=[];}
@@ -7090,15 +7097,15 @@ function wkSyncFrom(text,unit,loose){if(!text||!unit)return null;const ure=new R
       if(/synchroni[sz]|sync|grid|breaker/.test(pre.slice(-30)))r.sync=r.sync||hm;else if(/start|fired|roll|ignit|light/.test(pre))r.start=r.start||hm;else if(/back in service|load/.test(pre))r.sync=r.sync||hm;else if(!r.start)r.start=hm;}
     if(r.sync||r.start)out=r;});return out;}
 // "Back in service" remark for a trip / shutdown: events log first (back_at, a later Start-up event, notes), then the daily reports
-function wkBack(e,evs,dr){const u=wkUnit(e.equipment)||wkUnit(e.cause);const d0=evDate(e.event_at),t0=evTime(e.event_at);const fmt=(d,r)=>{const p=[];if(r.start)p.push('started '+r.start);if(r.sync)p.push('synchronized '+r.sync);return {txt:'Back in service – '+p.join(', ')+' ('+wkDD(d+'T12:00:00')+')',d,r};};
-  if(e.back_at){const r={sync:evTime(e.back_at)};const n=wkSyncFrom(e.notes,u);if(n&&n.start&&n.start<=r.sync)r.start=n.start;return fmt(evDate(e.back_at),r);}
-  if(u){const su=evs.filter(x=>x.kind==='Start-up'&&x.id!==e.id&&wkUnit(x.equipment)===u&&x.event_at>e.event_at).sort((a,b)=>a.event_at<b.event_at?-1:1)[0];if(su)return fmt(evDate(su.event_at),{sync:evTime(su.event_at)});
-    for(const x of evs.filter(x=>x.id!==e.id&&x.event_at>e.event_at&&wkUnit(x.equipment)===u)){const f=wkSyncFrom([x.cause,x.notes].filter(Boolean).join('. '),u,true);if(f)return fmt(evDate(x.event_at),f);}}
-  const n=wkSyncFrom(e.notes,u);if(n&&(!n.start||n.start>t0||n.sync))return fmt(d0,n);
+function wkBack(e,evs,dr){const u=wkUnit(e.equipment)||wkUnit(e.cause);const d0=evDate(e.event_at),t0=evTime(e.event_at);const fmt=(d,r,src)=>{const p=[];if(r.start)p.push('started '+r.start);if(r.sync)p.push('synchronized '+r.sync);return {txt:'Back in service – '+p.join(', ')+' ('+wkDD(d+'T12:00:00')+')',d,r,src:src||''};};
+  if(e.back_at){const r={sync:evTime(e.back_at)};if(e.start_at)r.start=evTime(e.start_at);else{const n=wkSyncFrom(e.notes,u,true);if(n&&n.start&&n.start<=r.sync)r.start=n.start;}return fmt(evDate(e.back_at),r,'events log');}
+  if(u){const su=evs.filter(x=>x.kind==='Start-up'&&x.id!==e.id&&wkUnit(x.equipment)===u&&x.event_at>e.event_at).sort((a,b)=>a.event_at<b.event_at?-1:1)[0];if(su)return fmt(evDate(su.event_at),{sync:evTime(su.event_at)},'start-up logged in Events');
+    for(const x of evs.filter(x=>x.id!==e.id&&x.event_at>e.event_at&&wkUnit(x.equipment)===u)){const f=wkSyncFrom([x.cause,x.notes].filter(Boolean).join('. '),u,true);if(f)return fmt(evDate(x.event_at),f,'events log');}}
+  const n=wkSyncFrom(e.notes,u);if(n&&(!n.start||n.start>t0||n.sync))return fmt(d0,n,'event notes');
   const ok=(d,f)=>f&&!(d===d0&&(f.sync||f.start)<=t0);
   for(const r of (dr||[]).filter(r=>r.report_date>=d0)){const its=Array.isArray(r.items)?r.items:[];
-    for(const x of its){const f=wkSyncFrom(x.act,u,wkUnit(x.sys)===u)||wkSyncFrom((x.sys||'')+': '+(x.act||''),u);if(ok(r.report_date,f))return fmt(r.report_date,f);}
-    const f=wkSyncFrom([r.content,r.achievements,r.issues].filter(Boolean).join('\n'),u,!its.length&&wkUnit(r.system_worked)===u);if(ok(r.report_date,f))return fmt(r.report_date,f);}
+    for(const x of its){const f=wkSyncFrom(x.act,u,wkUnit(x.sys)===u)||wkSyncFrom((x.sys||'')+': '+(x.act||''),u);if(ok(r.report_date,f))return fmt(r.report_date,f,'daily report of '+wkDD(r.report_date+'T12:00:00'));}
+    const f=wkSyncFrom([r.content,r.achievements,r.issues].filter(Boolean).join('\n'),u,!its.length&&wkUnit(r.system_worked)===u);if(ok(r.report_date,f))return fmt(r.report_date,f,'daily report of '+wkDD(r.report_date+'T12:00:00'));}
   return null;}
 function wkRef(b){const d=new Date(b+'T12:00:00');const j=new Date(d.getFullYear(),0,1);const wk=Math.ceil(((d-j)/864e5+j.getDay()+1)/7);return {wk,ref:`WK-${b.slice(0,4)}-${String(wk).padStart(2,'0')}`};}
 async function wkOpen(){const t=opToday();opEl('wk-a').value=opAdd(t,-6);opEl('wk-b').value=t;try{wkShowNA=localStorage.getItem('qas2_wk_na')!=='0';}catch(e){}const c=opEl('wk-na');if(c)c.checked=wkShowNA;opEl('wk-bg').classList.add('show');await wkLoad();}
@@ -7305,10 +7312,51 @@ function evDayCard(d,ro){const ce=opLogEquip();const L=opEv.filter(e=>evDate(e.e
     <table class="dpc-t op-st"><thead><tr><th>Equipment</th><th class="r">Starts</th><th class="r">Trips</th></tr></thead><tbody>${rows.map(({e,s,t})=>`<tr><td><b>${escapeHtml(e.code)}</b><small>${escapeHtml(e.name||'')}</small></td><td class="r">${s||'<span class="mr-note">0</span>'}</td><td class="r">${t?`<b class="op-bad">${t}</b>`:'<span class="mr-note">0</span>'}</td></tr>`).join('')}</tbody></table>
     ${ro?'':`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sm primary" type="button" onclick="evEdit(null,{kind:'Trip',at:'${d}T'+new Date().toTimeString().slice(0,5)})">＋ Log a trip</button><button class="btn sm" type="button" onclick="evEdit(null,{kind:'Start-up',at:'${d}T'+new Date().toTimeString().slice(0,5)})">＋ Log a start-up</button></div>`}</div>`;}
 // Today page card
-function evTodayCard(){const out=opEv.filter(e=>['Trip','Forced shutdown','Planned shutdown'].includes(e.kind)&&!e.back_at);const rec=opEv.filter(e=>evDate(e.event_at)>=opAdd(opToday(),-2)).slice(0,5);
+// ══ RETURN TO SERVICE — the start-up / synchronization time of a trip or shutdown is recorded once, on the event, and every report reads it from there.
+// The site looks for the time in the start-up events, the event notes and the daily reports and offers it; the engineer confirms.
+function evIsOpen(e){return ['Trip','Forced shutdown','Planned shutdown'].includes(e.kind)&&!e.back_at;}
+let evRtsSug={};
+async function evRtsFind(){const open=opEv.filter(evIsOpen);evRtsSug={};if(!open.length)return evRtsSug;const d0=open.map(e=>evDate(e.event_at)).sort()[0];let dr=[];
+  try{dr=(await sbFetch(`qas2_daily_reports?select=report_date,items,content,system_worked,achievements,issues&report_date=gte.${d0}&order=report_date.asc`))||[];}catch(e){}
+  open.forEach(e=>{const s=wkBack(e,opEv,dr);if(s)evRtsSug[e.id]=s;});return evRtsSug;}
+async function evRtsFill(){const els=[...document.querySelectorAll('[data-rts]')];if(!els.length)return;const open=opEv.filter(evIsOpen).sort((a,b)=>new Date(a.event_at)-new Date(b.event_at));
+  if(!open.length){els.forEach(el=>{const w=el.closest('.rts-wrap');if(w)w.remove();});return;}
+  await evRtsFind();const E=escapeHtml;const ce=opCanEnter();
+  const h=open.map(e=>{const s=evRtsSug[e.id];const tm=s?[s.r.start?'started <b>'+E(s.r.start)+'</b>':'',s.r.sync?'synchronized <b>'+E(s.r.sync)+'</b>':''].filter(Boolean).join(', ')+' · '+E(wkDD(s.d+'T12:00:00')):'';
+    return `<div class="rts"><div class="rts-m"><span class="rts-u">${E(e.equipment||'Plant')}</span><span class="rts-k ${evCls(e.kind)}">${E(e.kind)}</span><span class="rts-w">since ${E(evWhen(e.event_at))}</span>${e.cause?`<span class="rts-c">${E(e.cause)}</span>`:''}</div>
+      ${s?`<div class="rts-s"><span class="rts-sg">Found in the ${E(s.src)}</span>${tm}</div>`:`<div class="rts-s none">No start-up time found yet in the events log or the daily reports.</div>`}
+      ${ce?`<div class="rts-b">${s&&s.r.sync?`<button type="button" class="btn sm primary" onclick="evRtsApply(${e.id},this)">✓ Confirm</button>`:''}<button type="button" class="btn sm" onclick="evRts(${e.id})">${s?'Edit…':'Return to service…'}</button></div>`:''}</div>`;}).join('');
+  els.forEach(el=>{el.innerHTML=h;});}
+function evRtsIso(d,hm){return d&&hm?new Date(d+'T'+hm).toISOString():null;}
+function evRts(id){const e=opEv.find(x=>x.id===id)||(evMonthList||[]).find(x=>x.id===id);if(!e)return;const s=evRtsSug[id];const E=escapeHtml;
+  let bg=document.getElementById('rts-bg');if(!bg){bg=document.createElement('div');bg.className='modal-bg';bg.id='rts-bg';document.body.appendChild(bg);}
+  const v=(d,hm)=>d&&hm?d+'T'+hm:'';const now=evLocal(new Date().toISOString());
+  bg.innerHTML=`<div class="modal" style="max-width:520px;width:95vw"><div class="modal-head"><h3>Return to service — ${E(e.equipment||'Plant')}</h3><button onclick="document.getElementById('rts-bg').classList.remove('show')" aria-label="Close">&times;</button></div>
+    <div class="modal-body"><div class="rts-f"><div class="rts-ev"><span class="rts-k ${evCls(e.kind)}">${E(e.kind)}</span> ${E(evWhen(e.event_at))}${e.cause?' · '+E(e.cause):''}</div>
+      ${s?`<div class="rts-hint">Filled from the ${E(s.src)} — check and save.</div>`:''}
+      <label>Start-up (unit started)<input type="datetime-local" id="rts-a" value="${s?v(s.d,s.r.start):''}" min="${evLocal(e.event_at)}" max="${now}"><small>optional</small></label>
+      <label>Synchronized / back in service<input type="datetime-local" id="rts-b" value="${s?v(s.d,s.r.sync):''}" min="${evLocal(e.event_at)}" max="${now}"></label>
+      <label>Remarks<input id="rts-n" placeholder="optional — e.g. load raised gradually to base load"></label></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" type="button" onclick="document.getElementById('rts-bg').classList.remove('show')">Cancel</button><button class="btn primary" type="button" onclick="evRtsSave(${id},this)">Save — back in service</button></div></div></div>`;
+  bg.classList.add('show');setTimeout(()=>opEl(s&&s.r.sync?'rts-n':'rts-b')?.focus(),50);}
+async function evRtsApply(id,btn){const s=evRtsSug[id];const e=opEv.find(x=>x.id===id);if(!s||!e||!s.r.sync)return;
+  await evRtsWrite(e,evRtsIso(s.d,s.r.start),evRtsIso(s.d,s.r.sync),'',btn);}
+async function evRtsSave(id,btn){const e=opEv.find(x=>x.id===id)||(evMonthList||[]).find(x=>x.id===id);const a=opEl('rts-a').value,b=opEl('rts-b').value;
+  if(!b){showToast('Enter the synchronization / back-in-service time.','error');opEl('rts-b').focus();return;}
+  if(new Date(b)<=new Date(e.event_at)){showToast('The back-in-service time is before the event.','error');return;}
+  if(a&&(new Date(a)<new Date(e.event_at)||new Date(a)>new Date(b))){showToast('The start-up time must be between the event and the synchronization.','error');return;}
+  if(await evRtsWrite(e,a?new Date(a).toISOString():null,new Date(b).toISOString(),opEl('rts-n').value.trim(),btn))document.getElementById('rts-bg').classList.remove('show');}
+async function evRtsWrite(e,startIso,backIso,rem,btn){const t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Saving…';}
+  const o={back_at:backIso,updated_by:currentUser?.name||'',updated_at:new Date().toISOString()};if(startIso)o.start_at=startIso;if(rem)o.notes=(e.notes?e.notes.trim()+'\n':'')+rem;
+  try{try{await sbFetch('qas2_op_events?id=eq.'+e.id,'PATCH',o);}
+    catch(er){if(!/start_at/i.test(er.message))throw er;delete o.start_at;const st='Started '+evTime(startIso)+'.';o.notes=[(o.notes||e.notes||'').trim(),st].filter(Boolean).join('\n');await sbFetch('qas2_op_events?id=eq.'+e.id,'PATCH',o);}
+    await evSyncCounters([[evDate(backIso),e.equipment]].filter(x=>x[0]&&x[1]));
+    showToast(`${e.equipment||'Unit'} back in service ${evWhen(backIso)} ✓ — reports updated`);await evLoadRecent();if(opPage==='events')opRenderEvents();else opDraw();return true;}
+  catch(er){if(btn){btn.disabled=false;btn.textContent=t;}showToast('Could not save: '+er.message,'error');return false;}}
+function evTodayCard(){const out=opEv.filter(evIsOpen);if(out.length)setTimeout(evRtsFill,0);const rec=opEv.filter(e=>evDate(e.event_at)>=opAdd(opToday(),-2)).slice(0,5);
   if(evErr||(!out.length&&!rec.length))return '';
   return `<div class="mr-card"><div class="mr-sh"><b>⚡ Trips &amp; events</b><a href="#" class="mr-link" onclick="opGo('events');return false">Events log →</a></div>
-    ${out.map(e=>`<div class="op-todo" onclick="evEdit(${e.id})"><b>${escapeHtml(e.equipment||'Plant')} out of service</b><span>${escapeHtml(e.kind)} ${escapeHtml(evWhen(e.event_at))} · ${escapeHtml(e.cause||'')} — add the start-up time when back</span><i>→</i></div>`).join('')}
+    ${out.length?`<div class="rts-wrap"><div class="rts-h">Out of service — confirm the return to service</div><div data-rts><div class="mr-note">Looking for the start-up time…</div></div></div>`:''}
     ${rec.filter(e=>!out.includes(e)).map(e=>`<div class="op-todo ok" onclick="evEdit(${e.id})"><b><span class="ev-ty ${evCls(e.kind)}">${escapeHtml(e.kind)}</span> ${escapeHtml(e.equipment||'Plant')}</b><span>${escapeHtml(evWhen(e.event_at))}${e.cause?' · '+escapeHtml(e.cause):''}</span><i>→</i></div>`).join('')}</div>`;}
 // ── CHANGEOVER
 function opRenderCO(){
@@ -7581,7 +7629,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-0320';
+const APP_BUILD='20261206-0400';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

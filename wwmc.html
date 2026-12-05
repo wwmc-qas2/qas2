@@ -1699,7 +1699,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
     <div class="wk-pv"><div class="wk-pvh">Summary <small>printed at the top of the PDF and the message</small><a href="#" onclick="wkLeadAuto();return false" title="Rebuild from the list">↺ Auto</a></div><textarea id="wk-lead" class="wk-lead" rows="4" oninput="wkLeadIn(this.value)"></textarea>
       <div class="wk-pvh">WhatsApp message <small>preview</small></div><textarea id="wk-out" readonly></textarea>
       <div class="wk-btn"><button class="btn" type="button" onclick="wkClearDone()" title="Remove completed items you added, ready for a new week">Remove completed</button><span style="flex:1"></span><button class="btn" type="button" onclick="wkPdf()">PDF report (e-mail)</button><button class="btn" type="button" onclick="wkWhatsApp()">Open WhatsApp</button><button class="btn primary" type="button" onclick="wkCopy()">Copy message</button></div></div></div>
-  <div class="wk-tip">Tips: press <b>Enter</b> in an activity to add the next one · ▲▼ to reorder · × deletes (events-log items are only hidden from this report) · everything saves automatically and your items carry over to next week.</div></div></div></div>
+  <div class="wk-tip">Tips: grey lines come automatically from the events log and the daily reports of the chosen dates · press <b>Enter</b> in an activity to add the next one · ▲▼ to reorder · × deletes (automatic lines are only hidden from this report) · everything saves automatically and your items carry over to next week.</div></div></div></div>
 <div class="modal-bg" id="evr-bg"><div class="modal" style="max-width:760px;width:96vw"><div class="modal-head"><h3>Trips &amp; Events report</h3><button onclick="document.getElementById('evr-bg').classList.remove('show')" aria-label="Close">&times;</button></div>
   <div class="modal-body"><div id="evr-body"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" type="button" onclick="document.getElementById('evr-bg').classList.remove('show')">Cancel</button><button class="btn primary" type="button" onclick="evrGenerate(this)">Generate report</button></div></div></div></div>
 <div class="modal-bg" id="ev-bg"><div class="modal" style="max-width:720px;width:96vw"><div class="modal-head"><h3 id="ev-title">Event</h3><button onclick="evClose()" aria-label="Close">&times;</button></div>
@@ -7081,7 +7081,7 @@ function evPrintCards(EL,one,E){const col=k=>EV_PCOL[k]||EV_PCOL.Other;const wd=
 const WK_SECS=[['su','Start-up / Shutdown',1],['tr','Trips',1],['cc','Chemical Cleaning',0],['pr','Preservation',0],['te','Testing',0],['ms','Milestones',1],['ot','Other Major Activities',0]];
 const WK_ST=[['Completed','✅'],['Ongoing','🔄'],['Pending','⏳'],['On hold','⛔']];
 const WK_COL={Completed:'#15803D',Ongoing:'#1D4ED8',Pending:'#B45309','On hold':'#B91C1C'};
-const WK_KW={cc:/chemical\s*clean|acid\s*clean|pickling|passivat|alkaline\s*(clean|boil)|degreas/i,pr:/preserv|lay-?up|n2\s*capping|nitrogen\s*(capping|blanket)|vci\b|dehumidif/i,te:/\btest(s|ing)?\b|loop\s*check|commissioning\s*check|\bfat\b|\bsat\b|function\s*check|interlock\s*check/i};
+const WK_KW={cc:/chem(ical)?\.?\s*clea?n+(ing)?|acid\s*(clean|circulat|wash|stage|inject|dosing)|pickling|passivat|alkaline\s*(clean|boil|stage)|degreas|citric|\bedta\b|neutrali[sz]|boil-?\s*out/i,pr:/preserv|lay-?up|n2\s*capping|nitrogen\s*(capping|blanket)|vci\b|dehumidif/i,te:/\btest(s|ing)?\b|loop\s*check|commissioning\s*check|\bfat\b|\bsat\b|function\s*check|interlock\s*check/i};
 // wkRows: {sec,title,st,note,auto,key,hidden}. Manual rows are kept week to week (weekly_items); changes to automatic rows are kept by event (weekly_auto).
 let wkRows=[],wkSug=[],wkEv=[],wkAutoOv={},wkLead='',wkLeadEdited=false,wkSaveT=null,wkShowNA=true;
 function wkStMap(s){s=String(s||'');return /complet/i.test(s)?'Completed':/progress|ongoing/i.test(s)?'Ongoing':/hold/i.test(s)?'On hold':'Pending';}
@@ -7122,8 +7122,16 @@ async function wkLoad(){const a=opEl('wk-a').value,b=opEl('wk-b').value;const bo
     else if(['Trip','Runback','Load rejection'].includes(e.kind)&&inR(e.event_at)){const bk=e.kind==='Trip'?wkBack(e,ev,dr):null;r={sec:'tr',title:`${u} ${e.kind.toLowerCase()} – ${wkShort(e)||'cause under investigation'} (${wkDD(e.event_at)})`,st:bk||e.kind!=='Trip'?'Completed':'Ongoing',note:e.kind==='Trip'?(bk?bk.txt:'Out of service'):''};}
     else if(e.kind==='Milestone'&&inR(e.event_at))r={sec:'ms',title:`${u} – ${e.cause||'milestone'} (${wkDD(e.event_at)})`,st:'Completed',note:''};
     if(r){r.auto=1;r.key='ev'+e.id;r.base={title:r.title,st:r.st,note:r.note};const o=wkAutoOv[r.key];if(o&&o.v===2){['title','st','note'].forEach(f=>{if(o[f]!=null)r[f]=o[f];});r.hidden=!!o.hidden;}auto.push(r);}});
-  const seen=new Map();dr.forEach(r=>(drShowItems(r)||[]).forEach(x=>{const act=String(x.act||'').replace(/\s+/g,' ').trim();const sys=String(x.sys||'').trim();const txt=(sys&&!act.toLowerCase().includes(sys.toLowerCase())&&!/\b(GTG?|STG?|HRSG|GSUT|UAT)\s?-?\d{1,2}\b/i.test(act)?sys+' – ':'')+act;const sec=['cc','pr','te'].find(k=>WK_KW[k].test(txt));if(!sec)return;const k=txt.toLowerCase().slice(0,90);seen.set(k,{sec,title:txt.length>110?txt.slice(0,108).replace(/\s\S*$/,''):txt,st:wkStMap(x.st)});}));
-  wkSug=[...seen.values()].filter(s=>!saved.some(v=>v.title.toLowerCase()===s.title.toLowerCase()));
+  // chemical cleaning / preservation / testing from the daily reports of the chosen period: one line per unit, latest wording and status
+  const SECN={cc:'chemical cleaning',pr:'preservation',te:'testing'};const grp=new Map();
+  dr.forEach(r=>{const its=drShowItems(r)||[];const ach=String(r.achievements||'').split(/\n+|•/).map(t=>t.trim()).filter(t=>t&&!/^(none|nil|n\/?a|no\b|-|–)/i.test(t)).map(act=>({sys:r.system_worked||'',act,st:'Completed'}));
+    its.concat(ach).forEach(x=>{const act=String(x.act||'').replace(/\s+/g,' ').trim();if(!act)return;const sys=String(x.sys||'').trim();const sec=['cc','pr','te'].find(k=>WK_KW[k].test(sys+' '+act));if(!sec)return;
+      const u=wkUnit(act)||wkUnit(sys);const k=sec+'|'+(u||act.toLowerCase().slice(0,40));const g=grp.get(k)||{sec,u,n:0,st:''};g.n++;g.last=r.report_date;g.act=act;g.st=x.st?wkStMap(x.st):/\b(complet\w*|done|finished|accomplished)\b/i.test(act)?'Completed':/\bon\s*hold|suspend|stopp?ed\b/i.test(act)?'On hold':/\b(pending|awaiting|waiting)\b/i.test(act)?'Pending':'Ongoing';grp.set(k,g);});});
+  const cut=(t,n)=>t.length>n?t.slice(0,n-2).replace(/\s\S*$/,'')+'…':t;
+  grp.forEach((g,k)=>{if(saved.some(v=>v.sec===g.sec&&((g.u&&wkUnit(v.title)===g.u)||v.title.toLowerCase()===g.act.toLowerCase())))return;
+    const title=g.u?`${g.u} ${SECN[g.sec]}`:cut(g.act,110);const note=(g.u?cut(g.act,90)+' ':'')+`(daily report ${wkDD(g.last+'T12:00:00')})`;
+    const r={sec:g.sec,title,st:g.st||'Ongoing',note,auto:1,key:'dr:'+k};r.base={title:r.title,st:r.st,note:r.note};const o=wkAutoOv[r.key];if(o&&o.v===2){['title','st','note'].forEach(f=>{if(o[f]!=null)r[f]=o[f];});r.hidden=!!o.hidden;}auto.push(r);});
+  wkSug=[];
   wkRows=auto.concat(saved.map(x=>({sec:x.sec,title:x.title,st:x.st||'Ongoing',note:x.note||''})));
   wkLeadEdited=false;try{const L=JSON.parse(localStorage.getItem('qas2_wk_lead')||'null');if(L&&L.a===a&&L.b===b&&L.t){wkLead=L.t;wkLeadEdited=true;}}catch(e){}
   wkDraw();wkSaved('');}
@@ -7140,7 +7148,7 @@ function wkDraw(){const E=escapeHtml;const box=opEl('wk-rows');const st=(r,i)=>`
       ${R.length?R.map(({r,i},j)=>`<div class="wk-r${r.auto?' au':''}"><div class="wk-mv"><button type="button" title="Move up" ${j?'':'disabled'} onclick="wkMove(${i},-1)">▲</button><button type="button" title="Move down" ${j<R.length-1?'':'disabled'} onclick="wkMove(${i},1)">▼</button></div>
         <div class="wk-tx"><input class="wk-ti" data-i="${i}" value="${E(r.title)}" placeholder="Activity" oninput="wkSet(${i},'title',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();wkAdd('${k}',${i})}" aria-label="Activity"><input class="wk-nt" value="${E(r.note||'')}" placeholder="Remarks (optional)" oninput="wkSet(${i},'note',this.value)" aria-label="Remarks"></div>
         ${st(r,i)}<button type="button" class="wk-x" title="${r.auto?'Hide from this report':'Delete'}" onclick="wkDel(${i})" aria-label="Remove">×</button></div>`).join(''):`<div class="wk-none">No activity this week — prints as <b>N/A</b></div>`}
-      ${H.length?`<div class="wk-hid">${H.length} hidden from the events log · <a href="#" onclick="wkUnhide('${k}');return false">show again</a></div>`:''}
+      ${H.length?`<div class="wk-hid">${H.length} hidden · <a href="#" onclick="wkUnhide('${k}');return false">show again</a></div>`:''}
       ${S.length?`<div class="wk-sug"><span>From the daily reports:</span>${S.map(({s,i})=>`<button type="button" onclick="wkTake(${i})">＋ ${E(s.title)} <i>${E(s.st)}</i></button>`).join('')}</div>`:''}</div>`;}).join('');
   if(!wkLeadEdited)wkLead=wkAutoLead();const ld=opEl('wk-lead');if(ld&&document.activeElement!==ld)ld.value=wkLead;wkText();}
 function wkChanged(){wkText();if(!wkLeadEdited){wkLead=wkAutoLead();const ld=opEl('wk-lead');if(ld)ld.value=wkLead;}clearTimeout(wkSaveT);wkSaved('…');wkSaveT=setTimeout(()=>wkSave(true),1200);}
@@ -7629,7 +7637,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-0400';
+const APP_BUILD='20261206-0440';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

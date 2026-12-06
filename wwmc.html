@@ -7,6 +7,14 @@
 <meta name="created-by" content="Mohammed Alharish – SCE – Senior Commissioning Engineer – QAS2 CCGT – WWMC">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>QAS2 — CORE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1F3864">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/qas2-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QAS2 CORE">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script>
 // heavy libraries load on demand so the page appears immediately
@@ -434,6 +442,10 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .ds-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .mrc{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #E2E8F0;border-left-width:4px;border-radius:9px;margin-top:6px;font-size:13px}.mrc i{width:8px;height:8px;border-radius:50%;flex:none}.mrc span{flex:1}
 .mrc-bad{border-left-color:#DC2626;background:#FEF7F7}.mrc-bad i{background:#DC2626}.mrc-warn{border-left-color:#F59E0B;background:#FFFCF3}.mrc-warn i{background:#F59E0B}.mrc-info{border-left-color:#94A3B8}.mrc-info i{background:#94A3B8}
+.pwa-btn{background:#F5A524!important;color:#1F3864!important;border-color:#F5A524!important;font-weight:700}@media (max-width:760px){.pwa-btn{padding:4px 8px!important;font-size:12px!important}}.pl-kpi{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}.pl-kpi .metric{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;text-align:left;box-shadow:none}
+.pl-kpi .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748B;margin:0}.pl-kpi .val{font-size:24px;font-weight:800;color:#0F1E36;margin-top:3px}.pl-kpi .open .val{color:#B91C1C}.pl-kpi .closed .val{color:#15803D}.pl-kpi .over .val{color:#B45309}
+.pl-flt{gap:8px!important}.pl-card{overflow:visible}.pl-card #register-body{overflow-x:auto}
+@media (max-width:760px){.pl-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-bar .evx-act{width:100%;margin-left:0}}
 .db-t th,.db-t td{text-align:left!important}.db-m{font:inherit;font-size:13.5px;padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff}
 .db-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.db-k{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px}.db-k span{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748B}
 .db-k b{display:block;font-size:22px;font-weight:800;color:#0F1E36;margin-top:3px;font-variant-numeric:tabular-nums}.db-k b small{font-size:12px;font-weight:600;color:#64748B;margin-left:4px}.db-k.bad b{color:#B91C1C}.db-k.warn b{color:#B45309}
@@ -1169,6 +1181,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
         <button type="button" onclick="uxSetZoom(-1)" title="Smaller text" aria-label="Smaller text">A−</button>
         <button type="button" onclick="uxSetZoom(1)" title="Larger text" aria-label="Larger text">A+</button>
       </div>
+      <button type="button" class="logout-btn pwa-btn" id="pwa-btn" onclick="pwaInstall()" style="display:none" title="Install QAS2 CORE as an app on this device">Install app</button>
       <button class="logout-btn" onclick="doLogout()">Logout</button>
     </div>
   </div>
@@ -1280,36 +1293,34 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
 
     <!-- REGISTER -->
     <div class="view" id="view-register">
-      <div class="metric-row">
-        <div class="metric"><div class="val" id="m-total" style="color:#1F3864">–</div><div class="lbl">Total</div></div>
-        <div class="metric"><div class="val" id="m-open" style="color:#C00000">–</div><div class="lbl">Open</div></div>
-        <div class="metric"><div class="val" id="m-closed" style="color:#375623">–</div><div class="lbl">Closed</div></div>
-        <div class="metric"><div class="val" id="m-overdue" style="color:#FF6600">–</div><div class="lbl">Overdue</div></div>
+      <div class="dl-bar co-bar pl-bar"><h1>Punch List</h1><span class="dl-sub">Register of punch items — open, closed and overdue</span>
+        <div class="evx-act">
+          <button class="dl-btn" type="button" onclick="exportCSV()">Export Excel</button>
+          <button class="dl-btn" type="button" onclick="printTickets(getSelectedRegisterTicketIds())" title="Tick tickets in the list, then print them — one A4 page each">Print tickets</button>
+          <button class="dl-btn sup-only" type="button" onclick="pliOpen()" style="display:none">Import Excel</button>
+          <button class="btn primary sup-only no-print" type="button" id="handover-report-btn" onclick="generateHandoverReport()" style="display:none">Handover Report</button>
+        </div></div>
+      <div class="metric-row pl-kpi">
+        <div class="metric"><div class="lbl">Total</div><div class="val" id="m-total">–</div></div>
+        <div class="metric open"><div class="lbl">Open</div><div class="val" id="m-open">–</div></div>
+        <div class="metric closed"><div class="lbl">Closed</div><div class="val" id="m-closed">–</div></div>
+        <div class="metric over"><div class="lbl">Overdue</div><div class="val" id="m-overdue">–</div></div>
       </div>
-      <div style="background:#fff;border-radius:10px;border:1px solid #e0e0e0;overflow:hidden">
-        <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;flex-wrap:wrap;gap:8px">
-          <span style="font-size:13px;font-weight:700;color:#1F3864">Punch List Register</span>
-          <div class="filter-bar">
-            <input id="ticket-search" placeholder="&#128269; Search ticket, system, KKS..."
-              oninput="debouncedLoadTickets()"
-              style="font-size:12px;padding:6px 12px;border:1px solid #ccc;border-radius:6px;font-family:Arial;min-width:220px;outline:none">
-            <select id="filter-status" onchange="debouncedLoadTickets()"><option value="">All Status</option><option value="OPEN">Open</option><option value="CLOSED">Closed</option><option value="OVERDUE">Overdue</option></select>
-            <select id="filter-priority" onchange="debouncedLoadTickets()"><option value="">All Priority</option><option value="A">Priority A</option><option value="B">Priority B</option><option value="C">Priority C</option></select>
-            <select id="filter-ticket-sort" onchange="debouncedLoadTickets()">
-              <option value="ref_desc">Latest Ref</option>
-              <option value="ref_asc">Oldest Ref</option>
-              <option value="priority">Priority</option>
-              <option value="deadline">Deadline</option>
-            </select>
-            <button class="btn sm" onclick="exportCSV()">&#8659; Export Excel</button>
-            <button class="btn sm" onclick="printTickets(getSelectedRegisterTicketIds())" title="Tick tickets in the list, then print them — one A4 page each">&#128438; Print tickets</button>
-            <button class="btn sm sup-only" onclick="pliOpen()" style="display:none">&#8679; Import Excel</button>
-            <button class="btn sm primary sup-only no-print" id="handover-report-btn" onclick="generateHandoverReport()" style="display:none">&#128196; Handover Report</button>
-          </div>
-        </div>
+      <div class="dl-flt filter-bar pl-flt">
+        <input id="ticket-search" type="search" placeholder="Search ticket, system, KKS…" oninput="debouncedLoadTickets()">
+        <select id="filter-status" onchange="debouncedLoadTickets()" aria-label="Status"><option value="">All status</option><option value="OPEN">Open</option><option value="CLOSED">Closed</option><option value="OVERDUE">Overdue</option></select>
+        <select id="filter-priority" onchange="debouncedLoadTickets()" aria-label="Priority"><option value="">All priority</option><option value="A">Priority A</option><option value="B">Priority B</option><option value="C">Priority C</option></select>
+        <select id="filter-ticket-sort" onchange="debouncedLoadTickets()" aria-label="Sort">
+          <option value="ref_desc">Latest ref</option>
+          <option value="ref_asc">Oldest ref</option>
+          <option value="priority">Priority</option>
+          <option value="deadline">Deadline</option>
+        </select>
+      </div>
+      <section class="dl-card pl-card">
         <div id="reg-quick" class="reg-quick no-print"></div>
         <div id="register-body"><div class="loading"><div class="loading-spinner"></div><br>Loading...</div></div>
-      </div>
+      </section>
     </div>
 
     <!-- APPROVALS (Admin) -->
@@ -7877,7 +7888,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-2010';
+const APP_BUILD='20261206-2045';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10177,6 +10188,17 @@ async function drpRegisterTile(reports){
     el.innerHTML=`<span class="drs-v">${s.raised.length} / ${s.closed.length}</span><span class="drs-l">Punch raised / closed</span><span class="drs-s">${dates[0]===dates[dates.length-1]?dates[0]:dates[0]+' → '+dates[dates.length-1]} · ${s.openAt.length} still open</span>`;}
   catch(e){el.innerHTML='';}
 }
+</script>
+<script>
+// install as an app (phone or PC): the browser offers it once the page is opened over https
+let pwaEvt=null;
+function pwaIsApp(){return window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaEvt=e;const b=document.getElementById('pwa-btn');if(b&&!pwaIsApp())b.style.display='';});
+window.addEventListener('appinstalled',()=>{pwaEvt=null;const b=document.getElementById('pwa-btn');if(b)b.style.display='none';try{showToast('Installed ✓ — open QAS2 CORE from your home screen','success');}catch(e){}});
+async function pwaInstall(){if(pwaEvt){pwaEvt.prompt();try{await pwaEvt.userChoice;}catch(e){}pwaEvt=null;document.getElementById('pwa-btn').style.display='none';return;}
+  alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?'On iPhone: tap the Share button in Safari, then “Add to Home Screen”.':'Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.');}
+if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!pwaIsApp())document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('pwa-btn');if(b)b.style.display='';});
 </script>
 </body>
 </html>

@@ -426,6 +426,10 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .td-side .op-ks{grid-template-columns:repeat(3,minmax(0,1fr))}.td-pad .rts-wrap{margin-bottom:10px}
 @media (max-width:900px){.td-grid{grid-template-columns:1fr}}
 @media (max-width:760px){.opn{border-radius:10px;margin-bottom:10px}.opn button{padding:8px 10px;font-size:13px}.td-date{font-size:17px}.td-side .op-ks{grid-template-columns:repeat(2,minmax(0,1fr))}.td-qk{width:100%}.td-qk .btn{margin-left:auto}}
+.dl-flt{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:-4px 0 12px}.dl-flt select,.dl-flt input[type=search]{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff}.dl-flt input[type=search]{min-width:240px}
+.dl-chip.due{background:#FEF3C7;color:#B45309}.dl-chip.bad{background:#FEE2E2;color:#B91C1C}.co-bar{position:static}.dl-nm .op-nrc{margin:0 0 0 8px;vertical-align:1px}.co-wh{margin-left:auto}.co-tip{margin:-4px 2px 12px}
+.op-cgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;padding:12px 14px}.op-cg{display:flex;flex-direction:column;gap:8px;border:1px solid #E2E8F0;border-radius:10px;padding:12px;background:#fff}.op-cg.today,.op-cg.late{border-color:#FCD34D;background:#FFFDF5}.op-cg.late{border-color:#FCA5A5;background:#FFF8F8}
+@media (max-width:760px){.dl-flt input[type=search]{min-width:0;flex:1}.co-wh{margin-left:0}.op-cgs{grid-template-columns:1fr;padding:10px}}
 .dl-bar{position:sticky;top:var(--op-stick,104px);z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;margin:2px 0 14px;box-shadow:0 4px 14px rgba(15,30,54,.06)}
 .dl-bar h1{margin:0;font-size:17px;font-weight:800;color:#0F1E36;letter-spacing:-.01em}.dl-dn{display:flex;align-items:center;gap:4px}.dl-dn button{border:1px solid #E2E8F0;background:#fff;border-radius:7px;height:34px;min-width:34px;font:inherit;font-size:16px;color:#0F1E36;cursor:pointer}.dl-dn button:disabled{opacity:.35;cursor:default}.dl-dn .dl-today{font-size:12.5px;font-weight:600;padding:0 10px}
 .dl-d{display:flex;align-items:center;gap:6px;border:1px solid #E2E8F0;border-radius:7px;height:34px;padding:0 8px;color:#64748B}.dl-d input{border:0;font:inherit;font-weight:700;color:#0F1E36;background:transparent;font-size:14px;padding:0}
@@ -6870,28 +6874,32 @@ function opYTiles(y){const act=opShown(opMeters);const t=(v,u,l)=>v==null?`<div 
 // ── RUNNING HOURS
 let opHFilter={q:'',sys:''};
 function opRenderHours(){
-  const d=opDate,ro=!opCanEnter();const month=d.slice(0,7);
+  const d=opDate,ro=!opCanEnter();const month=d.slice(0,7);const E=escapeHtml;const today=opToday();const y=opAdd(d,-1);
   const sysList=[...new Set(opEq.map(e=>e.system||e.grp||'Other'))];
   const q=opHFilter.q.toLowerCase();
   const list=opEq.filter(e=>e.track!==false&&(!opHFilter.sys||(e.system||e.grp||'Other')===opHFilter.sys)&&(!q||[e.code,e.name,e.kks,e.system].join(' ').toLowerCase().includes(q)));
   const groups={};list.forEach(e=>{const k=e.system||e.grp||'Other';(groups[k]=groups[k]||[]).push(e);});
   const sup=opCanSetup();
   const row=e=>{const prev=opLastBefore(e.code,d,false);const cur=opReadingOn(e.code,d);const mh=opMonthHours(e.code,month);const nr=opIsNR(e.code);
-    const chip=sup?`<button type="button" class="op-nrc ${nr?'off':'on'}" onclick="opSetNR('${escapeHtml(e.code)}',${!nr},this)" title="${nr?'Not in operation yet — no hours counted. Click when it starts running.':'In operation — click if it has not run yet'}">${nr?'Not in operation':'In operation'}</button>`:(nr?'<span class="op-nrc off">Not in operation</span>':'');
-    if(nr)return `<tr data-code="${escapeHtml(e.code)}" class="op-nr"><td><b>${escapeHtml(e.name||e.code)}</b><small>${escapeHtml(e.code)}${e.kks?' · '+escapeHtml(e.kks):''}</small>${chip}</td><td colspan="4" class="mr-note">Not in operation yet — no counter needed, no hours counted.</td></tr>`;
-    return `<tr data-code="${escapeHtml(e.code)}"><td><b>${escapeHtml(e.name||e.code)}</b><small>${escapeHtml(e.code)}${e.kks?' · '+escapeHtml(e.kks):''}</small>${chip}</td>
-      <td class="r">${prev?opFmt(opNum(prev.hours))+'<small>'+escapeHtml(opDL(prev.reading_date))+'</small>':'<span class="mr-note">—</span>'}</td>
-      <td>${ro?(cur!=null?opFmt(cur):'—'):`<input class="op-in" inputmode="decimal" data-code="${escapeHtml(e.code)}" value="${cur!=null?cur:''}" placeholder="${prev?opFmt(opNum(prev.hours)):'counter'}">`}</td>
-      <td class="r op-dh">${opHrsCell(e.code,cur,prev,d)}</td><td class="r">${mh!=null?opFmt(mh):'—'}</td></tr>`;};
-  opEl('op-body').innerHTML=`<div class="mr-help">Once a day, enter the <b>running-hour counter</b> of each piece of equipment exactly as shown in the DCS / on the equipment. The site works out the hours for the day and the month — no need to subtract anything.</div>
-    <div class="op-bar"><label class="mr-month">Date <input type="date" value="${d}" max="${opToday()}" onchange="opSetDate(this.value)"></label>
-      <select onchange="opHFilter.sys=this.value;opRenderHours()"><option value="">All systems</option>${sysList.map(s=>`<option${opHFilter.sys===s?' selected':''}>${escapeHtml(s)}</option>`).join('')}</select>
-      <input type="search" placeholder="Search equipment / KKS…" value="${escapeHtml(opHFilter.q)}" oninput="opHFilter.q=this.value;clearTimeout(window._opq);window._opq=setTimeout(()=>{opRenderHours();const s=document.querySelector('.op-bar input[type=search]');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);}},250)"></div>
-    <div class="mr-tw"><table class="op-t"><thead><tr><th>Equipment</th><th class="r">Previous counter</th><th>Counter on ${escapeHtml(opDL(d))}</th><th class="r">Hours</th><th class="r">${escapeHtml(mrMonthLabel(month))}</th></tr></thead>
-      <tbody>${Object.entries(groups).map(([k,es])=>`<tr class="op-gh"><td colspan="5">${escapeHtml(k)}</td></tr>`+es.map(row).join('')).join('')||'<tr><td colspan="5" class="mr-note">No equipment.</td></tr>'}</tbody></table></div>
-    ${ro?'':`<div class="mr-savebar" id="op-savebar"><span class="st">All saved</span><button class="btn primary" type="button" onclick="opSaveHours(this)">Save counters</button></div>`}`;
-  opEl('op-body').querySelectorAll('input.op-in').forEach(i=>i.addEventListener('input',()=>{opDirty=true;const code=i.dataset.code;const tr=i.closest('tr');const v=opNum(i.value);
-    tr.querySelector('.op-dh').innerHTML=opHrsCell(code,v,opLastBefore(code,opDate,false),opDate);const sb=opEl('op-savebar');if(sb){sb.classList.add('dirty');sb.querySelector('.st').textContent='Unsaved counters';}}));
+    const chip=sup?`<button type="button" class="op-nrc ${nr?'off':'on'}" onclick="opSetNR('${E(e.code)}',${!nr},this)" title="${nr?'Not in operation yet — no hours counted. Click when it starts running.':'In operation — click if it has not run yet'}">${nr?'Not in operation':'In operation'}</button>`:(nr?'<span class="op-nrc off">Not in operation</span>':'');
+    const nm=`<td class="dl-nm"><b>${E(e.name||e.code)}</b>${chip}<small>${E(e.code)}${e.kks?' · '+E(e.kks):''}</small></td>`;
+    if(nr)return `<tr data-code="${E(e.code)}" class="dl-nr">${nm}<td colspan="4" class="dl-y" style="text-align:left">Not in operation yet — no counter needed, no hours counted.</td></tr>`;
+    return `<tr data-code="${E(e.code)}">${nm}<td class="dl-y">${prev?opFmt(opNum(prev.hours))+(prev.reading_date!==y?`<small>${E(opDL(prev.reading_date))}</small>`:''):'—'}</td>
+      <td class="dl-in">${ro?`<span class="dl-val">${cur!=null?opFmt(cur):'—'}</span>`:`<input class="op-in dl-n" inputmode="decimal" enterkeyhint="next" data-code="${E(e.code)}" value="${cur!=null?cur:''}" placeholder="—" aria-label="${E(e.code)} counter">`}</td>
+      <td class="dl-c op-dh">${opHrsCell(e.code,cur,prev,d)}</td><td class="dl-mh">${mh!=null?opFmt(mh):'—'}</td></tr>`;};
+  const tot=list.filter(e=>!opIsNR(e.code)).length,done=list.filter(e=>!opIsNR(e.code)&&opReadingOn(e.code,d)!=null).length;
+  opEl('op-body').innerHTML=`<div class="dl-bar" id="op-savebar"><h1>Running hours</h1>
+      <div class="dl-dn"><button type="button" onclick="opSetDate(opAdd(opDate,-1))" aria-label="Previous day">‹</button><label class="dl-d">${dlSvg('cal',15)}<input type="date" value="${d}" max="${today}" onchange="opSetDate(this.value)" aria-label="Date"></label><button type="button" onclick="opSetDate(opAdd(opDate,1))" aria-label="Next day"${d>=today?' disabled':''}>›</button>${d!==today?`<button type="button" class="dl-today" onclick="opSetDate(opToday())">Today</button>`:''}</div>
+      <div class="dl-pr"><div class="dl-pt2"><i id="dl-pbar" style="width:${tot?Math.round(done*100/tot):0}%"${tot&&done===tot?' class="ok"':''}></i></div><span id="op-prog"><b>${done}</b> of ${tot} counters</span></div>
+      ${ro?'':'<span class="st">All saved</span><button class="btn primary dl-save" type="button" onclick="opSaveHours(this)">Save counters</button>'}</div>
+    <div class="dl-flt"><select onchange="opHFilter.sys=this.value;opRenderHours()" aria-label="System"><option value="">All systems</option>${sysList.map(s=>`<option${opHFilter.sys===s?' selected':''}>${E(s)}</option>`).join('')}</select>
+      <input type="search" id="dl-q" placeholder="Search equipment / KKS…" value="${E(opHFilter.q)}" oninput="opHFilter.q=this.value;clearTimeout(window._opq);window._opq=setTimeout(()=>{opRenderHours();const s=document.getElementById('dl-q');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);}},250)">
+      <span class="dl-sub">Type the counter exactly as shown in the DCS — the hours for the day and the month are worked out for you.</span></div>
+    ${Object.entries(groups).map(([k,es])=>`<section class="dl-card">${dlHead('hours',E(k),es.length+' item'+(es.length>1?'s':''))}<div class="dl-tw"><table class="dl-t dl-hrs"><thead><tr><th>Equipment</th><th>Previous counter</th><th>Counter on ${E(opDL(d))}</th><th>Hours</th><th>${E(mrMonthLabel(month))}</th></tr></thead><tbody>${es.map(row).join('')}</tbody></table></div></section>`).join('')||'<section class="dl-card"><div class="td-pad mr-note">No equipment matches.</div></section>'}`;
+  const B=opEl('op-body');
+  B.querySelectorAll('input.op-in').forEach(i=>i.addEventListener('input',()=>{opDirty=true;i.classList.add('chg');const code=i.dataset.code;const tr=i.closest('tr');const v=opNum(i.value);
+    const h=opHrsCell(code,v,opLastBefore(code,opDate,false),opDate);tr.querySelector('.op-dh').innerHTML=h;i.classList.toggle('w',/op-bad/.test(h));const sb=opEl('op-savebar');if(sb){sb.classList.add('dirty');sb.querySelector('.st').textContent='Unsaved counters';}}));
+  B.querySelectorAll('input.op-in').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key!=='Enter')return;ev.preventDefault();const L=[...B.querySelectorAll('input.op-in')];const n=L[L.indexOf(i)+1];if(n){n.focus();n.select();}else i.blur();}));
 }
 function opHrsCell(code,cur,prev,d){if(cur==null||!prev)return '—';const dh=cur-opNum(prev.hours);const days=Math.max(1,opDays(prev.reading_date,d));
   if(dh<0)return `<span class="op-bad" title="Lower than the previous counter">${opFmt(dh)} ⚠</span>`;
@@ -7420,21 +7428,26 @@ function evTodayCard(){const out=opEv.filter(evIsOpen);if(out.length)setTimeout(
     ${rec.filter(e=>!out.includes(e)).map(e=>`<div class="op-todo ok" onclick="evEdit(${e.id})"><b><span class="ev-ty ${evCls(e.kind)}">${escapeHtml(e.kind)}</span> ${escapeHtml(e.equipment||'Plant')}</b><span>${escapeHtml(evWhen(e.event_at))}${e.cause?' · '+escapeHtml(e.cause):''}</span><i>→</i></div>`).join('')}</div></section>`;}
 // ── CHANGEOVER
 function opRenderCO(){
-  const t=opToday();const ce=opCanEnter();
+  const t=opToday();const ce=opCanEnter();const E=escapeHtml;
   const card=g=>{const d=opDue(g,t);const r=opRecommend(g);const last=d.last;const duty=r.duty;
-    const mem=(g.members||[]).map(c=>`<div class="op-m ${duty.includes(c)?'duty':''}"><span>${duty.includes(c)?'● Duty':'○ Standby'}</span><b>${escapeHtml(opShort(c))}</b><small>${r.hrs[c]!=null?opFmt(r.hrs[c],0)+' h':'—'}</small></div>`).join('');
+    const mem=(g.members||[]).map(c=>`<div class="op-m ${duty.includes(c)?'duty':''}"><span>${duty.includes(c)?'● Duty':'○ Standby'}</span><b>${E(opShort(c))}</b><small>${r.hrs[c]!=null?opFmt(r.hrs[c],0)+' h':'—'}</small></div>`).join('');
     const hist=opCO.filter(c=>c.grp===g.grp).slice(0,5);
-    return `<div class="mr-card op-gc"><div class="op-co-h"><div><b>${escapeHtml(g.name)}</b><small>${escapeHtml(g.system||'')} · ${g.weekday!=null?'every '+OP_WD[g.weekday]+(+g.interval_days>7?' (every '+g.interval_days+' days)':''):'no day set'} · ${g.duty_n||1} on duty</small></div>
-        <span class="op-tag ${d.state}">${d.state==='late'?'Overdue '+d.late+'d':d.state==='today'?'Due today':d.state==='later'?'Next '+escapeHtml(opDL(d.due)):'Off'}</span></div>
+    return `<div class="op-cg ${d.state}"><div class="op-co-h"><div><b>${E(g.name)}</b><small>${E(g.system||'')}${g.system?' · ':''}${g.weekday!=null?'every '+OP_WD[g.weekday]+(+g.interval_days>7?' (every '+g.interval_days+' days)':''):'no day set'} · ${g.duty_n||1} on duty</small></div>
+        <span class="op-tag ${d.state}">${d.state==='late'?'Overdue '+d.late+'d':d.state==='today'?'Due today':d.state==='later'?'Next '+E(opDL(d.due)):'Off'}</span></div>
       <div class="op-ms">${mem}</div>
-      ${r.stop.length?`<div class="op-co-a"><span class="mr-note">Suggested:</span><span class="op-stop">■ ${r.stop.map(opShort).map(escapeHtml).join(', ')}</span><span class="op-arr">→</span><span class="op-start">▶ ${r.start.map(opShort).map(escapeHtml).join(', ')}</span></div>`:`<div class="op-co-a"><span class="op-nc">✓ ${escapeHtml(r.why||'No change needed')}</span></div>`}
-      <div class="op-last">${last?`Last: <b>${escapeHtml(opDL(last.done_date))}</b> by ${escapeHtml(last.done_by||'—')}${last.outside_hours?' · <span class="op-warn-t">outside working hours</span>':''}`:'No changeover recorded yet.'}</div>
+      ${r.stop.length?`<div class="op-co-a"><span class="mr-note">Suggested:</span><span class="op-stop">■ ${r.stop.map(opShort).map(E).join(', ')}</span><span class="op-arr">→</span><span class="op-start">▶ ${r.start.map(opShort).map(E).join(', ')}</span></div>`:`<div class="op-co-a"><span class="op-nc">✓ ${E(r.why||'No change needed')}</span></div>`}
+      <div class="op-last">${last?`Last: <b>${E(opDL(last.done_date))}</b> by ${E(last.done_by||'—')}${last.outside_hours?' · <span class="op-warn-t">outside working hours</span>':''}`:'No changeover recorded yet.'}</div>
       <div class="op-gb">${ce?`<button class="btn sm${d.state==='today'||d.state==='late'?' primary':''}" type="button" onclick="opCOOpen('${g.grp}')">Record changeover</button>`:''}
-        ${hist.length?`<details class="op-hist"><summary>History (${opCO.filter(c=>c.grp===g.grp).length})</summary>${hist.map(c=>`<div>${escapeHtml(opDL(c.done_date))} · ${escapeHtml(new Date(c.done_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))} — ${(c.stopped||[]).length?escapeHtml((c.stopped||[]).map(opShort).join(', '))+' → '+escapeHtml((c.started||[]).map(opShort).join(', ')):'checked — no change'} <small>${escapeHtml(c.done_by||'')}${c.remarks?' · '+escapeHtml(c.remarks):''}</small></div>`).join('')}</details>`:''}</div></div>`;};
-  const byDay={};opGroups.filter(g=>g.active!==false).forEach(g=>{const k=g.weekday==null?7:+g.weekday;(byDay[k]=byDay[k]||[]).push(g);});
+        ${hist.length?`<details class="op-hist"><summary>History (${opCO.filter(c=>c.grp===g.grp).length})</summary>${hist.map(c=>`<div>${E(opDL(c.done_date))} · ${E(new Date(c.done_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))} — ${(c.stopped||[]).length?E((c.stopped||[]).map(opShort).join(', '))+' → '+E((c.started||[]).map(opShort).join(', ')):'checked — no change'} <small>${E(c.done_by||'')}${c.remarks?' · '+E(c.remarks):''}</small></div>`).join('')}</details>`:''}</div></div>`;};
+  const act=opGroups.filter(g=>g.active!==false);const st=act.map(g=>opDue(g,t).state);const nDue=st.filter(x=>x==='today').length,nLate=st.filter(x=>x==='late').length;
+  const nxt=act.map(g=>opDue(g,t)).filter(x=>x.state==='later').sort((a,b)=>a.due.localeCompare(b.due))[0];const wc=opWorkCheck();const w=wc.w;
+  const byDay={};act.forEach(g=>{const k=g.weekday==null?7:+g.weekday;(byDay[k]=byDay[k]||[]).push(g);});
   const order=[...Array(7).keys()].map(i=>(opWdOf(t)+i)%7).concat(7);
-  opEl('op-body').innerHTML=`<div class="mr-help">Each system has its day. The suggestion puts the units with the <b>fewest running hours</b> on duty. Changeovers are done in the morning during official working hours — anything recorded outside them is flagged.</div>
-    ${order.filter(k=>byDay[k]).map(k=>`<div class="op-day"><span>${k===7?'No day set':OP_WD[k]}${k===opWdOf(t)?' · today':''}</span></div><div class="op-gcs">${byDay[k].map(card).join('')}</div>`).join('')||'<div class="mr-note">No changeover groups yet'+(opCanSetup()?' — add them in Setup.':'.')+'</div>'}`;
+  opEl('op-body').innerHTML=`<div class="dl-bar co-bar"><h1>Changeover</h1>
+      <span class="dl-chip${nLate?' bad':nDue?' due':' g'}">${nLate?nLate+' overdue':nDue?nDue+' due today':'Nothing due today'}</span>${nLate&&nDue?`<span class="dl-chip due">${nDue} due today</span>`:''}
+      ${nxt?`<span class="dl-sub">Next: <b>${E(opDL(nxt.due))}</b></span>`:''}<span class="dl-sub co-wh">${wc.ok?'● Working hours now':'○ Outside working hours'} · ${E((w.days||[]).map(d=>OP_WD[d].slice(0,3)).join(' '))} ${E(w.from||'')}–${E(w.to||'')}</span></div>
+    <div class="dl-sub co-tip">The suggestion puts the units with the <b>fewest running hours</b> on duty. Changeovers are done in the morning during working hours — anything recorded outside them is flagged.</div>
+    ${order.filter(k=>byDay[k]).map(k=>`<section class="dl-card">${dlHead('cal',(k===7?'No day set':OP_WD[k])+(k===opWdOf(t)?' <span class="dl-chip due">Today</span>':''),byDay[k].length+' group'+(byDay[k].length>1?'s':''))}<div class="op-cgs">${byDay[k].map(card).join('')}</div></section>`).join('')||`<section class="dl-card"><div class="td-pad mr-note">No changeover groups yet${opCanSetup()?' — add them in <a href="#" onclick="opGo(\'setup\');return false">Setup</a>.':'.'}</div></section>`}`;
 }
 let opCOg=null;
 function opCOOpen(grp){
@@ -7730,7 +7743,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-1740';
+const APP_BUILD='20261206-1810';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

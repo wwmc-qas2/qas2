@@ -442,7 +442,8 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .ds-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .mrc{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #E2E8F0;border-left-width:4px;border-radius:9px;margin-top:6px;font-size:13px}.mrc i{width:8px;height:8px;border-radius:50%;flex:none}.mrc span{flex:1}
 .mrc-bad{border-left-color:#DC2626;background:#FEF7F7}.mrc-bad i{background:#DC2626}.mrc-warn{border-left-color:#F59E0B;background:#FFFCF3}.mrc-warn i{background:#F59E0B}.mrc-info{border-left-color:#94A3B8}.mrc-info i{background:#94A3B8}
-.pwa-btn{background:#F5A524!important;color:#1F3864!important;border-color:#F5A524!important;font-weight:700}@media (max-width:760px){.pwa-btn{padding:4px 8px!important;font-size:12px!important}}.pl-kpi{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}.pl-kpi .metric{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;text-align:left;box-shadow:none}
+.pwa-btn{background:#F5A524!important;color:#1F3864!important;border-color:#F5A524!important;font-weight:700}@media (max-width:760px){.pwa-btn{padding:4px 8px!important;font-size:12px!important}}.st-sw button{padding:7px 14px;font-size:13px}.st-card{padding:0}.st-help{font-size:12.5px;color:#64748B;padding:10px 14px;border-bottom:1px solid #E2E8F0}.st-card .mr-tw{margin:0;border:0;border-radius:0}.st-card .mr-savebar{position:static;margin:0;border:0;border-top:1px solid #E2E8F0;border-radius:0}.st-wh{border-radius:12px}
+.pl-kpi{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 12px}.pl-kpi .metric{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;text-align:left;box-shadow:none}
 .pl-kpi .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748B;margin:0}.pl-kpi .val{font-size:24px;font-weight:800;color:#0F1E36;margin-top:3px}.pl-kpi .open .val{color:#B91C1C}.pl-kpi .closed .val{color:#15803D}.pl-kpi .over .val{color:#B45309}
 .pl-flt{gap:8px!important}.pl-card{overflow:visible}.pl-card #register-body{overflow-x:auto}
 @media (max-width:760px){.pl-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-bar .evx-act{width:100%;margin-left:0}}
@@ -1198,8 +1199,8 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
     <div class="sn" data-sec="pl">
       <button class="tab sn-b" id="tab-new" data-tab="new" onclick="switchTab('new')">＋ New Ticket</button>
       <button class="tab sn-b" id="tab-register" data-tab="register" onclick="switchTab('register')">Register</button>
-      <button class="tab sn-b sup-only" id="tab-pl-import" onclick="pliOpen()" style="display:none">⇧ Import Excel</button>
-      <button class="tab sn-b sup-only" id="tab-pl-names" onclick="snOpen()" style="display:none">🧹 System names</button>
+      <button class="tab sn-b sup-only" id="tab-pl-import" onclick="pliOpen()" style="display:none">Import Excel</button>
+      <button class="tab sn-b sup-only" id="tab-pl-names" onclick="snOpen()" style="display:none">System names</button>
       <button class="tab sn-b admin-only" id="tab-pl-approvals" data-tab="approvals" onclick="switchTab('approvals')" style="display:none">Approvals <span id="pl-tab-cnt" style="background:#C00000;color:#fff;padding:1px 7px;border-radius:10px;font-size:11px;margin-left:4px;display:none">0</span></button>
     </div>
     <div class="sn" data-sec="dr">
@@ -1346,16 +1347,16 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
         </div>
         <div id="dr-header-register" style="display:none;gap:8px;align-items:center">
           <button class="btn primary" onclick="switchTab('dailyreport-new')">+ Add Daily Report</button>
-          <button class="btn primary" type="button" onclick="drOpenBuilder()">🖨 Print / Save report…</button>
-          <button class="btn" id="dr-export-btn" onclick="exportDailyReportsCSV()">⇩ Export Reports CSV</button>
-          <button class="btn primary sup-only" id="dr-compile-btn" onclick="compileMasterReport()" style="display:none">📄 Compile Master Report</button>
+          <button class="btn primary" type="button" onclick="drOpenBuilder()">Print / Save report…</button>
+          <button class="btn" id="dr-export-btn" onclick="exportDailyReportsCSV()">Export Reports CSV</button>
+          <button class="btn primary sup-only" id="dr-compile-btn" onclick="compileMasterReport()" style="display:none">Compile Master Report</button>
         </div>
       </div>
 
       <div id="dr-entry-pane">
       <!-- SUBMIT FORM -->
       <div class="dr-form-section">
-        <div class="dr-section-head">📋 Report Information</div>
+        <div class="dr-section-head">Report Information</div>
         <div class="dr-section-body">
           <div class="dr-grid3">
             <div class="field"><label for="dr-rep-no">Report No.</label><input id="dr-rep-no" readonly style="background:#EEF2F8;color:#1F3864;font-weight:700;font-family:monospace"></div>
@@ -1370,7 +1371,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
       </div>
 
       <div class="dr-form-section">
-        <div class="dr-section-head">🔧 Activities Performed Today</div>
+        <div class="dr-section-head">Activities Performed Today</div>
         <div class="dr-section-body">
           <div class="dra-tools"><button class="btn sm" type="button" onclick="drFromYesterday()" title="Copies the activities that were not completed and the plan of your last report">↺ Carry forward</button><button class="btn sm" type="button" id="dr-polish" onclick="drPolishUndo?drPolishRevert():drPolishAll()" title="Tidies the wording of every activity into plain report English — you can undo">✎ Polish wording</button><span class="dra-hint">One line per activity · Ctrl+Enter adds a new line</span><span id="dr-draft-state" class="dra-draft" aria-live="polite"></span></div>
           <div id="drp-box" class="drp-box" aria-live="polite"></div>
@@ -1381,34 +1382,34 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
         </div>
       </div>
       <div class="dr-form-section">
-        <div class="dr-section-head">✅ Achievements & Milestones</div>
+        <div class="dr-section-head">Achievements & Milestones</div>
         <div class="dr-section-body">
           <div class="field"><textarea id="dr-achievements" style="min-height:70px" placeholder="What was completed or achieved today?&#10;e.g. ACW checklist Section 2 signed off, Pressure test passed on CAS..."></textarea></div>
         </div>
       </div>
 
       <div class="dr-form-section">
-        <div class="dr-section-head">⚠️ Issues & Challenges</div>
+        <div class="dr-section-head">Issues & Challenges</div>
         <div class="dr-section-body">
           <div class="field"><textarea id="dr-issues" style="min-height:70px" placeholder="Any issues encountered and action taken?&#10;e.g. Instrument calibration failed on 00SCA16CP001A – reported to EPC for rectification...&#10;Leave blank if no issues."></textarea></div>
         </div>
       </div>
 
       <div class="dr-form-section">
-        <div class="dr-section-head">📅 Plan for Next Working Day</div>
+        <div class="dr-section-head">Plan for Next Working Day</div>
         <div class="dr-section-body">
           <div class="field"><textarea id="dr-plans" style="min-height:70px" placeholder="What is planned for tomorrow?&#10;e.g. Continue CAS commissioning checklist, complete loop check on IA receivers, coordinate with Siemens vendor..."></textarea></div>
         </div>
       </div>
 
       <div class="dr-form-section">
-        <div class="dr-section-head">🚩 Major Issues &amp; Decisions</div>
+        <div class="dr-section-head">Major Issues &amp; Decisions</div>
         <div class="dr-section-body" id="is-dr"><p class="mr-note">Loading…</p></div>
       </div>
 
       <!-- PHOTOS -->
       <div class="dr-form-section">
-        <div class="dr-section-head">📷 Supporting Photos (Optional)</div>
+        <div class="dr-section-head">Supporting Photos (Optional)</div>
         <div class="dr-section-body">
           <div class="photo-area" onclick="document.getElementById('dr-photo-input').click()">
             <input type="file" id="dr-photo-input" accept="image/*" multiple onchange="handleDRPhotos(event)" style="display:none">
@@ -1468,7 +1469,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
     <div id="master-report-zone" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:9999;overflow-y:auto">
       <div style="max-width:900px;margin:0 auto;padding:30px" id="master-report-content"></div>
       <div style="text-align:center;padding:16px;background:#f5f5f5;border-top:1px solid #ddd" class="no-print">
-        <button class="btn primary" onclick="savePDF()">💾 Save as PDF</button>
+        <button class="btn primary" onclick="savePDF()">Save as PDF</button>
         <button class="btn" onclick="document.getElementById('master-report-zone').style.display='none'">Close</button>
       </div>
     </div>
@@ -1485,7 +1486,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
       </div>
       <div id="users-list"><div class="loading"><div class="loading-spinner"></div><br>Loading...</div></div>
       <div class="sm-card al-card">
-        <div class="sm-h">🕘 Activity log</div>
+        <div class="sm-h">Activity log</div>
         <p class="sm-p">Every change on the site — who did it and when: tickets, daily reports, documents, users, approvals and the O&amp;M Library. Entries can't be edited.</p>
         <div class="al-filters">
           <select id="al-user" onchange="alLoad(false)" aria-label="User"><option value="">Everyone</option></select>
@@ -1497,16 +1498,16 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
       </div>
       <div id="sm-panel" class="sm-panel">
         <div class="sm-card">
-          <div class="sm-h">🗂 File storage</div>
+          <div class="sm-h">File storage</div>
           <p class="sm-p">Documents and photos are now saved in Supabase Storage, which keeps the database small and the site fast. Older files may still be inside the database — move them here. Each file is uploaded and checked before anything in the database changes; you can stop and continue later.</p>
           <div id="sm-status" class="sm-status"></div>
           <div class="sm-actions"><button class="btn primary" id="sm-run" onclick="smRun()">Move files to Storage</button><button class="btn" id="sm-stop" onclick="smStop=true" disabled>Stop</button><button class="btn" onclick="smStatus()">Check again</button><span id="sm-prog" class="sm-muted"></span></div>
           <div id="sm-log" class="sm-log"></div>
         </div>
         <div class="sm-card">
-          <div class="sm-h">🛟 Backups</div>
+          <div class="sm-h">Backups</div>
           <p class="sm-p"><b>Full backup</b> — one ZIP with everything: all data plus every photo and document as normal files you can open. Nothing is changed or deleted. Keep it on your computer or a drive (it includes user accounts — store it safely).</p>
-          <div class="sm-actions"><button class="btn primary" id="sm-dl" onclick="smDownload()">⬇ Download full backup (data + photos + files)</button><span id="sm-last" class="sm-muted"></span></div>
+          <div class="sm-actions"><button class="btn primary" id="sm-dl" onclick="smDownload()">Download full backup (data + photos + files)</button><span id="sm-last" class="sm-muted"></span></div>
           <p class="sm-p" style="margin-top:14px"><b>Automatic copy</b> — every night at 02:30 (Riyadh) all QAS2 data is copied inside Supabase. Copies are kept, never deleted.</p>
           <div class="sm-actions"><button class="btn" id="sm-bk-now" onclick="smBackupNow()">Copy data now</button></div>
           <div id="sm-bk" class="sm-bk"></div>
@@ -1529,14 +1530,14 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
     <div class="view no-print" id="view-om">
       <div class="om-head">
         <div>
-          <div class="om-title">📚 O&amp;M Library — Manuals Tree</div>
+          <div class="om-title">O&amp;M Library — Manuals Tree</div>
           <div class="om-sub">Each main system with its main O&amp;M manual and the sub-system manuals under it. Click a status to filter.</div>
         </div>
         <div class="om-head-actions">
-          <div class="om-seg" role="group" aria-label="View"><button class="om-viewbtn" type="button" data-v="tree" aria-pressed="true" onclick="omSetView('tree')">🌳 Tree</button><button class="om-viewbtn" type="button" data-v="dash" aria-pressed="false" onclick="omSetView('dash')">📊 Dashboard</button></div>
-          <button class="btn sm" type="button" onclick="omOpenHistory()">🕘 History</button>
-          <button class="btn sm om-admin" type="button" onclick="omOpenFields()">⚙ Manage Fields</button>
-          <button class="btn sm" type="button" onclick="omExportExcel()">⬇ Export Excel</button>
+          <div class="om-seg" role="group" aria-label="View"><button class="om-viewbtn" type="button" data-v="tree" aria-pressed="true" onclick="omSetView('tree')">Tree</button><button class="om-viewbtn" type="button" data-v="dash" aria-pressed="false" onclick="omSetView('dash')">Dashboard</button></div>
+          <button class="btn sm" type="button" onclick="omOpenHistory()">History</button>
+          <button class="btn sm om-admin" type="button" onclick="omOpenFields()">Manage Fields</button>
+          <button class="btn sm" type="button" onclick="omExportExcel()">Export Excel</button>
           <button class="btn primary sm om-edit" type="button" onclick="omOpenEdit(null,null)">+ Add Area</button>
         </div>
       </div>
@@ -1558,7 +1559,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
     </div>
     <div class="view no-print" id="view-docs">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
-        <div style="font-size:16px;font-weight:700;color:var(--navy)">📁 Document Controller</div>
+        <div style="font-size:16px;font-weight:700;color:var(--navy)">Document Controller</div>
         <button class="btn primary" id="doc-upload-btn" onclick="showUploadDoc()">+ Upload Document</button>
       </div>
 
@@ -1780,7 +1781,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
         <div class="field"><label for="ho-rem">Remarks</label><textarea id="ho-rem" rows="2" placeholder="optional — printed in the report"></textarea></div></fieldset>
       <fieldset><legend>4 · What to include</legend><div id="ho-secs"></div></fieldset>
     </div></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px"><button class="btn" type="button" onclick="hoClose()">Cancel</button><button class="btn primary" type="button" onclick="hoGenerate()">📄 Generate report</button></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px"><button class="btn" type="button" onclick="hoClose()">Cancel</button><button class="btn primary" type="button" onclick="hoGenerate()">Generate report</button></div>
   </div></div></div>
 <div class="modal-bg" id="sn-bg"><div class="modal" style="max-width:980px;width:96vw"><div class="modal-head"><h3>System names — merge look-alikes</h3><button onclick="snClose()" aria-label="Close">&times;</button></div>
   <div class="modal-body"><div id="sn-body"></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" type="button" onclick="snClose()">Close</button></div></div></div></div>
@@ -1849,7 +1850,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
       <div class="om-meta" id="om-f-meta"></div>
       <div class="om-modal-actions">
         <button class="btn danger om-del" type="button" id="om-f-delete" onclick="omAskDelete()">Delete</button>
-        <button class="btn" type="button" id="om-f-files" onclick="if(omEditing){omCloseModal('om-modal-bg');omOpenFiles(omEditing.id);}">📎 Attachments</button>
+        <button class="btn" type="button" id="om-f-files" onclick="if(omEditing){omCloseModal('om-modal-bg');omOpenFiles(omEditing.id);}">Attachments</button>
         <span style="flex:1"></span>
         <button class="btn" type="button" onclick="omCloseModal('om-modal-bg')">Cancel</button>
         <button class="btn primary" type="button" id="om-f-save" onclick="omSaveModal()">Save</button>
@@ -1893,8 +1894,8 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
         <label class="drb-opt"><input type="radio" name="drb-layout" value="system"> Combined by system (best for weekly / management reports)</label>
       </fieldset>
       <div class="om-modal-actions"><span class="om-sub" style="flex:1">Your choices are remembered for next time.</span>
-        <button class="btn" type="button" onclick="drbExcel()">⬇ Excel</button>
-        <button class="btn primary" type="button" onclick="drbPrint()">🖨 Open printable report</button></div>
+        <button class="btn" type="button" onclick="drbExcel()">Excel</button>
+        <button class="btn primary" type="button" onclick="drbPrint()">Open printable report</button></div>
     </div>
   </div>
 </div>
@@ -1907,7 +1908,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
       <div id="om-files-list"></div>
       <div id="om-files-add" class="om-files-add">
         <div class="om-up">
-          <label class="btn primary" for="om-up-input" style="cursor:pointer">⬆ Upload PDF / file</label>
+          <label class="btn primary" for="om-up-input" style="cursor:pointer">Upload PDF / file</label>
           <input id="om-up-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.zip,image/*" onchange="omUploadFile(this)" style="display:none">
           <span class="om-sub">Up to 50 MB per file. Bigger manuals: add them as a link.</span>
         </div>
@@ -1915,7 +1916,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
         <div class="om-linkrow">
           <input id="om-link-title" type="text" placeholder="Link title (optional)" aria-label="Link title">
           <input id="om-link-url" type="url" placeholder="Paste link: Aconex, OneDrive, SharePoint…" aria-label="Link address">
-          <button class="btn" type="button" onclick="omAddLink()">🔗 Add link</button>
+          <button class="btn" type="button" onclick="omAddLink()">Add link</button>
         </div>
         <label class="om-check" id="om-up-mark-wrap"><input type="checkbox" id="om-up-mark" checked> Mark this item as <b>Received</b> when I attach a manual</label>
       </div>
@@ -1974,19 +1975,19 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
 
   <!-- DESCRIPTION -->
   <div class="pt-section">
-    <div class="pt-section-head">📋 Description of Deficiency</div>
+    <div class="pt-section-head">Description of Deficiency</div>
     <div class="pt-section-body" id="print-desc"></div>
   </div>
 
   <!-- ACTION -->
   <div class="pt-section">
-    <div class="pt-section-head">🔧 Required Corrective Action</div>
+    <div class="pt-section-head">Required Corrective Action</div>
     <div class="pt-section-body" id="print-action"></div>
   </div>
 
   <!-- PHOTOS -->
   <div class="pt-section" id="print-photos-section" style="display:none">
-    <div class="pt-section-head">📷 Photographic Evidence</div>
+    <div class="pt-section-head">Photographic Evidence</div>
     <div class="pt-photo-grid" id="print-photos"></div>
   </div>
 
@@ -2008,7 +2009,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
 
 <!-- Print button -->
 <div class="pt-no-print" style="text-align:center;padding:16px;background:#f5f5f5;border-top:1px solid #ddd;display:none">
-  <button onclick="window.print()" style="background:#1F3864;color:#fff;border:none;padding:10px 28px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;margin-right:8px">🖨 Print / Save as PDF</button>
+  <button onclick="window.print()" style="background:#1F3864;color:#fff;border:none;padding:10px 28px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;margin-right:8px">Print / Save as PDF</button>
   <button onclick="closePrintArea()" style="background:#eee;color:#333;border:none;padding:10px 20px;border-radius:6px;font-weight:600;font-size:13px;cursor:pointer">Close</button>
 </div>
 </div>
@@ -4839,18 +4840,18 @@ async function compileMasterReport(){
       '<\/html>'
     ].join('');
     const win=window.open('','_blank','width=900,height=700');
-    if(!win){showToast('Allow popups to generate PDF');if(btn){btn.disabled=false;btn.textContent='📄 Compile Master Report';}return;}
+    if(!win){showToast('Allow popups to generate PDF');if(btn){btn.disabled=false;btn.textContent='Compile Master Report';}return;}
     win.document.open();
     win.document.write(await sbResolveHtml(printHtml));
     win.document.close();
     win.focus();
     setTimeout(function(){
       try{win.print();}catch(e){}
-      if(btn){btn.disabled=false;btn.textContent='📄 Compile Master Report';}
+      if(btn){btn.disabled=false;btn.textContent='Compile Master Report';}
     },800);
   }catch(err){
     showToast('Error: '+err.message);
-    if(btn){btn.disabled=false;btn.textContent='📄 Compile Master Report';}
+    if(btn){btn.disabled=false;btn.textContent='Compile Master Report';}
   }
 }
 
@@ -6889,6 +6890,8 @@ async function opTodayMore(t){
   try{const rs=await fetchReportsByDate(t);const me=currentUser?.username;const mine=(rs||[]).filter(r=>r.submitted_by_username===me);const el=opEl('op-st-dr');
     if(el){const ok=mine.length>0;el.className='op-step'+(ok?' ok':'');el.querySelector('.op-sn').textContent=ok?'✓':'4';el.querySelector('small').textContent=ok?`Submitted${mine[0].report_no?' · '+mine[0].report_no:''} — ${(rs||[]).length} report${(rs||[]).length===1?'':'s'} today from the team`:`Not submitted yet · ${(rs||[]).length} report${(rs||[]).length===1?'':'s'} from the team today`;el.querySelector('.op-pb i').style.width=ok?'100%':'0%';const b=el.querySelector('button');b.textContent=ok?'View':'Write';b.className='btn sm'+(ok?'':' primary');if(ok)el.onclick=()=>switchTab('dailyreport-register');}}catch(e){}
   const box=opEl('op-today-att');if(!box||isViewer())return;const rows=[];
+  if(isAdmin||isSupervisor){let lb='';try{lb=localStorage.getItem('qas2_last_full_backup')||'';}catch(e){}const age=lb?opDays(lb,t):null;
+    if(age==null||age>=7)rows.push(`<div class="op-todo" onclick="navPick('users','sm-panel')"><b>Full backup — ${age==null?'none from this computer yet':'last one '+age+' days ago'}</b><span>Download a copy of all data, photos and files every week — nothing is changed</span><i>→</i></div>`);}
   try{const tk=await fetchAllTickets();const op=(tk||[]).filter(x=>x.status==='OPEN');const a=op.filter(x=>x.priority==='A');
     if(op.length)rows.push(`<div class="op-todo ${a.length?'':'ok'}" onclick="switchTab('register')"><b>Punch list — ${op.length} open</b><span>${a.length?`<b class="pri-A">${a.length} category A</b> · `:''}tap to open the register</span><i>→</i></div>`);}catch(e){}
   if(isSupervisor()){try{const cr=(await sbFetch('qas2_mr_cr_cases?select=cr_no,status&status=neq.Closed'))||[];const n=cr.filter(c=>c.status!=='Removed').length;
@@ -7837,7 +7840,7 @@ function opHowL(m){return (OP_HOW.find(h=>h[0]===(m.mode||'totalizer'))||OP_HOW[
 function opGroupLines(k){return opMeters.filter(m=>opKindOf(m)===k).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||String(a.code).localeCompare(b.code));}
 function opLinesEditor(){
   return `<div class="op-lgrid">${OP_LOG_GROUPS.map(([k,l])=>{const list=opGroupLines(k);if(!list.length&&k==='fuel')return '';const on=list.filter(m=>m.active!==false).length;
-    return `<div class="mr-card op-lc"><div class="op-lh"><b>${l}</b><span>${on} of ${list.length} shown</span></div><div class="op-ll">
+    return `<div class="mr-card op-lc"><div class="op-lh"><b>${dlLabel(l)}</b><span>${on} of ${list.length} shown</span></div><div class="op-ll">
       ${list.map((m,i)=>`<div class="op-li${m.active===false?' off':''}"><div class="op-mv2"><button type="button" aria-label="Move up" ${i?'':'disabled'} onclick="opMeterMove('${escapeHtml(m.code)}',-1)">▲</button><button type="button" aria-label="Move down" ${i<list.length-1?'':'disabled'} onclick="opMeterMove('${escapeHtml(m.code)}',1)">▼</button></div>
         <div class="op-lt"><b>${escapeHtml(m.name)}</b><small>${escapeHtml(opHowL(m))} · ${escapeHtml(m.unit||'')}</small></div>
         <label class="op-sw" title="${m.active===false?'Hidden — switch on to show in the Daily Log':'Shown in the Daily Log'}"><input type="checkbox" ${m.active!==false?'checked':''} onchange="opMeterToggle('${escapeHtml(m.code)}',this.checked,this)"><span></span></label>
@@ -7888,7 +7891,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-2045';
+const APP_BUILD='20261206-2140';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -8260,27 +8263,28 @@ async function isPrintSection(dates,E,ids,mode,photos){
 }
 // ── SETUP (supervisors & admins)
 function opRenderSetup(){
-  const tabs=[['meters','📋 Daily Log lines'],['equip','⚙ Equipment'],['groups','🔁 Changeover groups'],['hours','🕗 Working hours']];
-  let h=`<div class="mr-pills">${tabs.map(t=>`<button type="button" class="mr-pill${opSetupTab===t[0]?' on':''}" onclick="opSetupTab='${t[0]}';opDraw()">${t[1]}</button>`).join('')}</div>`;
+  const tabs=[['meters','Daily Log lines'],['equip','Equipment'],['groups','Changeover groups'],['hours','Working hours']];
+  let h=`<div class="dl-bar co-bar"><h1>Setup</h1><span class="dl-sub">What the Daily Log, Running hours and Changeover pages show</span></div>
+    <div class="dl-flt"><div class="dl-sw st-sw">${tabs.map(t=>`<button type="button" class="${opSetupTab===t[0]?'on':''}" onclick="opSetupTab='${t[0]}';opDraw()">${t[1]}</button>`).join('')}</div></div>`;
   if(opSetupTab==='equip'){
-    h+=`<div class="mr-help">Everything that has a running-hour counter. Tick <b>Monthly report</b> for equipment that should appear in the report's counter table. <b>Hours / starts before tracking</b> = the counter values on the baseline date (used for totals since commissioning). This is the only place equipment is edited.</div>
+    h+=`<section class="dl-card st-card"><div class="st-help">Everything that has a running-hour counter. Tick <b>Monthly report</b> for equipment that should appear in the report's counter table. <b>Hours / starts before tracking</b> = the counter values on the baseline date (used for totals since commissioning). This is the only place equipment is edited.</div>
       <div class="mr-tw"><table class="op-t op-set"><thead><tr><th>Code</th><th>Name</th><th>System</th><th>KKS</th><th>Category</th><th>Hours before tracking</th><th>Starts before tracking</th><th>Baseline date</th><th>Monthly report</th><th>Active</th></tr></thead><tbody>
       ${opEqAll.concat([{code:'',_new:1}]).map(e=>`<tr data-code="${escapeHtml(e.code||'')}"><td>${e._new?'<input data-f="code" placeholder="+ new code">':'<b>'+escapeHtml(e.code)+'</b>'}</td>
         <td><input data-f="name" value="${escapeHtml(e.name||'')}"></td><td><input data-f="system" value="${escapeHtml(e.system||'')}" list="op-sys-l"></td><td><input data-f="kks" value="${escapeHtml(e.kks||'')}"></td><td><input data-f="grp" value="${escapeHtml(e.grp||'')}"></td>
         <td><input data-f="baseline_rhr" inputmode="decimal" style="width:90px" value="${e.baseline_rhr!=null&&!e._new?escapeHtml(String(e.baseline_rhr)):''}"></td><td><input data-f="baseline_starts" inputmode="numeric" style="width:80px" value="${e.baseline_starts!=null&&!e._new?escapeHtml(String(e.baseline_starts)):''}"></td><td><input type="date" data-f="baseline_date" value="${escapeHtml(e.baseline_date||'')}"></td>
         <td class="c"><input type="checkbox" data-f="in_report" ${e._new?'':e.in_report!==false?'checked':''}></td><td class="c"><input type="checkbox" data-f="active" ${e.active!==false?'checked':''}></td></tr>`).join('')}</tbody></table></div>
       <datalist id="op-sys-l">${[...new Set(opEq.map(e=>e.system).filter(Boolean))].map(s=>`<option value="${escapeHtml(s)}">`).join('')}</datalist>
-      <div class="mr-savebar"><span class="st">Edit any cell, then save</span><button class="btn primary" type="button" onclick="opSaveEquip(this)">Save equipment</button></div>`;
+      <div class="mr-savebar"><span class="st">Edit any cell, then save</span><button class="btn primary" type="button" onclick="opSaveEquip(this)">Save equipment</button></div></section>`;
   }else if(opSetupTab==='groups'){
-    h+=`<div class="mr-help">A group is a set of duty / standby units that swap. Set the weekday, and how many run at the same time.</div>
+    h+=`<div class="dl-sub co-tip">A group is a set of duty / standby units that swap. Set the weekday, and how many run at the same time.</div>
       <div class="op-gcs">${opGroups.map(g=>`<div class="mr-card"><div class="op-co-h"><div><b>${escapeHtml(g.name)}</b><small>${escapeHtml(g.grp)} · ${g.weekday!=null?OP_WD[g.weekday]:'no day'} · ${g.duty_n||1} on duty${g.active===false?' · inactive':''}</small></div><button class="btn sm" type="button" onclick="opGrpEdit('${escapeHtml(g.grp)}')">Edit</button></div><div class="mr-note">${(g.members||[]).map(opEqName).map(escapeHtml).join(' · ')}</div></div>`).join('')}</div>
       <button class="btn primary" type="button" onclick="opGrpEdit(null)">+ New changeover group</button>`;
   }else if(opSetupTab==='meters'){
-    h+=`<div class="mr-help">These are the lines of the <b>Daily Log</b>. Switch a line off to hide it (its readings are kept), use ▲▼ to change the order, <b>Edit</b> to rename or change the unit, and <b>+ Add line</b> for a new meter, tank or reading. Changes save straight away.</div>`+opLinesEditor();
+    h+=`<div class="dl-sub co-tip">These are the lines of the <b>Daily Log</b>. Switch a line off to hide it (its readings are kept), use ▲▼ to change the order, <b>Edit</b> to rename or change the unit, and <b>+ Add line</b> for a new meter, tank or reading. Changes save straight away.</div>`+opLinesEditor();
   }else{
     const w=opSet.work_hours||{};
-    h+=`<div class="mr-help">Changeovers must be done in these hours. Anything recorded outside is still saved but flagged.</div>
-      <div class="mr-card"><div class="op-wd">${OP_WD.map((n,i)=>`<label><input type="checkbox" class="op-wdc" value="${i}" ${(w.days||[]).includes(i)?'checked':''}> ${n}</label>`).join('')}</div>
+    h+=`<div class="dl-sub co-tip">Changeovers must be done in these hours. Anything recorded outside is still saved but flagged.</div>
+      <div class="mr-card st-wh"><div class="op-wd">${OP_WD.map((n,i)=>`<label><input type="checkbox" class="op-wdc" value="${i}" ${(w.days||[]).includes(i)?'checked':''}> ${n}</label>`).join('')}</div>
       <div class="op-row2"><label>From<input type="time" id="op-wh-from" value="${escapeHtml(w.from||'07:00')}"></label><label>To<input type="time" id="op-wh-to" value="${escapeHtml(w.to||'15:00')}"></label></div>
       <button class="btn primary" type="button" onclick="opSaveWH(this)">Save working hours</button></div>`;
   }

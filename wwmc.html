@@ -447,6 +447,18 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .pl-kpi .lbl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748B;margin:0}.pl-kpi .val{font-size:24px;font-weight:800;color:#0F1E36;margin-top:3px}.pl-kpi .open .val{color:#B91C1C}.pl-kpi .closed .val{color:#15803D}.pl-kpi .over .val{color:#B45309}
 .pl-flt{gap:8px!important}.pl-card{overflow:visible}.pl-card #register-body{overflow-x:auto}
 @media (max-width:760px){.pl-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.pl-bar .evx-act{width:100%;margin-left:0}}
+.pid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}.pid-c{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px}
+.pid-ct b{display:block;font-size:15px;color:#0F1E36}.pid-ct small{color:#64748B;font-size:12px}.pid-cn{display:flex;gap:6px;flex-wrap:wrap}.pid-cn span{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.pid-cn .ok,.pid-st.ok{background:#ECFDF3;color:#15803D}.pid-cn .sg,.pid-st.sg{background:#FEF3C7;color:#B45309}.pid-cn .ck,.pid-st.ck{background:#FEE2E2;color:#B91C1C}.pid-cb{display:flex;gap:6px;flex-wrap:wrap}.pid-meta{font-size:11.5px;color:#94A3B8}.pid-del{color:#B91C1C}
+.pid-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}.pid-s{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:9px 11px;font:inherit;cursor:pointer;text-align:left}
+.pid-s.on{border-color:#1F3864;box-shadow:0 0 0 2px #1F386433}.pid-s b{font-size:20px;color:#0F1E36}.pid-s span{font-size:11.5px;color:#475569;font-weight:600}.pid-s i{font-style:normal;display:flex;gap:4px;flex-wrap:wrap}.pid-s em{font-style:normal;font-size:10.5px;font-weight:700;border-radius:999px;padding:1px 7px}.pid-s em.ok{background:#ECFDF3;color:#15803D}.pid-s em.sg{background:#FEF3C7;color:#B45309}.pid-s em.ck{background:#FEE2E2;color:#B91C1C}
+.pid-t td{text-align:left!important;font-size:12.5px;vertical-align:top}.pid-t th{text-align:left!important}.pid-t td:nth-child(4){min-width:260px}.pid-f{color:#475569;max-width:280px}.pid-k{font-weight:700;color:#1D4ED8;text-decoration:none;font-family:Consolas,monospace;font-size:12.5px;white-space:nowrap}
+.pid-st{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}.pid-t select,.pid-t input{font:inherit;font-size:12px;padding:4px 6px;border:1px solid #CBD5E1;border-radius:6px;margin:1px 0;width:150px;display:block}
+.pid-modal{max-width:1600px!important;width:98vw!important}.pid-modal .modal-body{padding:0}.pid-vt{font-size:15px}.pid-vb{display:flex;flex-direction:column;height:84vh}.pid-tool{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid #E2E8F0}.pid-tool select,.pid-tool input{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #CBD5E1;border-radius:7px}.pid-sp{flex:1}
+.pid-sc{flex:1;overflow:auto;background:#E5E9F0;position:relative}.pid-pg{position:relative;display:inline-block;margin:4px}.pid-pg canvas{display:block;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:crosshair}
+.pid-hl{position:absolute;border:3px solid #DC2626;background:rgba(255,214,0,.35);border-radius:6px;pointer-events:none;animation:pidp 1.2s ease-in-out 3}@keyframes pidp{50%{box-shadow:0 0 0 10px rgba(220,38,38,.25)}}
+.pid-info{padding:8px 12px;border-top:1px solid #E2E8F0;font-size:13px;color:#334155;min-height:20px}.pid-lnk{border:1px solid #93C5FD;background:#EFF6FF;color:#1D4ED8;border-radius:999px;font:inherit;font-size:11.5px;font-weight:600;padding:1px 8px;cursor:pointer;margin:2px 2px 0 0}
+@media (max-width:760px){.pid-grid{grid-template-columns:1fr}.pid-vb{height:80vh}#pid-q{min-width:0!important;flex:1}}
 .db-t th,.db-t td{text-align:left!important}.db-m{font:inherit;font-size:13.5px;padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff}
 .db-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.db-k{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px}.db-k span{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748B}
 .db-k b{display:block;font-size:22px;font-weight:800;color:#0F1E36;margin-top:3px;font-variant-numeric:tabular-nums}.db-k b small{font-size:12px;font-weight:600;color:#64748B;margin-left:4px}.db-k.bad b{color:#B91C1C}.db-k.warn b{color:#B45309}
@@ -3344,7 +3356,7 @@ async function showDetail(id){
       <div class="detail-label">Priority</div><div><span class="badge pri-${(ticket.priority||'').toLowerCase()}">${pl[ticket.priority]||ticket.priority}</span></div>
       <div class="detail-label">Status</div><div><span class="badge ${od?'overdue':ticket.status==='OPEN'?'open':ticket.status==='CLOSED'?'closed':'overdue'}">${od?'OVERDUE':(ticket.status==='PRE-COMMISSIONING'?'PRE-COMMISSIONING':ticket.status)}</span></div>
       <div class="detail-label">P&amp;ID Ref</div><div>${ticket.pid||'–'}</div>
-      <div class="detail-label">KKS Tags</div><div>${ticket.kks||'–'}</div>
+      <div class="detail-label">KKS Tags</div><div>${ticket.kks||'–'} <span id="tk-pid"></span></div>
       <div class="detail-label">Raised By</div><div>${ticket.raised_by||'–'}</div>
       <div class="detail-label">Date Raised</div><div>${ticket.date||'–'}</div>
       <div class="detail-label">Target Close</div><div>${ticket.deadline||'–'}</div>
@@ -3364,6 +3376,7 @@ async function showDetail(id){
       <button class="btn" onclick="closeModal()">Close</button>
     </div>`;
   document.getElementById('modal-bg').classList.add('show');
+   if(ticket.kks)pidKksLinks(ticket.kks).then(ks=>{const el=document.getElementById('tk-pid');if(el&&ks.length)el.innerHTML=ks.map(k=>`<button type="button" class="pid-lnk" onclick="pidFindAsk('${k}')" title="Open ${k} on the P&ID">P&amp;ID ↗ ${k}</button>`).join(' ');}).catch(()=>{});
   tkLoadLog(ticket);
 }
 
@@ -6679,7 +6692,7 @@ function smInit(){if(!smEl('sm-panel'))return;smStatus();smBackups();let l='';tr
 // ═════════════════════════ OPERATIONS ═════════════════════════
 // Running hours (daily cumulative counters) · Changeover (duty/standby by actual hours, weekly by system)
 // · Fuel & water (one meter reading a day) · Setup
-const OP_PAGES=[['today','Today'],['dash','Dashboard'],['meters','Daily Log'],['hours','Running hours'],['co','Changeover'],['events','Events'],['issues','Major issues'],['setup','Setup']];
+const OP_PAGES=[['today','Today'],['dash','Dashboard'],['meters','Daily Log'],['hours','Running hours'],['co','Changeover'],['events','Events'],['issues','Major issues'],['pid','P&ID'],['setup','Setup']];
 // four clear places: Today · Daily Log (readings, running hours, changeover) · Events (trips, major issues) · Setup
 const OP_GROUPS=[['today','Today','Your checklist for the day',['today']],['log','Daily Log','Readings, running hours and changeovers',['meters','hours','co']],['ev','Events','Trips, shutdowns and major issues',['events','issues']],['setup','Setup','Lines, equipment and groups',['setup']]];
 function opGroupOf(p){return OP_GROUPS.find(g=>g[3].includes(p))||OP_GROUPS[0];}
@@ -6823,7 +6836,7 @@ async function opRender(force){
   const box=opEl('op-body');if(!box)return;
   if(!opDate)opDate=opToday();
   {const sv=d=>`<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-    const ic={dash:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',today:'<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4M8.5 14.5l2.3 2.2 4.7-4.7"/>',meters:'<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7.5h4M9 12h6.5M9 15.5h6.5M9 8.5h3"/>',hours:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',co:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',events:'<path d="M13 2.8 5.5 13.5h6l-1 7.7 8-11h-6.2z"/>',issues:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',setup:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/>'};
+    const ic={pid:'<path d="M3 7h5v10H3zM16 7h5v10h-5zM8 12h8"/><circle cx="12" cy="12" r="2"/>',dash:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',today:'<rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.8v3.4M16 2.8v3.4M8.5 14.5l2.3 2.2 4.7-4.7"/>',meters:'<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7.5h4M9 12h6.5M9 15.5h6.5M9 8.5h3"/>',hours:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',co:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',events:'<path d="M13 2.8 5.5 13.5h6l-1 7.7 8-11h-6.2z"/>',issues:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',setup:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/>'};
     opEl('op-pages').innerHTML=`<nav class="opn" aria-label="Operations">${OP_PAGES.filter(p=>p[0]!=='setup'||opCanSetup()).map(([k,l])=>`<button type="button" class="${opPage===k?'on':''}" aria-current="${opPage===k?'page':'false'}" onclick="opGo('${k}')">${sv(ic[k]||'')}<span>${escapeHtml(l)}</span></button>`).join('')}</nav>`;
     const nv=opEl('op-pages').querySelector('.opn button.on');if(nv&&nv.scrollIntoView&&window.innerWidth<760)nv.scrollIntoView({block:'nearest',inline:'center'});}
   if(!opLoaded||force){
@@ -6841,7 +6854,7 @@ function opDraw(){
   if(opErr==='setup'){box.innerHTML='<div class="mr-warn">The operations tables are not set up yet — run <b>qas2_operations_setup.sql</b> in Supabase → SQL Editor, then refresh.</div>';return;}
   if(opErr){box.innerHTML='<div class="mr-warn">Could not load: '+escapeHtml(opErr)+'</div>';return;}
   if(opPage==='setup'&&!opCanSetup())opPage='today';
-  ({today:opRenderToday,dash:opRenderDash,hours:opRenderHours,co:opRenderCO,meters:opRenderMeters,events:opRenderEvents,issues:opRenderIssues,setup:opRenderSetup}[opPage]||opRenderToday)();
+  ({today:opRenderToday,dash:opRenderDash,pid:opRenderPid,hours:opRenderHours,co:opRenderCO,meters:opRenderMeters,events:opRenderEvents,issues:opRenderIssues,setup:opRenderSetup}[opPage]||opRenderToday)();
 }
 function opGoGroup(g){const G=OP_GROUPS.find(x=>x[0]===g);if(!G)return;let last=null;try{last=localStorage.getItem('qas2_op_last_'+g);}catch(e){}opGo(G[3].includes(last)?last:G[3][0]);}
 function opGo(p){try{localStorage.setItem('qas2_op_last_'+opGroupOf(p)[0],p);}catch(e){}if(opDirty&&!confirm('You have unsaved readings on this page. Leave without saving?'))return;opPage=p;opLogEdit=false;try{localStorage.setItem('qas2_op_page',p);}catch(e){}opRender();window.scrollTo({top:0});}
@@ -6995,9 +7008,12 @@ async function gsRun(){const q=document.getElementById('gs-q').value.trim();cons
   sec('🔧 Punch list',(tk||[]).filter(t=>hit(t.no,t.system_name,t.description,t.location,t.kks,t.priority&&'cat '+t.priority,t.raised_by,t.responsible)).map(t=>`<button type="button" class="gs-i" onclick="gsGo('tk','${E(String(t.id))}')"><b>${E(t.no||'')}</b><span class="gs-p pri-${E(t.priority||'')}">${E(t.priority||'')}</span><span class="gs-s ${t.status==='CLOSED'?'ok':''}">${E(t.status||'')}</span><em>${E(t.system_name||'')}</em><small>${E(String(t.description||'').slice(0,140))}</small></button>`));
   sec('🚩 Major issues',(isAll||[]).filter(i=>hit(i.no,i.title,i.description,(i.equipment||[]).join(' '),i.category,i.status,i.location)).map(i=>`<button type="button" class="gs-i" onclick="gsGo('is',${i.id})"><b>${E(i.no||'')}</b><span class="gs-s ${i.status==='Resolved'?'ok':''}">${E(i.deleted_at?'Deleted':i.status||'')}</span><em>${E((i.equipment||[]).join(', '))}</em><small>${E(i.title||'')}</small></button>`));
   sec('⚡ Trips & events',(ev||[]).filter(e=>hit(e.equipment,e.kind,e.cause,e.first_out,e.notes,evDate(e.event_at))).map(e=>`<button type="button" class="gs-i" onclick="gsGo('ev',${e.id},'${E(evDate(e.event_at).slice(0,7))}')"><b>${E(e.equipment||'Plant')}</b><span class="ev-ty ${evCls(e.kind)}">${E(e.kind)}</span><em>${E(evWhen(e.event_at))}</em><small>${E(e.cause||'')}</small></button>`));
+  if(/\d/.test(q)&&/[a-z]/i.test(q)&&q.replace(/\s/g,'').length>=5){try{const pm=await pidFind(q);if(my!==gsSeq)return;const seen=new Set();
+    sec('P&ID',pm.filter(x=>{const k=x.id+'@'+x.d.id;if(seen.has(k))return false;seen.add(k);return true;}).map(x=>`<button type="button" class="gs-i" onclick="gsGo('pid','${E(x.d.id)}','${E(x.id)}',${x.a[2]})"><b>${E(x.id)}</b><span>${E(PID_TY[pidKind(x.a[1])]||PID_VK[pidKind(x.a[1])]||'')} · ${E(x.d.title)} · sheet ${x.a[2]-1}</span></button>`));}catch(e){}}
   if(isSupervisor())sec('📄 CR cases',(cr||[]).filter(c=>hit(c.cr_no,c.subject,c.action,c.status,c.notes)).map(c=>`<button type="button" class="gs-i" onclick="gsGo('cr')"><b>${E(c.cr_no)}</b><span class="gs-s ${c.status==='Closed'?'ok':''}">${E(c.status||'')}</span><em>${E(c.issue_date?String(c.issue_date).slice(0,10):'')}</em><small>${E(c.subject||'')}${c.action?' — '+E(c.action):''}</small></button>`));
   box.innerHTML=out.length?out.join(''):`<div class="gs-hint">Nothing found for “${E(q)}”.</div>`;}
-async function gsGo(k,id,extra){gsClose();
+async function gsGo(k,id,extra,pg){gsClose();
+  if(k==='pid'){pidView(id,extra,pg);return;}
   if(k==='tk'){switchTab('register');setTimeout(()=>showDetail(id),150);return;}
   if(k==='is'){switchTab('ops');opPage='issues';try{localStorage.setItem('qas2_op_page','issues');}catch(e){}await opRender();isOpen(id);return;}
   if(k==='ev'){switchTab('ops');opPage='events';evMonth=extra||evMonth;try{localStorage.setItem('qas2_op_page','events');}catch(e){}evOpenId=id;await opRender();return;}
@@ -7661,6 +7677,170 @@ async function opRenderDash(){const B=opEl('op-body');if(!dbMonth)dbMonth=opToda
   mk('db-c4',{type:'bar',data:{labels:rh.map(x=>x.c),datasets:[{label:'Hours',data:rh.map(x=>x.h),backgroundColor:PAL.slice(0,rh.length),borderRadius:3}]},options:{...base,indexAxis:'y',plugins:{...base.plugins,legend:{display:false}},scales:{x:{beginAtZero:true,grid:{color:'#EEF2F7'}},y:{grid:{display:false}}}}});
   mk('db-c5',{type:'line',data:{labels:lab,datasets:dsl.map((m,i)=>({label:m.name.replace(/ level$/i,''),data:days.map(d=>uv(m.code,d)),borderColor:PAL[(i+1)%PAL.length],backgroundColor:PAL[(i+1)%PAL.length],pointRadius:2,tension:.2,spanGaps:true}))},options:{...base,scales:{...base.scales,y:{...base.scales.y,beginAtZero:false}}}});
 }
+// ══ P&ID — upload a drawing, read every KKS with its place on the sheet, open a KKS on the drawing, isolation review
+// Stored without new tables: the PDF in Storage (qas2-files/pid/…), the index in qas2_op_settings (pid_index, pid:<id>, pidrev:<id>).
+const PID_TY={pump:'Pump',hx:'Heat exchanger / cooler',strainer:'Strainer / filter',tank:'Tank / vessel',press:'Pressure instrument',temp:'Temperature instrument',flow:'Flow element',drain:'Drain valve',relief:'Safety / relief valve',root:'Instrument / vent root valve'};
+const PID_VK={iso:'Manual isolation valve',bypass:'Bypass valve',control:'Control valve',motor:'Motor-operated valve',drain:'Drain valve',root:'Instrument / vent root valve',iso_lo:'Isolation valve (locked open)',relief:'Safety / relief valve',valve:'Valve'};
+const PID_CHK=['Confirmed','Not correct','Needs site check'];
+let pidList=null,pidTags={},pidRevs={},pidDocs={},pidOpen=null,pidFil={st:'',ty:'',q:''},pidAllLoaded=false,pidSaveT=null;
+function pidKind(c){const p=c.slice(0,2),n=+c.slice(2);
+  if(p==='AA')return n<100?'iso':n<200?'bypass':n<300?'control':n<400?'motor':n>=500&&n<600?'drain':n>=700&&n<800?'root':n>=800&&n<900?'iso_lo':n>=900?'relief':'valve';
+  return {CP:'press',CT:'temp',AP:'pump',AC:'hx',AT:'strainer',BB:'tank',CF:'flow'}[p]||'other';}
+function pidNorm(k){return String(k||'').toUpperCase().replace(/[\s\-_.]+/g,'');}
+async function pidGetSet(key){try{const r=await sbFetch('qas2_op_settings?select=value&key=eq.'+encodeURIComponent(key));return r&&r[0]?r[0].value:null;}catch(e){return null;}}
+async function pidPutSet(key,value){await sbUpsert('qas2_op_settings',[{key,value}],'key');}
+async function pidLoadList(force){if(pidList&&!force)return pidList;const v=await pidGetSet('pid_index');pidList=(Array.isArray(v)?v:[]).filter(d=>!d.deleted_at);return pidList;}
+async function pidLoadTags(id){if(pidTags[id])return pidTags[id];const v=await pidGetSet('pid:'+id);if(v)pidTags[id]=v;return v;}
+async function pidLoadAll(){if(pidAllLoaded)return;await pidLoadList();try{const r=await sbFetch('qas2_op_settings?select=key,value&key=like.pid:*');(r||[]).forEach(x=>{pidTags[x.key.slice(4)]=x.value;});pidAllLoaded=true;}catch(e){for(const d of pidList)await pidLoadTags(d.id);pidAllLoaded=true;}}
+async function pidLoadRev(id){if(pidRevs[id])return pidRevs[id];const v=await pidGetSet('pidrev:'+id);pidRevs[id]=v&&typeof v==='object'?v:{};return pidRevs[id];}
+// ── reading the drawing: words with positions → KKS tags (system code + component, also when written on two lines or in two pieces)
+async function pidAnalyse(pdf,onProg){const L=await isPdfLib();const pages=[],tags=[];let txt1='';const dn={};
+  const SYS=/^\d{2}[A-Z]{3}\d{2}$/,COMP=/^[A-Z]{2}\d{3}$/,FULL=/^(\d{2}[A-Z]{3}\d{2})([A-Z]{2}\d{3})$/;
+  for(let pn=1;pn<=pdf.numPages;pn++){if(onProg)onProg(pn,pdf.numPages);const pg=await pdf.getPage(pn);const vp=pg.getViewport({scale:1});const W=vp.width,H=vp.height;pages.push([Math.round(W),Math.round(H)]);
+    const tc=await pg.getTextContent();const ws=[];
+    tc.items.forEach(it=>{const s=it.str;if(!s||!s.trim())return;const tx=L.Util.transform(vp.transform,it.transform);if(Math.abs(tx[1])>0.01||Math.abs(tx[2])>0.01)return;
+      const fh=Math.hypot(tx[2],tx[3])||Math.abs(tx[3]);const x=tx[4],y=tx[5];const w=it.width||fh*0.6*s.length;const cw=w/s.length;
+      txt1+=s+' ';
+      let i=0;s.split(/(\s+)/).forEach(tok=>{if(tok.trim())ws.push({t:tok,x0:x+i*cw,x1:x+(i+tok.length)*cw,y0:y-fh*0.82,y1:y+fh*0.18});i+=tok.length;});});
+    const comps=[];ws.forEach(w=>{if(COMP.test(w.t)){comps.push(w);return;}
+      if(/^[A-Z]{2}$/.test(w.t)){const v=ws.find(v=>/^\d{3}$/.test(v.t)&&Math.abs(v.y0-w.y0)<2.5&&v.x0-w.x1>-1.5&&v.x0-w.x1<3.5);if(v)comps.push({t:w.t+v.t,x0:w.x0,x1:v.x1,y0:Math.min(w.y0,v.y0),y1:Math.max(w.y1,v.y1)});}});
+    const syss=ws.filter(w=>SYS.test(w.t));const seen=new Set();
+    const add=(s,c,b)=>{const k=s+c+'@'+Math.round(b[0])+','+Math.round(b[1]);if(seen.has(k))return;seen.add(k);tags.push([s,c,pn,+(b[0]/W).toFixed(4),+(b[1]/H).toFixed(4),+(b[2]/W).toFixed(4),+(b[3]/H).toFixed(4)]);};
+    ws.forEach(w=>{const m=w.t.match(FULL);if(m)add(m[1],m[2],[w.x0,w.y0,w.x1,w.y1]);});
+    comps.forEach(c=>{let best=null;const cx=(c.x0+c.x1)/2;
+      syss.forEach(s=>{const sx=(s.x0+s.x1)/2;let d;if(Math.abs(s.y0-c.y0)<2.5&&c.x0-s.x1>0&&c.x0-s.x1<14)d=0;else{const dy=Math.min(Math.abs(s.y0-c.y1),Math.abs(c.y0-s.y1));if(dy>6||Math.abs(cx-sx)>28)return;d=dy+Math.abs(cx-sx)/5;}
+        if(!best||d<best.d)best={d,s};});
+      if(best){const s=best.s;add(s.t,c.t,[Math.min(c.x0,s.x0),Math.min(c.y0,s.y0),Math.max(c.x1,s.x1),Math.max(c.y1,s.y1)]);}});
+    (txt1.match(/\b[A-Z0-9]{3,5}-\d{2}-[A-Z_]{2,3}-[A-Z]{3}-[A-Z_]{3,5}-\d{4,6}\b/g)||[]).forEach(m=>dn[m]=(dn[m]||0)+1);txt1='';
+    pg.cleanup&&pg.cleanup();}
+  const doc=(Object.entries(dn).sort((a,b)=>b[1]-a[1])[0]||[''])[0];
+  return {pages,t:tags,doc,v:1};}
+// ── isolation review from the tags (rules checked on the Auxiliary Cooling P&ID)
+function pidReview(D){const T=D.t.map(a=>({s:a[0],c:a[1],id:a[0]+a[1],p:a[2],k:pidKind(a[1]),x:(a[3]+a[5])/2*D.pages[a[2]-1][0],y:(a[4]+a[6])/2*D.pages[a[2]-1][1]}));
+  const ids=new Set(T.map(t=>t.id));const byP={};T.forEach(t=>(byP[t.p]=byP[t.p]||[]).push(t));const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);const rows=[];const done=new Set();
+  T.forEach(t=>{const k=t.k;if(!PID_TY[k]||done.has(t.id+'@'+t.p))return;done.add(t.id+'@'+t.p);const P=byP[t.p];const r={p:t.p,kks:t.id,k,res:'',found:'',st:'OK'};
+    if(k==='press'){const rv=P.filter(v=>v.k==='root'&&v.s===t.s&&dist(v,t)<140).sort((a,b)=>dist(a,t)-dist(b,t));
+      if(rv.length){r.res='Root valve found — single isolation for instrument work';r.found=rv.slice(0,2).map(v=>v.id).join(', ');}else{r.res='No root valve next to it on this drawing — check (it may be in a vendor package)';r.st='Check';}}
+    else if(k==='temp')r.res='In a thermowell — no process isolation needed to replace it (confirm the thermowell on site)';
+    else if(k==='flow')r.res='Flow element in the line — isolated with its line section';
+    else if(k==='root')r.res='Root / vent valve';
+    else if(k==='drain'){const near=P.filter(v=>v.id!==t.id&&['drain','iso','iso_lo','root'].includes(v.k)&&dist(v,t)<55);r.found=near.map(v=>v.id).join(', ');
+      if(near.some(v=>v.k==='drain'))r.res='Two valves in series on the drain';else{r.res='One valve on the drain — check the open end has a cap / plug';r.st='Single isolation';}}
+    else if(k==='relief'){const near=P.filter(v=>['iso','iso_lo'].includes(v.k)&&dist(v,t)<70);r.found=near.map(v=>v.id).join(', ');
+      if(near.length){r.res='Isolation valve next to the relief valve — make sure it is locked open';r.st='Check';}else r.res='No isolation under it (correct for safety) — removing it needs the line section isolated and drained';}
+    else{let su=[],di=[];if(k==='pump'&&/^\d{2}[A-Z]{2}C\d{2}$/.test(t.s)){const pre=t.s.slice(0,4),n=t.s.slice(5,7);su=[...ids].filter(i=>i.startsWith(pre+'B'+n+'AA0')).sort();di=[...ids].filter(i=>i.startsWith(pre+'A'+n+'AA0')).sort();}
+      if(su.length&&di.length){r.found=`Suction: ${su.join(', ')} | Discharge: ${di.join(', ')}`;r.res='Can be isolated — manual valves on the suction and the discharge';}
+      else{const R={hx:650,tank:360,pump:470}[k]||260;const vv=P.filter(v=>['iso','iso_lo','motor','bypass'].includes(v.k)&&dist(v,t)<R);const sd={};
+        vv.forEach(v=>{const dx=v.x-t.x,dy=v.y-t.y;const s=Math.abs(dx)>=Math.abs(dy)*0.6?(dx<0?'Left':'Right'):(dy<0?'Above':'Below');(sd[s]=sd[s]||new Set()).add(v.id);});
+        r.found=Object.entries(sd).map(([s,v])=>s+': '+[...v].sort().join(', ')).join(' | ');const n=Object.keys(sd).length;
+        if(n>=2)r.res='Isolation valves on both sides';else{r.res=n?'Isolation valve found on one side only — check on the drawing (it may be a vendor package)':'No isolation valve near it on this drawing — check (it may be on a vendor P&ID)';r.st='Check';}}}
+    rows.push(r);});
+  const ord=Object.keys(PID_TY);rows.sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k)||a.p-b.p||a.kks.localeCompare(b.kks));return rows;}
+// ── page
+async function opRenderPid(){const B=opEl('op-body');const E=escapeHtml;const ce=opCanEnter();
+  if(pidOpen)return pidRenderReview();
+  B.innerHTML='<div class="mr-note" style="padding:20px">Loading the drawings…</div>';await pidLoadList(true);if(opPage!=='pid')return;
+  const cards=await Promise.all(pidList.map(async d=>{const T=await pidLoadTags(d.id);const rv=T?pidReview(T):[];const n={OK:0,'Single isolation':0,Check:0};rv.forEach(r=>n[r.st]++);
+    return `<div class="pid-c"><div class="pid-ct"><b>${E(d.title||d.file||'P&ID')}</b><small>${E(d.doc||'')}${d.doc?' · ':''}${d.pages||'?'} sheet${d.pages>1?'s':''} · ${T?T.t.length:0} KKS tags</small></div>
+      <div class="pid-cn"><span class="ok">${n.OK} OK</span><span class="sg">${n['Single isolation']} single isolation</span><span class="ck">${n.Check} to check</span></div>
+      <div class="pid-cb"><button type="button" class="dl-btn" onclick="pidView('${d.id}')">Open drawing</button><button type="button" class="btn primary sm" onclick="pidOpen='${d.id}';pidFil={st:'',ty:'',q:''};opRenderPid()">Isolation review</button>
+      <button type="button" class="dl-btn" onclick="pidExport('${d.id}',this)">Excel</button>${ce?`<button type="button" class="dl-btn" onclick="pidReread('${d.id}',this)" title="Read the drawing again">Re-read</button><button type="button" class="dl-btn pid-del" onclick="pidRemove('${d.id}')" title="Remove from the list — the file is kept">Remove</button>`:''}</div>
+      <div class="pid-meta">Uploaded ${E(d.at?new Date(d.at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'')} by ${E(d.by||'')}</div></div>`;}));
+  B.innerHTML=`<div class="dl-bar co-bar"><h1>P&amp;ID</h1><span class="dl-sub">Upload a drawing — every KKS is read with its place, and each item gets an isolation check</span>
+      ${ce?`<div class="evx-act"><span class="mr-note" id="pid-up-st"></span><label class="btn primary" style="cursor:pointer">＋ Upload P&amp;ID (PDF)<input type="file" accept="application/pdf,.pdf" multiple hidden onchange="pidUpload(this)"></label></div>`:''}</div>
+    <div class="dl-flt"><input type="search" id="pid-q" placeholder="Find a KKS on all drawings… e.g. 00PGC01AP001 or PGB01 AA001" style="min-width:340px" onkeydown="if(event.key==='Enter')pidFindAsk(this.value)"><button type="button" class="dl-btn" onclick="pidFindAsk(document.getElementById('pid-q').value)">Find</button><span class="dl-sub" id="pid-fr"></span></div>
+    ${pidList.length?`<div class="pid-grid">${cards.join('')}</div>`:`<section class="dl-card"><div class="td-pad"><b>No P&amp;ID uploaded yet.</b><div class="mr-note" style="margin-top:6px">Upload the PDF exactly as issued (text inside, not a scan). The site reads the KKS tags, the valves around each item and builds the isolation review. Nothing is sent outside — the reading happens in your browser.</div></div></section>`}`;}
+async function pidUpload(inp){const files=[...inp.files];inp.value='';if(!files.length)return;const st=opEl('pid-up-st');const L=await isPdfLib();
+  for(const [i,f] of files.entries()){try{st.textContent=`Reading ${f.name}…`;const buf=await f.arrayBuffer();const pdf=await L.getDocument({data:new Uint8Array(buf.slice(0))}).promise;
+      const D=await pidAnalyse(pdf,(p,n)=>{st.textContent=`${i+1}/${files.length} · reading sheet ${p} of ${n}…`;});
+      if(!D.t.length&&!confirm(`No KKS tags were found in “${f.name}” — it may be a scanned drawing. Upload it anyway (it can still be opened)?`))continue;
+      st.textContent='Uploading the file…';const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+      const ref=await sbUploadBlob(FILES_BUCKET,'pid/'+id+'/'+sbSafeName(f.name),new Blob([buf],{type:'application/pdf'}),p=>{st.textContent=`Uploading ${Math.round(p*100)}%…`;});
+      const nice=pidTitle(f.name);
+      await pidPutSet('pid:'+id,D);pidTags[id]=D;await pidLoadList(true);
+      const list=(await pidGetSet('pid_index'))||[];list.push({id,title:nice,file:f.name,doc:D.doc,pages:D.pages.length,ref,by:currentUser?.name||'',at:new Date().toISOString()});await pidPutSet('pid_index',list);
+      showToast(`${nice}: ${D.t.length} KKS tags read ✓`,'success');}
+    catch(e){showToast('Could not add '+f.name+': '+e.message,'error');}}
+  st.textContent='';pidAllLoaded=false;opRenderPid();}
+function pidTitle(fn){let n=String(fn||'').replace(/\.pdf$/i,'');const m=n.match(/(P&?ID[_\s-].*)$/i);if(m)n=m[1];n=n.replace(/[_]+/g,' ').replace(/\s+/g,' ').trim().replace(/^P&?ID\b/i,'P&ID');
+  return n.split(' ').map(w=>/^P&ID$/.test(w)||/\d/.test(w)&&w.length>3?w:w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(' ')||fn;}
+async function pidReread(id,btn){const d=pidList.find(x=>x.id===id);if(!d)return;const t=btn.textContent;btn.disabled=true;btn.textContent='Reading…';
+  try{const pdf=await pidDoc(id);const D=await pidAnalyse(pdf,(p,n)=>{btn.textContent=`${p}/${n}…`;});await pidPutSet('pid:'+id,D);pidTags[id]=D;showToast(`${D.t.length} KKS tags read ✓`,'success');opRenderPid();}
+  catch(e){showToast('Could not read it: '+e.message,'error');btn.disabled=false;btn.textContent=t;}}
+async function pidRemove(id){if(!confirm('Remove this drawing from the list? The file and its index are kept and can be restored.'))return;const list=(await pidGetSet('pid_index'))||[];const d=list.find(x=>x.id===id);if(d){d.deleted_at=new Date().toISOString();d.deleted_by=currentUser?.name||'';}await pidPutSet('pid_index',list);opRenderPid();}
+async function pidDoc(id){if(pidDocs[id])return pidDocs[id];const d=(pidList||await pidLoadList()).find(x=>x.id===id);if(!d)throw new Error('Drawing not found');const L=await isPdfLib();const url=await sbFileUrl(d.ref);pidDocs[id]=await L.getDocument({url}).promise;return pidDocs[id];}
+// ── isolation review table
+async function pidRenderReview(){const B=opEl('op-body');const E=escapeHtml;const id=pidOpen;const d=(pidList||[]).find(x=>x.id===id);const T=await pidLoadTags(id);const rv=await pidLoadRev(id);
+  if(!d||!T){pidOpen=null;return opRenderPid();}const rows=pidReview(T);const ce=opCanEnter();
+  const n={};rows.forEach(r=>{n[r.k]=n[r.k]||{a:0,OK:0,'Single isolation':0,Check:0};n[r.k].a++;n[r.k][r.st]++;});
+  const f=pidFil;const q=f.q.toLowerCase();const L=rows.filter(r=>(!f.st||r.st===f.st)&&(!f.ty||r.k===f.ty)&&(!q||(r.kks+' '+r.found+' '+r.res).toLowerCase().includes(q)));
+  const tot=s=>rows.filter(r=>r.st===s).length;
+  B.innerHTML=`<div class="dl-bar co-bar"><button type="button" class="dl-btn" onclick="pidOpen=null;opRenderPid()">‹ Drawings</button><h1>Isolation review</h1><span class="dl-sub">${E(d.title)}${d.doc?' · '+E(d.doc):''}</span>
+      <div class="evx-act"><button type="button" class="dl-btn" onclick="pidView('${id}')">Open drawing</button><button type="button" class="btn primary sm" onclick="pidExport('${id}',this)">Export to Excel</button></div></div>
+    <div class="pid-sum">${Object.keys(PID_TY).filter(k=>n[k]).map(k=>`<button type="button" class="pid-s${f.ty===k?' on':''}" onclick="pidFil.ty=pidFil.ty==='${k}'?'':'${k}';pidRenderReview()"><b>${n[k].a}</b><span>${PID_TY[k]}</span><i>${n[k].Check?`<em class="ck">${n[k].Check} check</em>`:''}${n[k]['Single isolation']?`<em class="sg">${n[k]['Single isolation']} single</em>`:''}${!n[k].Check&&!n[k]['Single isolation']?'<em class="ok">all OK</em>':''}</i></button>`).join('')}</div>
+    <div class="dl-flt"><div class="dl-sw">${[['','All · '+rows.length],['Check','Check · '+tot('Check')],['Single isolation','Single isolation · '+tot('Single isolation')],['OK','OK · '+tot('OK')]].map(([k,l])=>`<button type="button" class="${f.st===k?'on':''}" onclick="pidFil.st='${k}';pidRenderReview()">${l}</button>`).join('')}</div>
+      <input type="search" placeholder="Filter by KKS or text…" value="${E(f.q)}" oninput="pidFil.q=this.value;clearTimeout(window._pq);window._pq=setTimeout(()=>{pidRenderReview().then(()=>{const s=document.querySelector('.pid-rq');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);}})},300)" class="pid-rq">
+      <span class="dl-sub">${L.length} shown${f.ty?' · '+PID_TY[f.ty]:''}</span></div>
+    <div class="dl-sub co-tip">Automatic first check from the drawing — confirm each line in the last column. It does not replace the isolation procedure or the Isolation Authority. Valve codes on this type of drawing: AA0xx manual isolation · AA1xx bypass · AA2xx control · AA3xx motor-operated · AA5xx drain · AA7xx instrument root · AA8xx isolation (locked open) · AA9xx relief.</div>
+    <section class="dl-card"><div class="dl-tw"><table class="dl-t pid-t"><thead><tr><th>Sheet</th><th>KKS</th><th>Item</th><th>Result from the drawing</th><th>Valves found</th><th>Status</th><th>Engineer check</th></tr></thead><tbody>
+    ${L.slice(0,400).map(r=>{const c=rv[r.kks+'@'+r.p]||{};return `<tr><td>${r.p-1}</td><td><a href="#" onclick="pidView('${id}','${r.kks}',${r.p});return false" class="pid-k">${E(r.kks)}</a></td><td>${PID_TY[r.k]}</td><td>${E(r.res)}</td><td class="pid-f">${E(r.found||'—')}</td><td><span class="pid-st ${r.st==='OK'?'ok':r.st==='Check'?'ck':'sg'}">${r.st}</span></td>
+      <td>${ce?`<select onchange="pidSetChk('${id}','${r.kks}@${r.p}','c',this.value)"><option value="">—</option>${PID_CHK.map(o=>`<option${c.c===o?' selected':''}>${o}</option>`).join('')}</select><input placeholder="remark" value="${E(c.r||'')}" oninput="pidSetChk('${id}','${r.kks}@${r.p}','r',this.value)">`:E((c.c||'')+(c.r?' · '+c.r:''))}</td></tr>`;}).join('')}
+    </tbody></table></div>${L.length>400?`<div class="td-pad mr-note">Showing 400 of ${L.length} — use the filters, or Export to Excel for all.</div>`:''}</section>`;}
+function pidSetChk(id,key,f,v){const rv=pidRevs[id]||(pidRevs[id]={});const c=rv[key]||(rv[key]={});c[f]=v;c.by=currentUser?.name||'';c.at=new Date().toISOString();if(!c.c&&!c.r)delete rv[key];
+  clearTimeout(pidSaveT);pidSaveT=setTimeout(()=>pidPutSet('pidrev:'+id,rv).catch(e=>showToast('Could not save the check: '+e.message,'error')),900);}
+// ── drawing viewer (open a KKS: right sheet, zoomed, highlighted)
+let pidV={id:null,p:1,z:0,hl:null};
+async function pidView(id,kks,page){const d=(pidList||await pidLoadList()).find(x=>x.id===id);if(!d)return;const T=await pidLoadTags(id);
+  let hl=null;if(kks){const k=pidNorm(kks);const m=(T?.t||[]).filter(a=>a[0]+a[1]===k);hl=m.find(a=>!page||a[2]===page)||m[0]||null;}
+  pidV={id,p:hl?hl[2]:(page||(T&&T.pages.length>1?2:1)),z:hl?1.1:0,hl};
+  const E=escapeHtml;const bg=dsModal('pid-bg',`<span class="pid-vt">${E(d.title)}</span>`,`<div class="pid-vb"><div class="pid-tool"><button type="button" class="dl-btn" onclick="pidGoP(-1)">‹</button><select id="pid-pg" onchange="pidV.p=+this.value;pidV.hl=null;pidDraw()">${(T?T.pages:[[0,0]]).map((_,i)=>`<option value="${i+1}">Sheet ${i} ${i?'':'(cover)'}</option>`).join('')}</select><button type="button" class="dl-btn" onclick="pidGoP(1)">›</button>
+      <span class="pid-sp"></span><button type="button" class="dl-btn" onclick="pidZoom(-1)">−</button><button type="button" class="dl-btn" onclick="pidV.z=0;pidDraw()">Fit</button><button type="button" class="dl-btn" onclick="pidZoom(1)">+</button>
+      <input type="search" id="pid-vq" placeholder="KKS on this drawing…" onkeydown="if(event.key==='Enter')pidViewFind(this.value)"></div>
+      <div class="pid-sc" id="pid-sc"><div class="pid-pg" id="pid-pw"><canvas id="pid-cv"></canvas><div id="pid-hl" class="pid-hl" hidden></div></div></div><div class="pid-info" id="pid-info">${hl?'':'Tap a KKS on the drawing to see what it is.'}</div></div>`,'',1600);
+  bg.querySelector('.modal').classList.add('pid-modal');opEl('pid-cv').onclick=pidClick;await pidDraw();}
+function pidGoP(d){const T=pidTags[pidV.id];const n=T?T.pages.length:1;pidV.p=Math.min(n,Math.max(1,pidV.p+d));pidV.hl=null;pidDraw();}
+function pidZoom(d){const sc=opEl('pid-sc');const base=pidV.zb||0.4;const cur=pidV.z||base;pidV.z=Math.min(1.6,Math.max(base,cur*(d>0?1.4:1/1.4)));pidDraw(true);}
+async function pidDraw(keepCenter){const id=pidV.id;const sel=opEl('pid-pg');if(sel)sel.value=pidV.p;const info=opEl('pid-info');const sc=opEl('pid-sc'),cv=opEl('pid-cv'),hl=opEl('pid-hl');if(!cv)return;
+  try{const pdf=await pidDoc(id);const pg=await pdf.getPage(pidV.p);const vp0=pg.getViewport({scale:1});const fit=Math.max(0.15,(sc.clientWidth-8)/vp0.width);pidV.zb=fit;const z=pidV.z||fit;
+    const cx=keepCenter?(sc.scrollLeft+sc.clientWidth/2)/(cv.clientWidth||1):0.5,cy=keepCenter?(sc.scrollTop+sc.clientHeight/2)/(cv.clientHeight||1):0.5;
+    const dpr=Math.min(window.devicePixelRatio||1,z>0.9?1:2);const vp=pg.getViewport({scale:z*dpr});cv.width=vp.width;cv.height=vp.height;cv.style.width=vp.width/dpr+'px';cv.style.height=vp.height/dpr+'px';
+    if(pidV.task){try{pidV.task.cancel();}catch(e){}}pidV.task=pg.render({canvasContext:cv.getContext('2d'),viewport:vp});await pidV.task.promise.catch(()=>{});
+    const W=vp.width/dpr,H=vp.height/dpr;
+    if(pidV.hl&&pidV.hl[2]===pidV.p){const a=pidV.hl;Object.assign(hl.style,{left:a[3]*W-8+'px',top:a[4]*H-8+'px',width:(a[5]-a[3])*W+16+'px',height:(a[6]-a[4])*H+16+'px'});hl.hidden=false;
+      sc.scrollTo({left:(a[3]+a[5])/2*W-sc.clientWidth/2,top:(a[4]+a[6])/2*H-sc.clientHeight/2});pidInfo(a);}
+    else{hl.hidden=true;if(keepCenter)sc.scrollTo({left:cx*W-sc.clientWidth/2,top:cy*H-sc.clientHeight/2});}}
+  catch(e){if(info)info.textContent='Could not open the drawing: '+e.message;}}
+function pidInfo(a){const info=opEl('pid-info');if(!info)return;const id=a[0]+a[1];const k=pidKind(a[1]);const T=pidTags[pidV.id];let res='';
+  try{const r=pidReview(T).find(r=>r.kks===id&&r.p===a[2]);if(r)res=` — <span class="pid-st ${r.st==='OK'?'ok':r.st==='Check'?'ck':'sg'}">${r.st}</span> ${escapeHtml(r.res)}${r.found?' · '+escapeHtml(r.found):''}`;}catch(e){}
+  info.innerHTML=`<b>${escapeHtml(id)}</b> · ${escapeHtml(PID_TY[k]||PID_VK[k]||'Item')} · sheet ${a[2]-1}${res}`;}
+function pidClick(ev){const cv=ev.currentTarget;const r=cv.getBoundingClientRect();const x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;const T=pidTags[pidV.id];if(!T)return;
+  let best=null;T.t.forEach(a=>{if(a[2]!==pidV.p)return;const dx=Math.max(a[3]-x,0,x-a[5])*r.width,dy=Math.max(a[4]-y,0,y-a[6])*r.height;const d=Math.hypot(dx,dy);if(d<22&&(!best||d<best.d))best={d,a};});
+  if(best){pidV.hl=best.a;const hl=opEl('pid-hl');const W=r.width,H=r.height,a=best.a;Object.assign(hl.style,{left:a[3]*W-8+'px',top:a[4]*H-8+'px',width:(a[5]-a[3])*W+16+'px',height:(a[6]-a[4])*H+16+'px'});hl.hidden=false;pidInfo(a);}}
+function pidViewFind(q){const k=pidNorm(q);const T=pidTags[pidV.id];if(!k||!T)return;const m=T.t.filter(a=>(a[0]+a[1]).includes(k));if(!m.length){opEl('pid-info').textContent=`“${q}” is not on this drawing.`;return;}
+  pidV.hl=m.find(a=>a[2]===pidV.p)||m[0];pidV.p=pidV.hl[2];pidV.z=Math.max(pidV.z||0,1.1);pidDraw();if(m.length>1)setTimeout(()=>{const i=opEl('pid-info');if(i)i.innerHTML+=` · <i>${m.length} matches</i>`;},400);}
+// find a KKS on every drawing (from the P&ID page, global search, tickets, running hours)
+async function pidFind(kks){const k=pidNorm(kks);if(!k)return [];await pidLoadAll();const out=[];(pidList||[]).forEach(d=>{const T=pidTags[d.id];if(!T)return;T.t.forEach(a=>{const id=a[0]+a[1];if(id.includes(k))out.push({d,a,id});});});return out;}
+async function pidFindAsk(q){const fr=opEl('pid-fr');if(fr)fr.textContent='Searching…';const m=await pidFind(q);
+  if(!m.length){if(fr)fr.textContent=`“${q}” was not found on the uploaded drawings.`;else showToast(`${q} is not on the uploaded P&IDs`,'error');return;}
+  const ex=m.filter(x=>x.id===pidNorm(q));const pick=(ex.length?ex:m)[0];if(fr)fr.textContent=m.length>1?`${m.length} matches — showing ${pick.id}`:'';pidView(pick.d.id,pick.id,pick.a[2]);}
+async function pidKksLinks(text){const out=[];const ks=String(text||'').toUpperCase().match(/\b\d{2}\s?[A-Z]{3}\s?\d{2}\s?[A-Z]{2}\s?\d{3}\b/g)||[];for(const k of ks){const m=await pidFind(k);if(m.length)out.push(pidNorm(k));}return [...new Set(out)];}
+// ── Excel
+async function pidExport(id,btn){const t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Preparing…';}
+  try{const ExcelJS=await loadLib('excel');const d=pidList.find(x=>x.id===id);const T=await pidLoadTags(id);const rv=await pidLoadRev(id);const rows=pidReview(T);const wb=new ExcelJS.Workbook();const NAVY='FF1F3864';
+    const s=wb.addWorksheet('Summary');s.getCell('A1').value=`Isolation review — ${d.title}${d.doc?' ('+d.doc+')':''}`;s.getCell('A1').font={name:'Arial',size:14,bold:true,color:{argb:NAVY}};
+    s.getCell('A2').value=`Automatic first check from the drawing, ${new Date().toLocaleDateString('en-GB')} — every line needs the engineer's confirmation. It does not replace the isolation procedure.`;s.getCell('A2').font={name:'Arial',size:9,italic:true,color:{argb:'FF64748B'}};
+    const hd=['Item type','Items','OK','Single isolation','Check'];hd.forEach((h,i)=>{const c=s.getCell(4,i+1);c.value=h;c.font={name:'Arial',bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};});
+    let r=5;Object.keys(PID_TY).forEach(k=>{const L=rows.filter(x=>x.k===k);if(!L.length)return;s.getRow(r).values=[PID_TY[k],L.length,L.filter(x=>x.st==='OK').length,L.filter(x=>x.st==='Single isolation').length,L.filter(x=>x.st==='Check').length];s.getRow(r).font={name:'Arial',size:10};r++;});
+    s.getRow(r).values=['Total',{formula:`SUM(B5:B${r-1})`},{formula:`SUM(C5:C${r-1})`},{formula:`SUM(D5:D${r-1})`},{formula:`SUM(E5:E${r-1})`}];s.getRow(r).font={name:'Arial',bold:true};
+    s.getColumn(1).width=32;[2,3,4,5].forEach(i=>s.getColumn(i).width=16);
+    const w=wb.addWorksheet('Items');const H=['Sheet','KKS','Item type','Result from the drawing','Valves found','Status','Engineer check','Remarks','Checked by'];
+    w.getRow(1).values=H;w.getRow(1).eachCell(c=>{c.font={name:'Arial',bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:NAVY}};c.alignment={wrapText:true,vertical:'middle'};});
+    rows.forEach((x,i)=>{const c=rv[x.kks+'@'+x.p]||{};const row=w.getRow(i+2);row.values=[x.p-1,x.kks,PID_TY[x.k],x.res,x.found||'',x.st,c.c||'',c.r||'',c.by||''];row.font={name:'Arial',size:10};row.alignment={vertical:'top',wrapText:true};
+      row.getCell(6).font={name:'Arial',size:10,bold:true,color:{argb:x.st==='OK'?'FF15803D':x.st==='Check'?'FFB91C1C':'FFB45309'}};row.getCell(7).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2CC'}};
+      row.getCell(7).dataValidation={type:'list',allowBlank:true,formulae:['"'+PID_CHK.join(',')+'"']};});
+    [8,17,24,56,46,15,18,30,18].forEach((wd,i)=>w.getColumn(i+1).width=wd);w.views=[{state:'frozen',xSplit:2,ySplit:1}];w.autoFilter={from:'A1',to:'I1'};
+    const buf=await wb.xlsx.writeBuffer();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=`Isolation_Review_${(d.doc||d.title).replace(/[^\w-]+/g,'_')}.xlsx`;document.body.appendChild(a);a.click();a.remove();showToast('Excel file ready ✓','success');}
+  catch(e){showToast('Could not export: '+e.message,'error');}finally{if(btn){btn.disabled=false;btn.textContent=t;}}}
 // ══ DAILY LOG — one page for the day: power, plant readings and running hours, one Save
 let dlHrOpen=false;
 const DL_IC={issues:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',power:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',read:'<path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/>',hours:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',month:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M9 4v18"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',exp:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',same:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'};
@@ -7891,7 +8071,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261206-2140';
+const APP_BUILD='20261208-1510';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

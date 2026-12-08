@@ -7691,10 +7691,10 @@ async function pidGetSet(key){try{const r=await sbFetch('qas2_op_settings?select
 async function pidPutSet(key,value){await sbUpsert('qas2_op_settings',[{key,value}],'key');}
 async function pidLoadList(force){if(pidList&&!force)return pidList;const v=await pidGetSet('pid_index');pidList=(Array.isArray(v)?v:[]).filter(d=>!d.deleted_at);return pidList;}
 async function pidLoadTags(id){if(pidTags[id])return pidTags[id];const v=await pidGetSet('pid:'+id);if(v)pidTags[id]=v;return v;}
-async function pidLoadAll(){if(pidAllLoaded)return;await pidLoadList();try{const r=await sbFetch('qas2_op_settings?select=key,value&key=like.pid:*');(r||[]).forEach(x=>{pidTags[x.key.slice(4)]=x.value;});pidAllLoaded=true;}catch(e){for(const d of pidList)await pidLoadTags(d.id);pidAllLoaded=true;}}
+async function pidLoadAll(){if(pidAllLoaded)return;await pidLoadList();try{const r=await sbFetch('qas2_op_settings?select=key,value&key=like.pid:*');(r||[]).forEach(x=>{pidTags[x.key.slice(4)]=x.value;});pidAllLoaded=true;}catch(e){for(const d of pidList)await pidLoadTags(d.id);pidAllLoaded=true;}pidApplyNames();}
 async function pidLoadRev(id){if(pidRevs[id])return pidRevs[id];const v=await pidGetSet('pidrev:'+id);pidRevs[id]=v&&typeof v==='object'?v:{};return pidRevs[id];}
 // ── reading the drawing: words with positions → KKS tags (system code + component, also when written on two lines or in two pieces)
-async function pidAnalyse(pdf,onProg){const L=await isPdfLib();const pages=[],tags=[];let txt1='';const dn={};const refs={},see=[],tps=[];
+async function pidAnalyse(pdf,onProg){const L=await isPdfLib();const pages=[],tags=[];let txt1='';const dn={};const refs={},see=[],tps=[],nm=[];
   const SYS=/^\d{2}[A-Z]{3}\d{2}$/,COMP=/^[A-Z]{2}\d{3}$/,FULL=/^(\d{2}[A-Z]{3}\d{2})([A-Z]{2}\d{3})$/;
   for(let pn=1;pn<=pdf.numPages;pn++){if(onProg)onProg(pn,pdf.numPages);const pg=await pdf.getPage(pn);const vp=pg.getViewport({scale:1});const W=vp.width,H=vp.height;pages.push([Math.round(W),Math.round(H)]);
     const tc=await pg.getTextContent();const ws=[];const rot=[];const rotTags=[];
@@ -7712,6 +7712,9 @@ async function pidAnalyse(pdf,onProg){const L=await isPdfLib();const pages=[],ta
         else if(ps.length===2&&SYS.test(ps[0])&&COMP.test(ps[1]))rotTags.push([ps[0],ps[1],rbox(r)]);});
       rc.forEach(c=>{let best=null;rs.forEach(q=>{if(q.up!==c.up)return;const dx=(c.x-q.x)*(c.up?1:-1),dy=Math.abs((c.up?c.y-q.y:c.y-q.y));if(dx<3||dx>20||dy>16)return;const d=dx+dy;if(!best||d<best.d)best={d,q};});
         if(best){const a=rbox(best.q),b=rbox(c);rotTags.push([best.q.s,c.s,[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]]);}});}
+    {// drawing name from the title block: "DOCUMENT NAME:" with the name under it
+      const h=ws.filter(w=>/^NAME:?$/.test(w.t)&&w.x0>W*0.7&&w.y0>H*0.75&&ws.some(v=>/^DOCUMENT$/.test(v.t)&&Math.abs(v.y0-w.y0)<3&&w.x0-v.x1>-1&&w.x0-v.x1<15)).pop();
+      if(h){const n=ws.filter(w=>w.y0>h.y1+1&&w.y0<h.y1+40&&w.x0>h.x0-130&&w.x0<h.x0+205&&(w.t.length>1||/[-&]/.test(w.t))).sort((a,b)=>(a.y0-b.y0>4?1:b.y0-a.y0>4?-1:a.x0-b.x0)).map(w=>w.t).join(' ').replace(/\s+/g,' ').trim();if(n&&/P&?ID|DIAGRAM/i.test(n))nm.push(n);}}
     {// reference drawings list: "17.- P&ID FFC -- WQA2-00-PAE-MDD-SPX_-00830" (the number may be far to the right, or on the next line)
       const DOC=/^[A-Z0-9]{3,5}-\d{2}-[A-Z_]{2,3}-[A-Z]{3}-[A-Z_]{3,5}-\d{4,6}$/;const docs=ws.filter(w=>DOC.test(w.t));
       ws.filter(w=>/^\d{1,2}\.-$/.test(w.t)).forEach(h=>{const n=h.t.replace('.-','');if(refs[n])return;const yb=h.y1;
@@ -7735,7 +7738,7 @@ async function pidAnalyse(pdf,onProg){const L=await isPdfLib();const pages=[],ta
     (txt1.match(/\b[A-Z0-9]{3,5}-\d{2}-[A-Z_]{2,3}-[A-Z]{3}-[A-Z_]{3,5}-\d{4,6}\b/g)||[]).forEach(m=>dn[m]=(dn[m]||0)+1);txt1='';
     pg.cleanup&&pg.cleanup();}
   const doc=(Object.entries(dn).sort((a,b)=>b[1]-a[1])[0]||[''])[0];
-  return {pages,t:tags,doc,refs,see,tp:tps,v:3};}
+  return {pages,t:tags,doc,refs,see,tp:tps,nm:[...new Set(nm)],v:4};}
 function pidTpKey(l){return String(l||'').toUpperCase().replace(/^TP[\s\-_]*/,'').replace(/[^A-Z0-9]/g,'');}
 function pidDocKey(d){return String(d||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
 const PID_DOCRX=/[A-Z0-9]{3,5}-\d{2}-[A-Z_]{2,3}-[A-Z]{3}-[A-Z_]{2,5}[\s_]*-\d{4,6}/i;
@@ -7743,6 +7746,12 @@ function pidFnDoc(d){const m=String(d&&d.file||'').match(PID_DOCRX)||String(d&&d
 function pidDocOf(d){return d?(pidFnDoc(d)||(pidTags[d.id]||{}).doc||d.doc||''):'';}
 function pidDocKeys(d){const s=new Set();[pidFnDoc(d),(pidTags[d.id]||{}).doc,d.doc].forEach(x=>{const k=pidDocKey(x);if(k.length>8)s.add(k);});return [...s];}
 function pidHasDoc(d,doc){const r=pidDocKey(doc);if(r.length<9)return false;return pidDocKeys(d).some(k=>k===r||k.startsWith(r)||r.startsWith(k));}
+function pidNice(x){return String(x||'').replace(/\bPID\b/g,'P&ID').replace(/[A-Z]{5,}/g,w=>w[0]+w.slice(1).toLowerCase()).replace(/\b(AND|FOR|THE)\b/g,w=>w.toLowerCase()).replace(/\s+/g,' ').trim();}
+function pidNameOf(d){const D=pidTags[d.id]||{};let ns=(D.nm||[]).map(pidNice).filter(Boolean);ns=ns.filter(n=>!ns.some(m=>m!==n&&m.startsWith(n)));
+  let blk='';if(ns.length){const m=ns.map(n=>n.match(/^(.*?)\s+-\s+(.+)$/));if(ns.length>1&&m.every(x=>x&&x[1]===m[0][1]))blk=m[0][1]+' - '+m.map(x=>x[2]).join(' / ');else blk=ns.slice(0,2).join(' / ');}
+  let rt='';(pidList||[]).forEach(x=>{if(x.id===d.id||rt)return;const T=pidTags[x.id];if(T&&T.refs)Object.values(T.refs).forEach(r=>{if(!rt&&r.title&&pidHasDoc(d,r.doc))rt=pidNice(r.title.replace(/^[A-Z]{2,3}_?\s+(?=P&ID)/,''));});});
+  rt=rt.replace(/\bFFC\b(?! \()/,'FFC (Fin Fan Cooler)');const mb=blk.match(/^P&ID\s*-\s*(.+)$/);if(mb&&rt)return rt+' — '+mb[1];if(blk&&blk!=='P&ID')return blk;return rt||'';}
+function pidApplyNames(){(pidList||[]).forEach(d=>{if(d.ftitle===undefined)d.ftitle=d.title;const n=d.name||pidNameOf(d);d.title=n||d.ftitle;});}
 function pidSelf(D){return (pidList||[]).find(d=>pidTags[d.id]===D);}
 // ── isolation review from the tags (rules checked on the Auxiliary Cooling P&ID)
 function pidOthers(D){return (pidList||[]).filter(d=>pidTags[d.id]&&pidTags[d.id]!==D).map(d=>({d,D:pidTags[d.id]}));}
@@ -7803,13 +7812,14 @@ function pidReview(D){const T=D.t.map(a=>({s:a[0],c:a[1],id:a[0]+a[1],p:a[2],k:p
 async function opRenderPid(){const B=opEl('op-body');const E=escapeHtml;const ce=opCanEnter();
   if(pidOpen)return pidRenderReview();
   B.innerHTML='<div class="mr-note" style="padding:20px">Loading the drawings…</div>';await pidLoadList(true);pidAllLoaded=false;await pidLoadAll();if(opPage!=='pid')return;
-  if(ce&&pidList.some(d=>pidTags[d.id]&&(pidTags[d.id].v||1)<3)){B.innerHTML='<div class="mr-note" style="padding:20px">Updating the drawings — reading vertical KKS labels and linking drawings (one time)…</div>';for(const d of pidList){if(pidTags[d.id]&&(pidTags[d.id].v||1)<3){try{const D=await pidAnalyse(await pidDoc(d.id));await pidPutSet('pid:'+d.id,D);pidTags[d.id]=D;}catch(e){console.warn('re-read',e);}}}if(opPage!=='pid')return;}
+  if(ce&&pidList.some(d=>pidTags[d.id]&&(pidTags[d.id].v||1)<4)){B.innerHTML='<div class="mr-note" style="padding:20px">Updating the drawings — reading vertical KKS labels and linking drawings (one time)…</div>';for(const d of pidList){if(pidTags[d.id]&&(pidTags[d.id].v||1)<4){try{const D=await pidAnalyse(await pidDoc(d.id));await pidPutSet('pid:'+d.id,D);pidTags[d.id]=D;}catch(e){console.warn('re-read',e);}}}pidApplyNames();if(opPage!=='pid')return;}
   const cards=await Promise.all(pidList.map(async d=>{const T=await pidLoadTags(d.id);const rv=T?pidReview(T):[];const n={OK:0,'Single isolation':0,Check:0};rv.forEach(r=>n[r.st]++);
     return `<div class="pid-c"><div class="pid-ct"><b>${E(d.title||d.file||'P&ID')}</b><small>${E(d.doc||'')}${d.doc?' · ':''}${d.pages||'?'} sheet${d.pages>1?'s':''} · ${T?T.t.length:0} KKS tags</small></div>
       <div class="pid-cn"><span class="ok">${n.OK} OK</span><span class="sg">${n['Single isolation']} single isolation</span><span class="ck">${n.Check} to check</span></div>
       <div class="pid-cb"><button type="button" class="dl-btn" onclick="pidView('${d.id}')">Open drawing</button><button type="button" class="btn primary sm" onclick="pidOpen='${d.id}';pidFil={st:'',ty:'',q:''};opRenderPid()">Isolation review</button>
-      <button type="button" class="dl-btn" onclick="pidExport('${d.id}',this)">Excel</button>${ce?`<button type="button" class="dl-btn" onclick="pidReread('${d.id}',this)" title="Read the drawing again">Re-read</button><button type="button" class="dl-btn pid-del" onclick="pidRemove('${d.id}')" title="Remove from the list — the file is kept">Remove</button>`:''}</div>
-      ${T&&T.refs&&Object.keys(T.refs).length?(()=>{const R=Object.entries(T.refs);const up=R.filter(([n,r])=>pidList.some(x=>x.id!==d.id&&pidHasDoc(x,r.doc)));return `<div class="pid-meta">References: ${R.length} drawings listed · <b>${up.length} uploaded</b>${up.length?' ('+up.map(([n,r])=>'Ref. '+n+' '+E(r.title||r.doc)).join(', ')+')':''}</div>`;})():''}
+      <button type="button" class="dl-btn" onclick="pidExport('${d.id}',this)">Excel</button>${ce?`<button type="button" class="dl-btn" onclick="pidReread('${d.id}',this)" title="Read the drawing again">Re-read</button><button type="button" class="dl-btn" onclick="pidRename('${d.id}')" title="Give the drawing your own name">Rename</button><button type="button" class="dl-btn pid-del" onclick="pidRemove('${d.id}')" title="Remove from the list — the file is kept">Remove</button>`:''}</div>
+      ${(()=>{const P=[];(pidList||[]).forEach(x=>{const X=pidTags[x.id];if(x.id===d.id||!X||!X.refs)return;Object.entries(X.refs).forEach(([n,r])=>{if(pidHasDoc(d,r.doc))P.push(`${E(x.title)} (Doc. Ref. ${n})`);});});return P.length?`<div class="pid-meta">Linked from: ${P.join(', ')}</div>`:'';})()}
+      ${T&&T.refs&&Object.keys(T.refs).length?(()=>{const R=Object.entries(T.refs);const up=R.filter(([n,r])=>pidList.some(x=>x.id!==d.id&&pidHasDoc(x,r.doc)));return `<div class="pid-meta">References: ${R.length} drawings listed · <b>${up.length} uploaded</b>${up.length?' ('+up.map(([n,r])=>'Ref. '+n+' '+E(pidNice((r.title||'').replace(/^[A-Z]{2,3}_?\s+(?=P&ID)/,''))||r.doc)).join(', ')+')':''}</div>`;})():''}
       ${T&&pidDocOf(d)&&pidList.some(x=>x.id!==d.id&&pidDocKey(pidDocOf(x))===pidDocKey(pidDocOf(d)))?`<div class="pid-meta"><b>Combined</b> with ${pidList.filter(x=>x.id!==d.id&&pidDocKey(pidDocOf(x))===pidDocKey(pidDocOf(d))).map(x=>E(x.title)).join(', ')} — same drawing number</div>`:''}
       <div class="pid-meta">Uploaded ${E(d.at?new Date(d.at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'')} by ${E(d.by||'')}</div></div>`;}));
   B.innerHTML=`<div class="dl-bar co-bar"><h1>P&amp;ID</h1><span class="dl-sub">Upload a drawing — every KKS is read with its place, and each item gets an isolation check</span>
@@ -7834,6 +7844,8 @@ function pidTitle0(fn){let n=String(fn||'').replace(/\.pdf$/i,'');const m=n.matc
 async function pidReread(id,btn){const d=pidList.find(x=>x.id===id);if(!d)return;const t=btn.textContent;btn.disabled=true;btn.textContent='Reading…';
   try{const pdf=await pidDoc(id);const D=await pidAnalyse(pdf,(p,n)=>{btn.textContent=`${p}/${n}…`;});await pidPutSet('pid:'+id,D);pidTags[id]=D;showToast(`${D.t.length} KKS tags read ✓`,'success');opRenderPid();}
   catch(e){showToast('Could not read it: '+e.message,'error');btn.disabled=false;btn.textContent=t;}}
+async function pidRename(id){const d=(pidList||[]).find(x=>x.id===id);if(!d)return;const v=prompt('Name for this drawing (leave empty to use the name read from the drawing):',d.name||d.title||'');if(v===null)return;
+  const list=(await pidGetSet('pid_index'))||[];const x=list.find(y=>y.id===id);if(!x)return;x.name=v.trim()||undefined;if(!x.name)delete x.name;await pidPutSet('pid_index',list);showToast('Name saved ✓','success');opRenderPid();}
 async function pidRemove(id){if(!confirm('Remove this drawing from the list? The file and its index are kept and can be restored.'))return;const list=(await pidGetSet('pid_index'))||[];const d=list.find(x=>x.id===id);if(d){d.deleted_at=new Date().toISOString();d.deleted_by=currentUser?.name||'';}await pidPutSet('pid_index',list);opRenderPid();}
 async function pidDoc(id){if(pidDocs[id])return pidDocs[id];const d=(pidList||await pidLoadList()).find(x=>x.id===id);if(!d)throw new Error('Drawing not found');const L=await isPdfLib();const url=await sbFileUrl(d.ref);pidDocs[id]=await L.getDocument({url}).promise;return pidDocs[id];}
 // ── isolation review table
@@ -8140,7 +8152,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261208-1930';
+const APP_BUILD='20261208-2010';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

@@ -7697,14 +7697,21 @@ async function pidLoadRev(id){if(pidRevs[id])return pidRevs[id];const v=await pi
 async function pidAnalyse(pdf,onProg){const L=await isPdfLib();const pages=[],tags=[];let txt1='';const dn={};const refs={},see=[],tps=[];
   const SYS=/^\d{2}[A-Z]{3}\d{2}$/,COMP=/^[A-Z]{2}\d{3}$/,FULL=/^(\d{2}[A-Z]{3}\d{2})([A-Z]{2}\d{3})$/;
   for(let pn=1;pn<=pdf.numPages;pn++){if(onProg)onProg(pn,pdf.numPages);const pg=await pdf.getPage(pn);const vp=pg.getViewport({scale:1});const W=vp.width,H=vp.height;pages.push([Math.round(W),Math.round(H)]);
-    const tc=await pg.getTextContent();const ws=[];const rot=[];
-    tc.items.forEach(it=>{const s=it.str;if(!s||!s.trim())return;const tx=L.Util.transform(vp.transform,it.transform);if(Math.abs(tx[1])>0.01||Math.abs(tx[2])>0.01){rot.push({s:s.trim(),x:tx[4],y:tx[5]});return;}
+    const tc=await pg.getTextContent();const ws=[];const rot=[];const rotTags=[];
+    tc.items.forEach(it=>{const s=it.str;if(!s||!s.trim())return;const tx=L.Util.transform(vp.transform,it.transform);if(Math.abs(tx[1])>0.01||Math.abs(tx[2])>0.01){rot.push({s:s.trim(),x:tx[4],y:tx[5],fh:Math.hypot(tx[0],tx[1]),w:it.width||0,up:tx[1]<0});return;}
       const fh=Math.hypot(tx[2],tx[3])||Math.abs(tx[3]);const x=tx[4],y=tx[5];const w=it.width||fh*0.6*s.length;const cw=w/s.length;
       txt1+=s+' ';
       let i=0;s.split(/(\s+)/).forEach(tok=>{if(tok.trim())ws.push({t:tok,x0:x+i*cw,x1:x+(i+tok.length)*cw,y0:y-fh*0.82,y1:y+fh*0.18});i+=tok.length;});});
     // tie-in points written vertically: "TP" and its label are two rotated pieces on the same x
     rot.forEach(r=>{let lab=null;const m=r.s.match(/^TP[\s-]?([A-Z]{2,5}[-_][\w\-\/]+)$/);if(m)lab=m[1];else if(r.s==='TP'){const n=rot.find(v=>v!==r&&Math.abs(v.x-r.x)<2&&r.y-v.y>0&&r.y-v.y<45&&/[A-Z]/.test(v.s)&&/\d/.test(v.s));if(n)lab=n.s;}
       if(lab)tps.push([pidTpKey(lab),lab,pn,+(r.x/W).toFixed(4),+(r.y/H).toFixed(4)]);});
+    {// KKS written vertically: "00PGA05" and "AA003" in two columns side by side, or the full tag in one piece
+      const rbox=r=>{const L=r.w||r.fh*0.6*r.s.length;return r.up?[r.x-r.fh*0.82,r.y-L,r.x+r.fh*0.18,r.y]:[r.x-r.fh*0.18,r.y,r.x+r.fh*0.82,r.y+L];};
+      const rs=[],rc=[];rot.forEach(r=>{if(Math.abs(Math.abs(r.fh)-0)<0.1)return;const ps=r.s.split(/\s+/);
+        if(ps.length===1){const m=r.s.match(FULL);if(m){rotTags.push([m[1],m[2],rbox(r)]);return;}if(SYS.test(r.s))rs.push(r);else if(COMP.test(r.s))rc.push(r);}
+        else if(ps.length===2&&SYS.test(ps[0])&&COMP.test(ps[1]))rotTags.push([ps[0],ps[1],rbox(r)]);});
+      rc.forEach(c=>{let best=null;rs.forEach(q=>{if(q.up!==c.up)return;const dx=(c.x-q.x)*(c.up?1:-1),dy=Math.abs((c.up?c.y-q.y:c.y-q.y));if(dx<3||dx>20||dy>16)return;const d=dx+dy;if(!best||d<best.d)best={d,q};});
+        if(best){const a=rbox(best.q),b=rbox(c);rotTags.push([best.q.s,c.s,[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]]);}});}
     {// reference drawings list: "17.- P&ID FFC -- WQA2-00-PAE-MDD-SPX_-00830" (the number may be far to the right, or on the next line)
       const DOC=/^[A-Z0-9]{3,5}-\d{2}-[A-Z_]{2,3}-[A-Z]{3}-[A-Z_]{3,5}-\d{4,6}$/;const docs=ws.filter(w=>DOC.test(w.t));
       ws.filter(w=>/^\d{1,2}\.-$/.test(w.t)).forEach(h=>{const n=h.t.replace('.-','');if(refs[n])return;const yb=h.y1;
@@ -7720,7 +7727,7 @@ async function pidAnalyse(pdf,onProg){const L=await isPdfLib();const pages=[],ta
       if(/^[A-Z]{2}$/.test(w.t)){const v=ws.find(v=>/^\d{3}$/.test(v.t)&&Math.abs(v.y0-w.y0)<2.5&&v.x0-w.x1>-1.5&&v.x0-w.x1<3.5);if(v)comps.push({t:w.t+v.t,x0:w.x0,x1:v.x1,y0:Math.min(w.y0,v.y0),y1:Math.max(w.y1,v.y1)});}});
     const syss=ws.filter(w=>SYS.test(w.t));const seen=new Set();
     const add=(s,c,b)=>{const k=s+c+'@'+Math.round(b[0])+','+Math.round(b[1]);if(seen.has(k))return;seen.add(k);tags.push([s,c,pn,+(b[0]/W).toFixed(4),+(b[1]/H).toFixed(4),+(b[2]/W).toFixed(4),+(b[3]/H).toFixed(4)]);};
-    ws.forEach(w=>{const m=w.t.match(FULL);if(m)add(m[1],m[2],[w.x0,w.y0,w.x1,w.y1]);});
+    ws.forEach(w=>{const m=w.t.match(FULL);if(m)add(m[1],m[2],[w.x0,w.y0,w.x1,w.y1]);});rotTags.forEach(a=>add(a[0],a[1],a[2]));
     comps.forEach(c=>{let best=null;const cx=(c.x0+c.x1)/2;
       syss.forEach(s=>{const sx=(s.x0+s.x1)/2;let d;if(Math.abs(s.y0-c.y0)<2.5&&c.x0-s.x1>0&&c.x0-s.x1<14)d=0;else{const dy=Math.min(Math.abs(s.y0-c.y1),Math.abs(c.y0-s.y1));if(dy>6||Math.abs(cx-sx)>28)return;d=dy+Math.abs(cx-sx)/5;}
         if(!best||d<best.d)best={d,s};});
@@ -7728,7 +7735,7 @@ async function pidAnalyse(pdf,onProg){const L=await isPdfLib();const pages=[],ta
     (txt1.match(/\b[A-Z0-9]{3,5}-\d{2}-[A-Z_]{2,3}-[A-Z]{3}-[A-Z_]{3,5}-\d{4,6}\b/g)||[]).forEach(m=>dn[m]=(dn[m]||0)+1);txt1='';
     pg.cleanup&&pg.cleanup();}
   const doc=(Object.entries(dn).sort((a,b)=>b[1]-a[1])[0]||[''])[0];
-  return {pages,t:tags,doc,refs,see,tp:tps,v:2};}
+  return {pages,t:tags,doc,refs,see,tp:tps,v:3};}
 function pidTpKey(l){return String(l||'').toUpperCase().replace(/^TP[\s\-_]*/,'').replace(/[^A-Z0-9]/g,'');}
 function pidDocKey(d){return String(d||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
 const PID_DOCRX=/[A-Z0-9]{3,5}-\d{2}-[A-Z_]{2,3}-[A-Z]{3}-[A-Z_]{2,5}[\s_]*-\d{4,6}/i;
@@ -7750,7 +7757,17 @@ function pidPkg(D,t,P,dist){const pw=D.pages[t.p-1];const W=pw[0],H=pw[1];const 
     const there=(D2.tp||[]).filter(a=>a[0]===k.k);if(!there.length&&v1.length)out.hits.push({k:k.l,p:0,v:v1.slice(0,2)});
     there.forEach(a=>{const v2=near(D2,a[2],a[3],a[4],320);out.hits.push({k:k.l,p:a[2],x:a[3],y:a[4],v:[...new Set([...v2.slice(0,2),...v1.slice(0,1)])]});});});
   const seen=new Set();out.hits=out.hits.filter(h=>{const z=h.k+'|'+h.v.join();if(seen.has(z))return false;seen.add(z);return true;});
+  // the package's own isolation valves (same system code as the item) on the pages where its tie-ins are, grouped by the nearest tie-in
+  const tpp=(D2.tp||[]).filter(a=>keys.some(k=>k.k===a[0]));const pgs=[...new Set(tpp.map(a=>a[2]))];const grp={};
+  pgs.forEach(pg=>{const w=D2.pages[pg-1];const vs=D2.t.filter(v=>v[2]===pg&&v[0]===t.s&&['iso','iso_lo','motor'].includes(pidKind(v[1]))).map(v=>({c:v[1],x:(v[3]+v[5])/2*w[0],y:(v[4]+v[6])/2*w[1]})).sort((a,b)=>a.y-b.y);
+    const cl=[];vs.forEach(v=>{const c=cl[cl.length-1];if(c&&v.y-c[c.length-1].y<60)c.push(v);else cl.push([v]);});// valves on the same header line
+    cl.forEach(c=>{const cx=c.reduce((s,v)=>s+v.x,0)/c.length,cy=c.reduce((s,v)=>s+v.y,0)/c.length;
+      const n=tpp.filter(a=>a[2]===pg).map(a=>({l:a[1].replace(/^.*\//,''),d:Math.hypot((a[3]*w[0]-cx)*0.3,a[4]*w[1]-cy)})).sort((a,b)=>a.d-b.d)[0];if(n)c.forEach(v=>(grp[n.l]=grp[n.l]||new Set()).add(v.c));});});
+  out.own=Object.entries(grp).map(([l,v])=>({l,v:[...v].sort()})).sort((a,b)=>b.v.length-a.v.length);
   return out;}
+function pidRange(sys,cs){const n=cs.map(c=>[c.slice(0,2),+c.slice(2)]).sort((a,b)=>a[0].localeCompare(b[0])||a[1]-b[1]);const out=[];let st=null,pv=null;
+  const f=(p,x)=>p+String(x).padStart(3,'0');n.forEach(([p,x],i)=>{if(st&&p===st[0]&&x===pv+1){pv=x;return;}if(st)out.push(st[1]===pv?sys+f(st[0],pv):`${sys}${f(st[0],st[1])}–${f(st[0],pv)}`);st=[p,x];pv=x;});
+  if(st)out.push(st[1]===pv?sys+f(st[0],pv):`${sys}${f(st[0],st[1])}–${f(st[0],pv)}`);return out.join(', ');}
 function pidReview(D){const T=D.t.map(a=>({s:a[0],c:a[1],id:a[0]+a[1],p:a[2],k:pidKind(a[1]),x:(a[3]+a[5])/2*D.pages[a[2]-1][0],y:(a[4]+a[6])/2*D.pages[a[2]-1][1]}));
   const ids=new Set(T.map(t=>t.id));(()=>{const me=pidSelf(D);const dk=pidDocKey(me?pidDocOf(me):D.doc);return pidOthers(D).filter(o=>dk&&pidDocKey(pidDocOf(o.d))===dk);})().forEach(o=>o.D.t.forEach(a=>ids.add(a[0]+a[1])));const byP={};T.forEach(t=>(byP[t.p]=byP[t.p]||[]).push(t));const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);const rows=[];const done=new Set();
   const rootOf=new Map();Object.values(byP).forEach(P=>{const ins=P.filter(t=>t.k==='press'),rts=P.filter(t=>t.k==='root');const pr=[];
@@ -7770,7 +7787,10 @@ function pidReview(D){const T=D.t.map(a=>({s:a[0],c:a[1],id:a[0]+a[1],p:a[2],k:p
       if(!g.o){r.res=`Package drawn on ${rn} — upload that P&ID to check its isolation`;r.found=g.keys.length?'Tie-in points: '+g.keys.map(k=>k.l).join(', '):'';r.st='Check';}
       else{const withV=g.hits.filter(h=>h.v.length);const hp=g.hits.filter(h=>h.p);r.link={id:g.o.d.id,p:(hp.find(h=>h.v.length)||hp[0]||{p:1}).p,tp:(hp.find(h=>h.v.length)||hp[0]||{}).k};const noV=[...new Set(g.hits.filter(h=>!h.v.length).map(h=>h.k.replace(/^.*\//,'')))];
         r.found=g.hits.length?withV.map(h=>`${h.k.replace(/^.*\//,'')}: ${h.v.join(', ')}`).join(' | ')+(noV.length?`${withV.length?' | ':''}No valve at ${noV.join(', ')} (vents / drains / instrument connections — check on the drawing)`:''):'No matching tie-in point found on '+g.o.d.title;
-        if(new Set(withV.flatMap(h=>h.v)).size>=2&&withV.length>=2){r.res=`Isolation valves at the package tie-in points — on ${g.o.d.title}`;}else{r.res=`Checked on ${g.o.d.title}: ${withV.length?'only one tie-in point has a valve next to it':'no isolation valve next to the tie-in points'} — confirm on that drawing`;r.st='Check';}}}
+        const own=(g.own||[]).filter(x=>x.v.length);
+        if(own.length>=2&&own.every(x=>x.v.length>=2)){r.res=`No single isolation valve at the package tie-in points — each section (bay) has its own inlet and outlet valves on ${g.o.d.title}. One section can be isolated on its own; to isolate the whole unit close all of them, or isolate on the plant side`;
+          r.found=own.map(x=>`${x.l}: ${pidRange(t.s,x.v)} (${x.v.length})`).join(' | ');}
+        else if(new Set(withV.flatMap(h=>h.v)).size>=2&&withV.length>=2){r.res=`Isolation valves at the package tie-in points — on ${g.o.d.title}`;}else{r.res=`Checked on ${g.o.d.title}: ${withV.length?'only one tie-in point has a valve next to it':'no isolation valve next to the tie-in points'} — confirm on that drawing`;r.st='Check';}}}
     else{let su=[],di=[];if(k==='pump'&&/^\d{2}[A-Z]{2}C\d{2}$/.test(t.s)){const pre=t.s.slice(0,4),n=t.s.slice(5,7);su=[...ids].filter(i=>i.startsWith(pre+'B'+n+'AA0')).sort();di=[...ids].filter(i=>i.startsWith(pre+'A'+n+'AA0')).sort();}
       if(su.length&&di.length){r.found=`Suction: ${su.join(', ')} | Discharge: ${di.join(', ')}`;r.res='Can be isolated — manual valves on the suction and the discharge';}
       else{const R={hx:650,tank:360,pump:470}[k]||260;const vv=P.filter(v=>['iso','iso_lo','motor','bypass'].includes(v.k)&&dist(v,t)<R);const sd={};
@@ -7783,7 +7803,7 @@ function pidReview(D){const T=D.t.map(a=>({s:a[0],c:a[1],id:a[0]+a[1],p:a[2],k:p
 async function opRenderPid(){const B=opEl('op-body');const E=escapeHtml;const ce=opCanEnter();
   if(pidOpen)return pidRenderReview();
   B.innerHTML='<div class="mr-note" style="padding:20px">Loading the drawings…</div>';await pidLoadList(true);pidAllLoaded=false;await pidLoadAll();if(opPage!=='pid')return;
-  if(ce&&pidList.some(d=>pidTags[d.id]&&(pidTags[d.id].v||1)<2)){B.innerHTML='<div class="mr-note" style="padding:20px">Updating the drawings so they can be linked to each other (one time)…</div>';for(const d of pidList){if(pidTags[d.id]&&(pidTags[d.id].v||1)<2){try{const D=await pidAnalyse(await pidDoc(d.id));await pidPutSet('pid:'+d.id,D);pidTags[d.id]=D;}catch(e){console.warn('re-read',e);}}}if(opPage!=='pid')return;}
+  if(ce&&pidList.some(d=>pidTags[d.id]&&(pidTags[d.id].v||1)<3)){B.innerHTML='<div class="mr-note" style="padding:20px">Updating the drawings — reading vertical KKS labels and linking drawings (one time)…</div>';for(const d of pidList){if(pidTags[d.id]&&(pidTags[d.id].v||1)<3){try{const D=await pidAnalyse(await pidDoc(d.id));await pidPutSet('pid:'+d.id,D);pidTags[d.id]=D;}catch(e){console.warn('re-read',e);}}}if(opPage!=='pid')return;}
   const cards=await Promise.all(pidList.map(async d=>{const T=await pidLoadTags(d.id);const rv=T?pidReview(T):[];const n={OK:0,'Single isolation':0,Check:0};rv.forEach(r=>n[r.st]++);
     return `<div class="pid-c"><div class="pid-ct"><b>${E(d.title||d.file||'P&ID')}</b><small>${E(d.doc||'')}${d.doc?' · ':''}${d.pages||'?'} sheet${d.pages>1?'s':''} · ${T?T.t.length:0} KKS tags</small></div>
       <div class="pid-cn"><span class="ok">${n.OK} OK</span><span class="sg">${n['Single isolation']} single isolation</span><span class="ck">${n.Check} to check</span></div>
@@ -7808,7 +7828,8 @@ async function pidUpload(inp){const files=[...inp.files];inp.value='';if(!files.
       showToast(`${nice}: ${D.t.length} KKS tags read ✓`,'success');}
     catch(e){showToast('Could not add '+f.name+': '+e.message,'error');}}
   st.textContent='';pidAllLoaded=false;opRenderPid();}
-function pidTitle(fn){let n=String(fn||'').replace(/\.pdf$/i,'');const m=n.match(/(P&?ID[_\s-].*)$/i);if(m)n=m[1];n=n.replace(/[_]+/g,' ').replace(/\s+/g,' ').trim().replace(/^P&?ID\b/i,'P&ID');
+function pidTitle(fn){const t0=pidTitle0(fn);if(/^P&ID(\s+\d+)?$/.test(t0)){const m=String(fn||'').match(PID_DOCRX);if(m)return m[0].replace(/_-/,'-')+(String(fn).match(PID_DOCRX.source?new RegExp(PID_DOCRX.source+'-(\\d{1,3})','i'):/$^/)||[])[1]?.replace(/^/,' Rev ').concat(' P&ID')||m[0]+' P&ID';}return t0;}
+function pidTitle0(fn){let n=String(fn||'').replace(/\.pdf$/i,'');const m=n.match(/(P&?ID[_\s-].*)$/i);if(m)n=m[1];n=n.replace(/[_]+/g,' ').replace(/\s+/g,' ').trim().replace(/^P&?ID\b/i,'P&ID');
   return n.split(' ').map(w=>/^P&ID$/.test(w)||/\d/.test(w)&&w.length>3?w:w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(' ')||fn;}
 async function pidReread(id,btn){const d=pidList.find(x=>x.id===id);if(!d)return;const t=btn.textContent;btn.disabled=true;btn.textContent='Reading…';
   try{const pdf=await pidDoc(id);const D=await pidAnalyse(pdf,(p,n)=>{btn.textContent=`${p}/${n}…`;});await pidPutSet('pid:'+id,D);pidTags[id]=D;showToast(`${D.t.length} KKS tags read ✓`,'success');opRenderPid();}
@@ -8119,7 +8140,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261208-1900';
+const APP_BUILD='20261208-1930';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

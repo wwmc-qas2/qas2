@@ -7731,20 +7731,28 @@ async function pidAnalyse(pdf,onProg){const L=await isPdfLib();const pages=[],ta
   return {pages,t:tags,doc,refs,see,tp:tps,v:2};}
 function pidTpKey(l){return String(l||'').toUpperCase().replace(/^TP[\s\-_]*/,'').replace(/[^A-Z0-9]/g,'');}
 function pidDocKey(d){return String(d||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+const PID_DOCRX=/[A-Z0-9]{3,5}-\d{2}-[A-Z_]{2,3}-[A-Z]{3}-[A-Z_]{2,5}[\s_]*-\d{4,6}/i;
+function pidFnDoc(d){const m=String(d&&d.file||'').match(PID_DOCRX)||String(d&&d.title||'').match(PID_DOCRX);return m?m[0]:'';}
+function pidDocOf(d){return d?(pidFnDoc(d)||(pidTags[d.id]||{}).doc||d.doc||''):'';}
+function pidDocKeys(d){const s=new Set();[pidFnDoc(d),(pidTags[d.id]||{}).doc,d.doc].forEach(x=>{const k=pidDocKey(x);if(k.length>8)s.add(k);});return [...s];}
+function pidHasDoc(d,doc){const r=pidDocKey(doc);if(r.length<9)return false;return pidDocKeys(d).some(k=>k===r||k.startsWith(r)||r.startsWith(k));}
+function pidSelf(D){return (pidList||[]).find(d=>pidTags[d.id]===D);}
 // ── isolation review from the tags (rules checked on the Auxiliary Cooling P&ID)
 function pidOthers(D){return (pidList||[]).filter(d=>pidTags[d.id]&&pidTags[d.id]!==D).map(d=>({d,D:pidTags[d.id]}));}
 function pidPkg(D,t,P,dist){const pw=D.pages[t.p-1];const W=pw[0],H=pw[1];const pt=(x,y)=>({x:x*W,y:y*H});
   const sr=(D.see||[]).filter(a=>a[1]===t.p).map(a=>({n:a[0],...pt(a[2],a[3])})).filter(a=>dist(a,t)<300).sort((a,b)=>dist(a,t)-dist(b,t))[0];
   const keys=[...new Set((D.tp||[]).filter(a=>a[2]===t.p).map(a=>({k:a[0],l:a[1],...pt(a[3],a[4])})).filter(a=>dist(a,t)<750).map(a=>a.k+'|'+a.l))].map(x=>({k:x.split('|')[0],l:x.split('|')[1]}));
   const ref=sr&&D.refs?D.refs[sr.n]:null;if(!ref&&!keys.length)return null;const O=pidOthers(D);
-  let o=ref?O.find(x=>pidDocKey(x.D.doc||x.d.doc)===pidDocKey(ref.doc)):null;if(!o&&keys.length)o=O.find(x=>(x.D.tp||[]).some(a=>keys.some(k=>k.k===a[0])));
+  let o=ref?O.find(x=>pidHasDoc(x.d,ref.doc)):null;if(!o&&keys.length)o=O.find(x=>(x.D.tp||[]).some(a=>keys.some(k=>k.k===a[0])));
   const out={ref,n:sr&&sr.n,keys,o:null,hits:[]};if(!o)return out;out.o=o;const D2=o.D;
-  keys.forEach(k=>{(D2.tp||[]).filter(a=>a[0]===k.k).forEach(a=>{const w2=D2.pages[a[2]-1];const q={x:a[3]*w2[0],y:a[4]*w2[1]};
-    const vv=D2.t.filter(v=>v[2]===a[2]&&['iso','iso_lo','motor'].includes(pidKind(v[1]))).map(v=>({id:v[0]+v[1],x:(v[3]+v[5])/2*w2[0],y:(v[4]+v[6])/2*w2[1]})).filter(v=>Math.hypot(v.x-q.x,v.y-q.y)<260).sort((x,y)=>Math.hypot(x.x-q.x,x.y-q.y)-Math.hypot(y.x-q.x,y.y-q.y));
-    out.hits.push({k:k.l,p:a[2],x:a[3],y:a[4],v:vv.slice(0,2).map(v=>v.id)});});});
+  const near=(DD,pg,qx,qy,R)=>{const w=DD.pages[pg-1];const q={x:qx*w[0],y:qy*w[1]};return DD.t.filter(v=>v[2]===pg&&v[1].startsWith('AA')&&['iso','iso_lo','motor','bypass','valve'].includes(pidKind(v[1]))).map(v=>({id:v[0]+v[1],d:Math.hypot((v[3]+v[5])/2*w[0]-q.x,(v[4]+v[6])/2*w[1]-q.y)})).filter(v=>v.d<R).sort((a,b)=>a.d-b.d).map(v=>v.id);};
+  keys.forEach(k=>{const own=(D.tp||[]).filter(a=>a[0]===k.k&&a[2]===t.p);const v1=[...new Set(own.flatMap(a=>near(D,a[2],a[3],a[4],120)))];
+    const there=(D2.tp||[]).filter(a=>a[0]===k.k);if(!there.length&&v1.length)out.hits.push({k:k.l,p:0,v:v1.slice(0,2)});
+    there.forEach(a=>{const v2=near(D2,a[2],a[3],a[4],320);out.hits.push({k:k.l,p:a[2],x:a[3],y:a[4],v:[...new Set([...v2.slice(0,2),...v1.slice(0,1)])]});});});
+  const seen=new Set();out.hits=out.hits.filter(h=>{const z=h.k+'|'+h.v.join();if(seen.has(z))return false;seen.add(z);return true;});
   return out;}
 function pidReview(D){const T=D.t.map(a=>({s:a[0],c:a[1],id:a[0]+a[1],p:a[2],k:pidKind(a[1]),x:(a[3]+a[5])/2*D.pages[a[2]-1][0],y:(a[4]+a[6])/2*D.pages[a[2]-1][1]}));
-  const ids=new Set(T.map(t=>t.id));pidOthers(D).filter(o=>D.doc&&pidDocKey(o.D.doc)===pidDocKey(D.doc)).forEach(o=>o.D.t.forEach(a=>ids.add(a[0]+a[1])));const byP={};T.forEach(t=>(byP[t.p]=byP[t.p]||[]).push(t));const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);const rows=[];const done=new Set();
+  const ids=new Set(T.map(t=>t.id));(()=>{const me=pidSelf(D);const dk=pidDocKey(me?pidDocOf(me):D.doc);return pidOthers(D).filter(o=>dk&&pidDocKey(pidDocOf(o.d))===dk);})().forEach(o=>o.D.t.forEach(a=>ids.add(a[0]+a[1])));const byP={};T.forEach(t=>(byP[t.p]=byP[t.p]||[]).push(t));const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);const rows=[];const done=new Set();
   const rootOf=new Map();Object.values(byP).forEach(P=>{const ins=P.filter(t=>t.k==='press'),rts=P.filter(t=>t.k==='root');const pr=[];
     ins.forEach(i=>rts.forEach(v=>{if(v.s!==i.s)return;const dx=Math.abs(v.x-i.x),dy=Math.abs(v.y-i.y);if((dx<40&&dy<450)||Math.hypot(dx,dy)<340)pr.push({i,v,sc:dx*3+dy});}));
     pr.sort((a,b)=>a.sc-b.sc);const ui=new Set(),uv=new Set();pr.forEach(x=>{if(ui.has(x.i)||uv.has(x.v))return;ui.add(x.i);uv.add(x.v);rootOf.set(x.i,x.v);});});
@@ -7760,9 +7768,9 @@ function pidReview(D){const T=D.t.map(a=>({s:a[0],c:a[1],id:a[0]+a[1],p:a[2],k:p
       if(near.length){r.res='Isolation valve next to the relief valve — make sure it is locked open';r.st='Check';}else r.res='No isolation under it (correct for safety) — removing it needs the line section isolated and drained';}
     else if(k==='hx'&&(r.pk=pidPkg(D,t,P,dist))){const g=r.pk;const rn=g.ref?`Doc. Ref. ${g.n} (${g.ref.title?g.ref.title+' — ':''}${g.ref.doc})`:'the package P&ID';
       if(!g.o){r.res=`Package drawn on ${rn} — upload that P&ID to check its isolation`;r.found=g.keys.length?'Tie-in points: '+g.keys.map(k=>k.l).join(', '):'';r.st='Check';}
-      else{const withV=g.hits.filter(h=>h.v.length);r.link={id:g.o.d.id,p:(withV[0]||g.hits[0]||{}).p,tp:(withV[0]||g.hits[0]||{}).k};
-        r.found=g.hits.length?g.hits.map(h=>`${h.k}: ${h.v.join(', ')||'no valve next to it'}`).join(' | '):'No matching tie-in point found on '+g.o.d.title;
-        if(withV.length>=2){r.res=`Isolation valves at the package tie-in points — on ${g.o.d.title}`;}else{r.res=`Checked on ${g.o.d.title}: ${withV.length?'only one tie-in point has a valve next to it':'no isolation valve next to the tie-in points'} — confirm on that drawing`;r.st='Check';}}}
+      else{const withV=g.hits.filter(h=>h.v.length);const hp=g.hits.filter(h=>h.p);r.link={id:g.o.d.id,p:(hp.find(h=>h.v.length)||hp[0]||{p:1}).p,tp:(hp.find(h=>h.v.length)||hp[0]||{}).k};const noV=[...new Set(g.hits.filter(h=>!h.v.length).map(h=>h.k.replace(/^.*\//,'')))];
+        r.found=g.hits.length?withV.map(h=>`${h.k.replace(/^.*\//,'')}: ${h.v.join(', ')}`).join(' | ')+(noV.length?`${withV.length?' | ':''}No valve at ${noV.join(', ')} (vents / drains / instrument connections — check on the drawing)`:''):'No matching tie-in point found on '+g.o.d.title;
+        if(new Set(withV.flatMap(h=>h.v)).size>=2&&withV.length>=2){r.res=`Isolation valves at the package tie-in points — on ${g.o.d.title}`;}else{r.res=`Checked on ${g.o.d.title}: ${withV.length?'only one tie-in point has a valve next to it':'no isolation valve next to the tie-in points'} — confirm on that drawing`;r.st='Check';}}}
     else{let su=[],di=[];if(k==='pump'&&/^\d{2}[A-Z]{2}C\d{2}$/.test(t.s)){const pre=t.s.slice(0,4),n=t.s.slice(5,7);su=[...ids].filter(i=>i.startsWith(pre+'B'+n+'AA0')).sort();di=[...ids].filter(i=>i.startsWith(pre+'A'+n+'AA0')).sort();}
       if(su.length&&di.length){r.found=`Suction: ${su.join(', ')} | Discharge: ${di.join(', ')}`;r.res='Can be isolated — manual valves on the suction and the discharge';}
       else{const R={hx:650,tank:360,pump:470}[k]||260;const vv=P.filter(v=>['iso','iso_lo','motor','bypass'].includes(v.k)&&dist(v,t)<R);const sd={};
@@ -7781,8 +7789,8 @@ async function opRenderPid(){const B=opEl('op-body');const E=escapeHtml;const ce
       <div class="pid-cn"><span class="ok">${n.OK} OK</span><span class="sg">${n['Single isolation']} single isolation</span><span class="ck">${n.Check} to check</span></div>
       <div class="pid-cb"><button type="button" class="dl-btn" onclick="pidView('${d.id}')">Open drawing</button><button type="button" class="btn primary sm" onclick="pidOpen='${d.id}';pidFil={st:'',ty:'',q:''};opRenderPid()">Isolation review</button>
       <button type="button" class="dl-btn" onclick="pidExport('${d.id}',this)">Excel</button>${ce?`<button type="button" class="dl-btn" onclick="pidReread('${d.id}',this)" title="Read the drawing again">Re-read</button><button type="button" class="dl-btn pid-del" onclick="pidRemove('${d.id}')" title="Remove from the list — the file is kept">Remove</button>`:''}</div>
-      ${T&&T.refs&&Object.keys(T.refs).length?(()=>{const R=Object.entries(T.refs);const up=R.filter(([n,r])=>pidList.some(x=>x.id!==d.id&&pidDocKey((pidTags[x.id]||{}).doc||x.doc)===pidDocKey(r.doc)));return `<div class="pid-meta">References: ${R.length} drawings listed · <b>${up.length} uploaded</b>${up.length?' ('+up.map(([n,r])=>'Ref. '+n+' '+E(r.title||r.doc)).join(', ')+')':''}</div>`;})():''}
-      ${T&&T.doc&&pidList.some(x=>x.id!==d.id&&pidDocKey((pidTags[x.id]||{}).doc)===pidDocKey(T.doc))?`<div class="pid-meta"><b>Combined</b> with ${pidList.filter(x=>x.id!==d.id&&pidDocKey((pidTags[x.id]||{}).doc)===pidDocKey(T.doc)).map(x=>E(x.title)).join(', ')} — same drawing number</div>`:''}
+      ${T&&T.refs&&Object.keys(T.refs).length?(()=>{const R=Object.entries(T.refs);const up=R.filter(([n,r])=>pidList.some(x=>x.id!==d.id&&pidHasDoc(x,r.doc)));return `<div class="pid-meta">References: ${R.length} drawings listed · <b>${up.length} uploaded</b>${up.length?' ('+up.map(([n,r])=>'Ref. '+n+' '+E(r.title||r.doc)).join(', ')+')':''}</div>`;})():''}
+      ${T&&pidDocOf(d)&&pidList.some(x=>x.id!==d.id&&pidDocKey(pidDocOf(x))===pidDocKey(pidDocOf(d)))?`<div class="pid-meta"><b>Combined</b> with ${pidList.filter(x=>x.id!==d.id&&pidDocKey(pidDocOf(x))===pidDocKey(pidDocOf(d))).map(x=>E(x.title)).join(', ')} — same drawing number</div>`:''}
       <div class="pid-meta">Uploaded ${E(d.at?new Date(d.at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}):'')} by ${E(d.by||'')}</div></div>`;}));
   B.innerHTML=`<div class="dl-bar co-bar"><h1>P&amp;ID</h1><span class="dl-sub">Upload a drawing — every KKS is read with its place, and each item gets an isolation check</span>
       ${ce?`<div class="evx-act"><span class="mr-note" id="pid-up-st"></span><label class="btn primary" style="cursor:pointer">＋ Upload P&amp;ID (PDF)<input type="file" accept="application/pdf,.pdf" multiple hidden onchange="pidUpload(this)"></label></div>`:''}</div>
@@ -8111,7 +8119,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261208-1650';
+const APP_BUILD='20261208-1900';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

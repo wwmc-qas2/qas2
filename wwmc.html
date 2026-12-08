@@ -7718,9 +7718,12 @@ async function pidAnalyse(pdf,onProg){const L=await isPdfLib();const pages=[],ta
 // ── isolation review from the tags (rules checked on the Auxiliary Cooling P&ID)
 function pidReview(D){const T=D.t.map(a=>({s:a[0],c:a[1],id:a[0]+a[1],p:a[2],k:pidKind(a[1]),x:(a[3]+a[5])/2*D.pages[a[2]-1][0],y:(a[4]+a[6])/2*D.pages[a[2]-1][1]}));
   const ids=new Set(T.map(t=>t.id));const byP={};T.forEach(t=>(byP[t.p]=byP[t.p]||[]).push(t));const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);const rows=[];const done=new Set();
+  const rootOf=new Map();Object.values(byP).forEach(P=>{const ins=P.filter(t=>t.k==='press'),rts=P.filter(t=>t.k==='root');const pr=[];
+    ins.forEach(i=>rts.forEach(v=>{if(v.s!==i.s)return;const dx=Math.abs(v.x-i.x),dy=Math.abs(v.y-i.y);if((dx<40&&dy<450)||Math.hypot(dx,dy)<340)pr.push({i,v,sc:dx*3+dy});}));
+    pr.sort((a,b)=>a.sc-b.sc);const ui=new Set(),uv=new Set();pr.forEach(x=>{if(ui.has(x.i)||uv.has(x.v))return;ui.add(x.i);uv.add(x.v);rootOf.set(x.i,x.v);});});
   T.forEach(t=>{const k=t.k;if(!PID_TY[k]||done.has(t.id+'@'+t.p))return;done.add(t.id+'@'+t.p);const P=byP[t.p];const r={p:t.p,kks:t.id,k,res:'',found:'',st:'OK'};
-    if(k==='press'){const rv=P.filter(v=>v.k==='root'&&v.s===t.s&&dist(v,t)<140).sort((a,b)=>dist(a,t)-dist(b,t));
-      if(rv.length){r.res='Root valve found — single isolation for instrument work';r.found=rv.slice(0,2).map(v=>v.id).join(', ');}else{r.res='No root valve next to it on this drawing — check (it may be in a vendor package)';r.st='Check';}}
+    if(k==='press'){const rv=rootOf.has(t)?[rootOf.get(t)]:[];
+      if(rv.length){r.res='Root valve on its impulse line — single isolation for instrument work';r.found=rv.map(v=>v.id).join(', ');}else{r.res='No root valve next to it on this drawing — check (it may be in a vendor package)';r.st='Check';}}
     else if(k==='temp')r.res='In a thermowell — no process isolation needed to replace it (confirm the thermowell on site)';
     else if(k==='flow')r.res='Flow element in the line — isolated with its line section';
     else if(k==='root')r.res='Root / vent valve';
@@ -8071,7 +8074,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261208-1510';
+const APP_BUILD='20261208-1540';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

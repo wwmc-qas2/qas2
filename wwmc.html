@@ -4539,10 +4539,13 @@ async function editReport(id){
   body.innerHTML=`
     <div class="ed-form">
       <div class="ed-grid">
-        <div class="field"><label for="edit-date-${id}">Report date</label><input id="edit-date-${id}" type="date" value="${escapeHtml(d)}" max="${drToday()}" ${minD?`min="${minD}"`:''}></div>
+        <div class="field"><label for="edit-date-${id}">Report date</label><input id="edit-date-${id}" type="date" value="${escapeHtml(d)}" max="${drToday()}" ${minD?`min="${minD}"`:''} onchange="edpPreview('${id}')"></div>
         <div class="field"><label for="edit-sys-${id}">System(s) worked on</label><input id="edit-sys-${id}" value="${escapeHtml(edClean(report.system_worked,'General'))}" placeholder="Filled from the activities if left empty"></div>
       </div>
-      <div class="field"><label>Activities</label><div id="edra-rows" class="dra-rows"></div>
+      <div class="field"><label>Activities</label>
+        <div class="dra-tools"><button class="btn sm" type="button" id="edra-polish" onclick="edraPolishUndo?edraPolishRevert():edraPolishAll()" title="Tidies the wording of every activity into plain report English — you can undo">✎ Polish wording</button><span class="dra-hint">One line per activity</span></div>
+        <div id="edp-box-${id}" class="drp-box" aria-live="polite"></div>
+        <div id="edra-rows" class="dra-rows"></div>
         <button class="btn" type="button" onclick="edraAdd()" style="font-size:11px;margin-top:6px;align-self:flex-start">+ Add activity</button></div>
       <div class="field"><label for="edit-ach-${id}">Achievements</label><textarea id="edit-ach-${id}" rows="2" placeholder="Anything finished or signed off today">${escapeHtml(edClean(report.achievements,'None reported'))}</textarea></div>
       <div class="field"><label for="edit-issues-${id}">Issues &amp; challenges</label><textarea id="edit-issues-${id}" rows="2" placeholder="Leave empty if there were no issues">${escapeHtml(edClean(report.issues,'No issues'))}</textarea></div>
@@ -4563,9 +4566,19 @@ async function editReport(id){
       </div>
     </div>`;
   draFillSystems();
+  edraPolishUndo=null;
   edraRender();
   renderEditReportPhotoPreview();
+  edpPreview(id);
 }
+let edraPolishUndo=null;
+function edraPolishAll(){edraSync();const before=JSON.parse(JSON.stringify(edraRows));let n=0;edraRows.forEach(r=>{const p=drPolish(r.act);if(p&&p!==r.act){r.act=p;n++;}});
+  if(!n){showToast('The wording already looks clean ✓');return;}edraPolishUndo=before;edraRender();
+  showToast(`${n} activit${n>1?'ies':'y'} tidied — press Undo to go back`,'success');const b=document.getElementById('edra-polish');if(b)b.textContent='↶ Undo polish';}
+function edraPolishRevert(){if(!edraPolishUndo)return;edraRows=edraPolishUndo;edraPolishUndo=null;edraRender();showToast('Wording restored');const b=document.getElementById('edra-polish');if(b)b.textContent='✎ Polish wording';}
+async function edpPreview(id){const box=document.getElementById('edp-box-'+id);if(!box)return;const d=document.getElementById('edit-date-'+id)?.value||drToday();
+  try{const all=await fetchAllTickets(false)||[];const s=drpStats(all,d,d);const me=currentUser?drpStats(all,d,d,[currentUser.name,currentUser.username]):null;
+    box.innerHTML=`<span class="drp-t">Punch List on ${escapeHtml(d)}</span><span><b>${s.raised.length}</b> raised${me?` (${me.raised.length} by you)`:''}</span><span><b>${s.closed.length}</b> closed</span><span><b>${s.openAt.length}</b> open in total</span><span class="${s.overdueAt.length?'bad':''}"><b>${s.overdueAt.length}</b> overdue</span><span class="drp-note">These numbers are added automatically when you print the report — you choose what to show.</span>`;}catch(e){box.innerHTML='';}}
 
 async function saveEditReport(id){
   const report=allReportsCache.find(r=>String(r.id)===String(id))||await fetchReportById(id,false);
@@ -8164,7 +8177,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261209-1400';
+const APP_BUILD='20261209-1435';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

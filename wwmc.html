@@ -7649,11 +7649,11 @@ function oprActEdit(id){const d=oprDoc;let last={};try{last=JSON.parse(localStor
    <section><h4><span>1</span>Where</h4><div class="opr-row"><label class="opr-f"><span>Unit</span>${seg('u',OPR_UNITS,a.unit)}</label></div>
      <div class="opr-row"><label class="opr-f"><span>Circuit</span>${seg('c',OPR_CIRC,a.circ)}</label></div>
      <label class="opr-f"><span>Stage</span>${oprSel('oa-s',['',...OPR_STAGES],a.stage)}</label></section>
-   <section><h4><span>2</span>When</h4><div class="opr-g" style="grid-template-columns:repeat(3,1fr)"><label class="opr-f"><span>Date</span><input id="oa-d" type="date" value="${E(a.date)}" max="${opToday()}"></label>
-     <label class="opr-f"><span>Time of the message <em>reported</em></span>${tm('oa-rep',a.rep)}</label><span></span>
-     <label class="opr-f"><span>Actual start</span>${tm('oa-as',a.ac_s)}</label><label class="opr-f"><span>Actual finish</span>${tm('oa-ae',a.ac_e)}</label><span></span>
-     <label class="opr-f"><span>Planned start</span><input id="oa-ps" value="${E(a.pl_s)}" placeholder="HH:MM or e.g. Night shift"></label><label class="opr-f"><span>Planned finish</span><input id="oa-pe" value="${E(a.pl_e)}" placeholder="HH:MM"></label></div>
-     <div class="opr-help">Use <b>reported</b> for the time a message or call came in. Use <b>actual</b> only when the time comes from a log sheet or was seen on site.</div></section>
+   <section><h4><span>2</span>When</h4><div class="opr-g" style="grid-template-columns:repeat(4,1fr)"><label class="opr-f"><span>Date</span><input id="oa-d" type="date" value="${E(a.date)}" max="${opToday()}"></label>
+     <label class="opr-f"><span>Time of the message <em>reported</em></span>${tm('oa-rep',a.rep)}</label>
+     <label class="opr-f"><span>Actual start</span>${tm('oa-as',a.ac_s)}</label><label class="opr-f"><span>Actual finish</span>${tm('oa-ae',a.ac_e)}</label>
+</div>
+     <div class="opr-help"><b>Time of the message</b> — when the update came in. <b>Actual</b> — the time on the log sheet or seen on site.</div></section>
    <section><h4><span>3</span>What happened</h4><label class="opr-f"><span>Status</span>${seg('st',OPR_AST,a.st)}</label>
      <div class="opr-chips">${OPR_QUICK.map(q=>`<button type="button" onclick="oprQuick('${q}')">${q}</button>`).join('')}</div>
      <label class="opr-f w"><span>Description</span><textarea id="oa-n" rows="3" placeholder="e.g. EDTA dosing started; circulation at 90 °C">${E(a.note)}</textarea></label></section>
@@ -7669,12 +7669,12 @@ function oprSegV(n){return document.querySelector(`.opr-seg[data-n="${n}"] butto
 function oprQuick(q){const t=document.getElementById('oa-n');if(!t)return;t.value=(t.value.trim()?t.value.trim().replace(/\.?$/,'. '):'')+q+(/\.$/.test(q)?'':'.');t.focus();
   const st=q==='Finished'?null:q==='In progress'?'In progress':null;if(st)oprSeg([...document.querySelectorAll('.opr-seg[data-n="st"] button')].find(b=>b.textContent===st));}
 async function oprActSave(id){const g=i=>(document.getElementById(i)?.value||'').trim();
-  const v={unit:oprSegV('u'),circ:oprSegV('c'),stage:g('oa-s'),date:g('oa-d'),st:oprSegV('st'),rep:g('oa-rep'),pl_s:g('oa-ps'),pl_e:g('oa-pe'),ac_s:g('oa-as'),ac_e:g('oa-ae'),note:g('oa-n'),ev:g('oa-ev'),attr:g('oa-at')};
+  const v={unit:oprSegV('u'),circ:oprSegV('c'),stage:g('oa-s'),date:g('oa-d'),st:oprSegV('st'),rep:g('oa-rep'),ac_s:g('oa-as'),ac_e:g('oa-ae'),note:g('oa-n'),ev:g('oa-ev'),attr:g('oa-at')};
   const rd={temp:g('oa-temp'),ph:g('oa-ph'),edta:g('oa-edta').replace(/%$/,''),fe:g('oa-fe')};const file=document.getElementById('oa-file')?.files?.[0];
   const W=document.getElementById('oa-warn');const bad=t=>{if(W)W.innerHTML=t;W?.scrollIntoView({block:'nearest'});};
   if(!v.unit||!v.circ||!v.stage)return bad('Choose the <b>unit</b>, <b>circuit</b> and <b>stage</b>.');if(!v.date)return bad('Enter the <b>date</b>.');
   if(!v.note)return bad('Write <b>what happened</b> (you can use the quick buttons).');
-  if(v.st!=='Planned'&&!v.rep&&!v.ac_s&&!v.ac_e)return bad('Enter at least one time: the <b>time of the message</b> or the <b>actual</b> start / finish.');
+  if(!v.rep&&!v.ac_s&&!v.ac_e&&!(id&&(oprLive(oprDoc.acts).find(x=>x.id===id)||{}).pl_s))return bad('Enter at least one time: the <b>time of the message</b> or the <b>actual</b> start / finish.');
   if(v.ac_s&&v.ac_e&&v.ac_e<v.ac_s&&!confirm('The actual finish is earlier than the start — did it run past midnight? Press OK to save anyway.'))return;
   if(v.st==='Completed'&&(!v.ac_e||!(v.ev||file)))return bad('<b>Completed</b> needs the actual finish time and a supporting document. Use <b>Reported</b> until both are known.');
   if(!id&&oprImpDup({k:'act',...v})&&!confirm('The same unit, circuit, stage, date and time is already in the log. Add it again?'))return;
@@ -8818,7 +8818,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261214-1230';
+const APP_BUILD='20261214-1240';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

@@ -469,6 +469,16 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .dl-d{display:flex;align-items:center;gap:6px;border:1px solid #E2E8F0;border-radius:7px;height:34px;padding:0 8px;color:#64748B}.dl-d input{border:0;font:inherit;font-weight:700;color:#0F1E36;background:transparent;font-size:14px;padding:0}
 .dl-pr{flex:1;min-width:180px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:#64748B}.dl-pr b{color:#0F1E36}.dl-pt2{height:6px;flex:1;max-width:220px;background:#EEF2F7;border-radius:4px;overflow:hidden}.dl-pt2 i{display:block;height:100%;width:0;background:#2563EB;transition:width .25s}.dl-pt2 i.ok{background:#16A34A}
 .dl-bar .st{font-size:12.5px;color:#15803D;font-weight:600}.dl-bar.dirty .st{color:#B45309}.dl-bar.dirty .st::before{content:'● '}.dl-save{padding:9px 18px!important;font-weight:700}
+.opr-drop{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px dashed #CBD5E1;border-radius:12px;padding:22px;cursor:pointer;background:#F8FAFC;text-align:center}.opr-drop.on,.opr-drop:hover{border-color:#1F3864;background:#EEF3FB}.opr-drop input{display:none}.opr-drop b{font-size:15px;color:#1F3864}.opr-drop span{font-size:12.5px;color:#64748B}
+.opr-kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.opr-kinds div{border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#475569;line-height:1.45}.opr-kinds b{display:block;color:#0F1E36;font-size:13.5px;margin-bottom:2px}
+.opr-imp-all{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:#475569;margin-bottom:8px}.opr-imp-all select,.opr-imp-all input,.opr-imp-t select,.opr-imp-t input[type=date]{font:inherit;font-size:12.5px;padding:5px 7px;border:1px solid #CBD5E1;border-radius:7px;background:#fff;max-width:170px}
+.opr-imp-t{max-height:52vh;overflow:auto}.opr-imp-t tr.off td{opacity:.45}.opr-imp-t select.gs{background:#FFF7ED;border-color:#F59E0B}.opr-imp-c{min-width:280px;font-size:12.5px!important}.opr-imp-c small{color:#94A3B8}.opr-imp-w{color:#B91C1C;font-size:13px;margin-top:8px}.opr-imp-w:empty{display:none}
+.opr-ph{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}.opr-ph-i{position:relative;max-height:68vh;overflow:auto;border:1px solid #E2E8F0;border-radius:10px;background:#0F1E36}.opr-ph-i img{width:100%;display:block;cursor:zoom-in}.opr-ph-i img.z{width:220%;cursor:zoom-out}.opr-ph-i small{position:sticky;bottom:0;display:block;background:rgba(15,30,54,.75);color:#fff;font-size:11px;padding:3px 8px}
+.opr-ph-t{width:100%;border-collapse:collapse;margin:12px 0 8px}.opr-ph-t th{font-size:11px;color:#fff!important;text-align:left;padding:5px 6px}.opr-ph-t td{padding:2px}.opr-ph-t input{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;padding:6px 7px;border:1px solid #CBD5E1;border-radius:6px}
+.opr-form section{border:1px solid #E2E8F0;border-radius:10px;padding:12px 14px;margin-bottom:10px}.opr-form h4{margin:0 0 10px;font-size:13.5px;color:#0F1E36;display:flex;align-items:center;gap:8px}.opr-form h4 span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1F3864;color:#fff;font-size:11px}.opr-form h4 em{font-weight:400;font-style:normal;color:#94A3B8;font-size:12px}
+.opr-row{margin-bottom:10px}.opr-seg{display:flex;flex-wrap:wrap;gap:6px}.opr-seg button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#334155;cursor:pointer}.opr-seg button.on{background:#1F3864;border-color:#1F3864;color:#fff;font-weight:600}
+.opr-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.opr-chips button{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid #DDE3EC;background:#F8FAFC;color:#334155;cursor:pointer}.opr-chips button:hover{border-color:#1F3864}.opr-help{font-size:12px;color:#64748B;margin-top:8px}
+@media (max-width:760px){.opr-kinds,.opr-ph{grid-template-columns:1fr}.opr-form .opr-g{grid-template-columns:1fr 1fr!important}}
 .opr-hd{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:14px 16px;margin-bottom:12px}.opr-hd small{font-size:11px;font-weight:700;letter-spacing:.12em;color:#2563EB}.opr-hd h2{margin:2px 0 6px;font-size:18px;color:#0F1E36}
 .opr-sub{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:#64748B}.opr-warn{color:#B45309;font-weight:600}.opr-act{display:flex;flex-wrap:wrap;gap:8px}.dl-btn.pri{background:#1F3864;color:#fff;border-color:#1F3864}
 .opr-pill{display:inline-block;border:1px solid;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}.opr-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -7427,7 +7437,7 @@ function oprDraw(){const B=opEl('op-body');const d=oprDoc;const E=escapeHtml;con
   const tabs=[['det','1 · Details'],['prog','2 · Unit progress'],['log','3 · Activity log'],['chem','4 · Chemistry & inspection'],['oi','5 · Open items'],['comp','6 · Completion & sign-off'],['att','7 · Attachments']];
   const oi=oprLive(d.items).filter(i=>i.status!=='Closed').length;
   B.innerHTML=`<div class="opr-hd"><div><small>${E(d.no)}</small><h2>${E(d.title)}</h2><div class="opr-sub">${oprPill(d.status)} <span>Draft ${oprDate(d.draft_date)}</span>${d.issue_date?`<span>· Issued ${oprDate(d.issue_date)}</span>`:''}<span>· Procedure ${E(d.proc.doc)} Rev.${E(d.proc.rev)}</span>${oi?`<span class="opr-warn">· ${oi} open item${oi>1?'s':''}</span>`:''}</div></div>
-    <div class="opr-act">${ce?`<button type="button" class="dl-btn pri" onclick="oprActEdit()">+ Add update</button><button type="button" class="dl-btn" onclick="oprChemEdit()">+ Add reading</button><button type="button" class="dl-btn" onclick="oprAttAdd()">+ Attach file</button>`:''}
+    <div class="opr-act">${ce?`<button type="button" class="dl-btn pri" onclick="oprActEdit()">+ Add update</button><button type="button" class="dl-btn pri" onclick="oprImpOpen()">⇪ Import from file</button><button type="button" class="dl-btn" onclick="oprChemEdit()">+ Add reading</button><button type="button" class="dl-btn" onclick="oprAttAdd()">+ Attach file</button>`:''}
       <button type="button" class="dl-btn" onclick="oprPrint()">Print / PDF</button>${isAdmin()?(d.status==='Issued'?`<button type="button" class="dl-btn" onclick="oprReopen()">Re-open</button>`:`<button type="button" class="dl-btn" onclick="oprIssueAsk()">Issue…</button>`):''}</div></div>
     ${d.status==='Issued'?'<div class="mr-note" style="margin-bottom:10px">This report is issued and locked. An admin can re-open it to make changes.</div>':''}
     <div class="opr-bar"><nav class="opr-tabs">${tabs.map(([k,l])=>`<button type="button" class="${oprTab===k?'on':''}" onclick="oprTab='${k}';oprDraw()">${l}</button>`).join('')}</nav>
@@ -7457,23 +7467,6 @@ function oprTimes(a){const t=[];if(a.rep)t.push(`<span class="opr-t r" title="Ti
 function oprLog(d,ce){const L=oprLive(d.acts).filter(a=>!oprUnit||a.unit===oprUnit).sort((a,b)=>a.unit.localeCompare(b.unit)||oprCmp(a,b));
   return `<div class="dl-card"><div class="dl-tw"><table class="dl-t opr-l"><thead><tr><th>Unit</th><th>Circuit</th><th>Stage</th><th>Date</th><th>Times</th><th>Status</th><th>Note</th><th>Evidence</th>${ce?'<th></th>':''}</tr></thead><tbody>
     ${L.map(a=>`<tr><td>${escapeHtml(a.unit)}</td><td>${escapeHtml(a.circ)}</td><td>${escapeHtml(a.stage)}</td><td class="nw">${oprDate(a.date)||'—'}</td><td>${oprTimes(a)}</td><td>${oprPill(a.st)}</td><td>${escapeHtml(a.note)}${a.attr?`<div class="opr-flag">${escapeHtml(a.attr)}</div>`:''}</td><td class="opr-ev">${escapeHtml(a.ev||'')||'<span class="opr-nr">Not linked</span>'}</td>${ce?`<td class="nw"><button type="button" class="dl-btn" onclick="oprActEdit('${a.id}')">Edit</button></td>`:''}</tr>`).join('')||`<tr><td colspan="9" class="opr-nr" style="text-align:left;padding:14px">No records${oprUnit?' for '+escapeHtml(oprUnit):''}.</td></tr>`}</tbody></table></div></div>`;}
-function oprActEdit(id){const d=oprDoc;const a=id?oprLive(d.acts).find(x=>x.id===id):{unit:oprUnit||'HRSG-12',circ:'LP',stage:'',date:opToday(),rep:'',pl_s:'',pl_e:'',ac_s:'',ac_e:'',st:'Reported',note:'',ev:'',attr:''};if(!a)return;
-  dsModal('opr-bg',id?'Edit record':'Add update',`<div class="opr-g">
-    <label class="opr-f"><span>Unit</span>${oprSel('oa-u',OPR_UNITS,a.unit)}</label><label class="opr-f"><span>Circuit</span>${oprSel('oa-c',OPR_CIRC,a.circ)}</label><label class="opr-f"><span>Stage</span>${oprSel('oa-s',OPR_STAGES,a.stage||'Other')}</label>
-    <label class="opr-f"><span>Date</span><input id="oa-d" type="date" value="${escapeHtml(a.date)}"></label><label class="opr-f"><span>Status</span>${oprSel('oa-st',OPR_AST,a.st)}</label>
-    <label class="opr-f"><span>Reported at <em>(time of the message)</em></span><input id="oa-rep" value="${escapeHtml(a.rep)}" placeholder="HH:MM"></label>
-    <label class="opr-f"><span>Planned start</span><input id="oa-ps" value="${escapeHtml(a.pl_s)}" placeholder="HH:MM or text"></label><label class="opr-f"><span>Planned finish</span><input id="oa-pe" value="${escapeHtml(a.pl_e)}" placeholder="HH:MM"></label>
-    <label class="opr-f"><span>Actual start</span><input id="oa-as" value="${escapeHtml(a.ac_s)}" placeholder="HH:MM"></label><label class="opr-f"><span>Actual finish</span><input id="oa-ae" value="${escapeHtml(a.ac_e)}" placeholder="HH:MM"></label>
-    <label class="opr-f w"><span>What happened</span><textarea id="oa-n" rows="3" placeholder="e.g. EDTA dosing started; Total Fe 1,400 mg/L">${escapeHtml(a.note)}</textarea></label>
-    <label class="opr-f w"><span>Evidence reference <em>(log sheet, form, attachment name)</em></span><input id="oa-ev" value="${escapeHtml(a.ev)}" list="opr-attl"><datalist id="opr-attl">${oprLive(d.att).map(x=>`<option value="${escapeHtml(x.name)}">`).join('')}</datalist></label>
-    <label class="opr-f w"><span>Flag <em>(optional, e.g. Unit attribution pending verification)</em></span><input id="oa-at" value="${escapeHtml(a.attr)}"></label></div>
-    <div class="mr-note" style="margin-top:8px">Use <b>Completed</b> only when the actual finish time and a supporting document are both known. HP/IP can be chosen when one update covers both circuits.</div>`,
-    `${id?`<button type="button" class="dl-btn" style="margin-right:auto;color:#B91C1C" onclick="oprActDel('${id}')">Remove</button>`:''}<button type="button" class="dl-btn" onclick="document.getElementById('opr-bg').classList.remove('show')">Cancel</button><button type="button" class="dl-btn pri" onclick="oprActSave('${id||''}')">Save</button>`,720);}
-async function oprActSave(id){const g=i=>(document.getElementById(i)?.value||'').trim();const v={unit:g('oa-u'),circ:g('oa-c'),stage:g('oa-s'),date:g('oa-d'),st:g('oa-st'),rep:g('oa-rep'),pl_s:g('oa-ps'),pl_e:g('oa-pe'),ac_s:g('oa-as'),ac_e:g('oa-ae'),note:g('oa-n'),ev:g('oa-ev'),attr:g('oa-at')};
-  if(!v.note){showToast('Write what happened.','error');return;}
-  if(v.st==='Completed'&&(!v.ac_e||!v.ev)){showToast('"Completed" needs the actual finish time and an evidence reference. Use "Reported" until they are known.','error');return;}
-  const ok=await oprApply(d=>{if(id){const a=d.acts.find(x=>x.id===id);if(!a)return false;Object.assign(a,v,{eby:currentUser?.name||'',eat:new Date().toISOString()});}else d.acts.push(Object.assign({id:oprUid(),by:currentUser?.name||'',at:new Date().toISOString()},v));},(id?'Record edited: ':'Update added: ')+v.unit+' '+v.circ+' '+v.stage);
-  if(ok){document.getElementById('opr-bg')?.classList.remove('show');showToast('Saved ✓','success');oprDraw();}}
 async function oprActDel(id){if(!confirm('Remove this record from the report? (It is kept in the data and can be restored by an admin.)'))return;
   if(await oprApply(d=>{const a=d.acts.find(x=>x.id===id);if(a){a.del=new Date().toISOString();a.delby=currentUser?.name||'';}},'Record removed')){document.getElementById('opr-bg')?.classList.remove('show');oprDraw();}}
 function oprChemTbl(L,ce){return `<div class="dl-tw"><table class="dl-t opr-l"><thead><tr><th>Unit</th><th>Circuit</th><th>Stage</th><th>Date</th><th>Time</th><th>Temp. °C</th><th>pH</th><th>EDTA %</th><th>Total Fe mg/L</th><th>Source record</th><th>Note</th>${ce?'<th></th>':''}</tr></thead><tbody>
@@ -7555,6 +7548,200 @@ function oprIssueAsk(){const w=oprCheck(oprDoc);dsModal('opr-bg','Issue the repo
 async function oprMark(s){if(await oprApply(d=>{d.status=s;},'Status: '+s)){document.getElementById('opr-bg')?.classList.remove('show');oprDraw();}}
 async function oprIssue(){if(!isAdmin())return;const dt=document.getElementById('oi-date')?.value||opToday();if(await oprApply(d=>{d.status='Issued';d.issue_date=dt;},'Report issued')){document.getElementById('opr-bg')?.classList.remove('show');showToast('Report issued ✓','success');oprDraw();}}
 async function oprReopen(){if(!isAdmin()||!confirm('Re-open the report for changes? It returns to Draft and the DRAFT mark comes back.'))return;if(await oprApply(d=>{d.status='Draft';},'reopen')){oprDraw();}}
+// ── IMPORT FROM FILE: WhatsApp chat export, Excel / CSV log sheets, PDF forms, photos of handwritten sheets → rows to review → into the report
+const OPR_AR='٠١٢٣٤٥٦٧٨٩';function oprDig(s){return String(s||'').replace(/[٠-٩]/g,c=>OPR_AR.indexOf(c)).replace(/[‎‏‪-‮⁦-⁩]/g,'');}
+// what a piece of text says about unit / circuit / stage / status
+function oprGuess(t){const x=oprDig(t);const o={};
+  const u=x.match(/HRSG\s*[-_#]?\s*(1[12])\b/i)||x.match(/\b(1[12])\s*HRSG/i)||x.match(/(?:وحدة|الوحدة|هريسج|غلاية)\s*(1[12])\b/);if(u)o.unit='HRSG-'+u[1];
+  if(/\bHP\s*(?:[\/&+,]|and|و)\s*IP\b|\bIP\s*(?:[\/&+,]|and|و)\s*HP\b|HP\/IP/i.test(x))o.circ='HP/IP';else if(/\bLP\b|low\s*pressure|ضغط منخفض/i.test(x))o.circ='LP';else if(/\bHP\b|high\s*pressure|ضغط عالي/i.test(x))o.circ='HP';else if(/\bIP\b|intermediate\s*pressure|ضغط متوسط/i.test(x))o.circ='IP';
+  if(/passiv|تخميل/i.test(x))o.stage='Passivation';else if(/edta/i.test(x))o.stage='EDTA cleaning';else if(/degreas|alkal|h2o2|h₂o₂|قلوي|ازالة الشحوم|إزالة الشحوم/i.test(x))o.stage='Degreasing';
+  else if(/\bfill|تعبئ|تعبي/i.test(x))o.stage='Filling';else if(/flush|rins|clear|غسيل|شطف/i.test(x))o.stage='Water flushing';else if(/drain|تصريف/i.test(x))o.stage='Draining';else if(/inspect|mechanical|منظ|فحص|تنظيف ميكانيكي/i.test(x))o.stage='Mechanical cleaning / inspection';
+  if(/\b(plan|planned|will|tonight|tomorrow|expected|schedul)|سوف|مخطط|بنبدأ|راح نبدأ|الليلة/i.test(x))o.st='Planned';
+  o.fin=/finish|complet|\bdone\b|ended|stopped|انته|اكتمل|خلص/i.test(x);o.sta=/start|commenc|began|begun|بدأ|بدء|بداية/i.test(x);return o;}
+function oprNums(t){const x=oprDig(t).replace(/,(?=\d{3}\b)/g,'');const g=(re)=>{const m=x.match(re);return m?m[1]:'';};
+  return {fe:g(/(?:total\s*)?(?:fe|iron|حديد)\s*(?:=|:|is|was)?\s*(\d+(?:\.\d+)?)\s*(?:mg|ppm)?/i),ph:g(/\bph\s*(?:=|:|is|was)?\s*(\d{1,2}(?:\.\d+)?)/i),edta:g(/edta\s*(?:conc\.?|concentration)?\s*(?:=|:|is|was)?\s*(\d{1,2}(?:\.\d+)?)\s*%/i),temp:g(/(\d{2,3}(?:\.\d)?)\s*(?:°\s*c|deg(?:ree)?s?\s*c?|ºc|درجة)/i)};}
+// WhatsApp "Export chat" (.txt) — Android "12/12/2026, 07:10 - Name: text" and iPhone "[12/12/2026, 07:10:22] Name: text"
+function oprWaParse(txt){const L=oprDig(txt).split(/\r?\n/);const msgs=[];const re=/^\[?(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]\.?\s?m\.?|ص|م)?\]?\s*(?:-\s*)?([^:]{1,60}?):\s?([\s\S]*)$/i;
+  for(const l of L){const m=l.match(re);if(m)msgs.push({a:+m[1],b:+m[2],y:+m[3]<100?2000+ +m[3]:+m[3],h:+m[4],mi:+m[5],ap:(m[6]||'').toLowerCase(),who:m[7].trim(),t:m[8]});else if(msgs.length)msgs[msgs.length-1].t+='\n'+l;}
+  const dm=msgs.some(m=>m.a>12)?'dm':msgs.some(m=>m.b>12)?'md':'dm';
+  return msgs.map(m=>{let h=m.h;if(/^p|م/.test(m.ap)&&h<12)h+=12;if(/^a|ص/.test(m.ap)&&h===12)h=0;const d=dm==='dm'?[m.a,m.b]:[m.b,m.a];
+    return {date:`${m.y}-${String(d[1]).padStart(2,'0')}-${String(d[0]).padStart(2,'0')}`,time:`${String(h).padStart(2,'0')}:${String(m.mi).padStart(2,'0')}`,who:m.who,t:m.t.trim()};});}
+const OPR_KW=/hrsg|edta|passiv|flush|degreas|h2o2|h₂o₂|alkal|\bfill|drain|citric|chemical|clean|circulat|\bph\b|\bfe\b|iron|inhibit|coupon|\blp\b|\bhp\b|\bip\b|تعبئ|غسيل|تخميل|تصريف|تنظيف|تدوير|حديد/i;
+function oprFromWa(msgs,file){const rows=[];let last={};
+  msgs.forEach(m=>{const t=m.t.replace(/\s+/g,' ').trim();if(!t||/omitted|<media|تم حذف|غير مرفق|this message was deleted|null$/i.test(t)||!OPR_KW.test(t))return;
+    const g=oprGuess(t);const unit=g.unit||last.unit||'',circ=g.circ||(g.unit&&g.unit!==last.unit?'':last.circ)||'';const sure={unit:!!g.unit,circ:!!g.circ};if(g.unit)last.unit=g.unit;if(g.circ)last.circ=g.circ;
+    let stage=g.stage||'Other';if(stage==='Water flushing'&&last.stage==='Degreasing'&&last.u===unit)stage='Water flushing after degreasing';last.stage=stage;last.u=unit;
+    rows.push({k:'act',unit,circ,stage,date:m.date,rep:m.time,st:g.st||'Reported',note:t.slice(0,600),who:m.who,sure,src:file});
+    const n=oprNums(t);if(n.fe||n.ph||n.edta||n.temp)rows.push({k:'chem',unit,circ,stage,date:m.date,time:m.time,...n,note:'From message by '+m.who,sure,src:file});});
+  return rows;}
+// tables (Excel / CSV / PDF) → readings
+const OPR_HD={time:/^(time|hour|hrs?|الوقت|الساعة|sampling time|sample time)\b/i,date:/^(date|التاريخ)\b/i,temp:/temp|°\s*c|ºc|الحرارة/i,ph:/^\s*ph\b/i,edta:/edta/i,fe:/(total\s*)?(fe\b|iron)|الحديد/i};
+function oprXlTime(v){const s=String(v??'').trim();if(/^\d+(\.\d+)?$/.test(s)&&+s<1){const m=Math.round(+s*1440);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+  const m=s.match(/(\d{1,2})[:.](\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:s;}
+function oprXlDate(v){const s=String(v??'').trim();if(/^\d{5}(\.\d+)?$/.test(s)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5);return d.toISOString().slice(0,10);}
+  let m=oprDig(s).match(/(\d{4})[\-\/.](\d{1,2})[\-\/.](\d{1,2})/);if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  m=oprDig(s).match(/(\d{1,2})[\-\/.](\d{1,2})[\-\/.](\d{2,4})/);if(m)return `${m[3].length===2?'20'+m[3]:m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  m=s.match(/(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*(\d{4})/i);if(m){const mo='janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[2].toLowerCase())/3+1;return `${m[3]}-${String(mo).padStart(2,'0')}-${m[1].padStart(2,'0')}`;}return '';}
+function oprFromTable(rows,ctx,file){const out=[];const cell=x=>String(x??'').trim();let hi=-1,map=null;
+  for(let i=0;i<Math.min(rows.length,60);i++){const m={};rows[i].forEach((c,j)=>{const s=cell(c);if(!s||s.length>40)return;for(const k of Object.keys(OPR_HD))if(m[k]===undefined&&OPR_HD[k].test(s)){m[k]=j;break;}});
+    const n=['temp','ph','edta','fe'].filter(k=>m[k]!==undefined).length;if((m.time!==undefined&&n>=1)||n>=2){hi=i;map=m;break;}}
+  const head=rows.slice(0,hi<0?20:hi).map(r=>r.map(cell).join(' ')).join(' ');const g=oprGuess(ctx+' '+head);let dDef='';for(const r of rows.slice(0,hi<0?20:hi))for(const c of r){const d=oprXlDate(c);if(d){dDef=d;break;}}if(!dDef)dDef=oprXlDate(ctx);
+  const sure={unit:!!g.unit,circ:!!g.circ};if(hi<0)return {rows:out,g,head,found:false};
+  let curDate=dDef;
+  for(const r of rows.slice(hi+1)){const v=k=>map[k]===undefined?'':cell(r[map[k]]);const tm=oprXlTime(v('time'));const dd=v('date')?oprXlDate(v('date')):'';if(dd)curDate=dd;
+    const num=k=>{const s=v(k).replace(/,(?=\d{3}\b)/g,'');return /\d/.test(s)&&s.length<16?s:'';};const o={temp:num('temp'),ph:num('ph'),edta:num('edta').replace(/%$/,''),fe:num('fe')};
+    if(!(o.temp||o.ph||o.edta||o.fe))continue;if(map.time!==undefined&&!/\d/.test(tm))continue;
+    out.push({k:'chem',unit:g.unit||'',circ:g.circ||'',stage:g.stage&&['EDTA cleaning','Passivation','Degreasing','Water flushing','Water flushing after degreasing'].includes(g.stage)?g.stage:'EDTA cleaning',date:curDate,time:tm,...o,note:'',sure,src:file});}
+  const allT=rows.map(r=>r.map(cell).join(' ')).join(' ');const fin=allT.match(/(?:finish|complet|ended|انته)[^.]{0,40}?(\d{1,2}[:.]\d{2})/i);
+  return {rows:out,g,head,found:true,fin:fin?oprXlTime(fin[1]):''};}
+// small .xlsx reader (no library): unzip with the browser's DecompressionStream, read the sheet XML
+async function oprUnzip(buf){const dv=new DataView(buf);let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Not a valid .xlsx file');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const F={};const td=new TextDecoder();
+  for(let i=0;i<n;i++){const comp=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);F[td.decode(new Uint8Array(buf,p+46,nl))]={comp,csz,off};p+=46+nl+xl+cl;}
+  return async name=>{const f=F[name];if(!f)return null;const nl=dv.getUint16(f.off+26,true),xl=dv.getUint16(f.off+28,true);const data=buf.slice(f.off+30+nl+xl,f.off+30+nl+xl+f.csz);
+    if(f.comp===0)return td.decode(data);const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return td.decode(await new Response(s).arrayBuffer());};}
+async function oprXlsx(buf){const get=await oprUnzip(buf);const P=s=>new DOMParser().parseFromString(s||'<x/>','application/xml');const tx=n=>[...n.getElementsByTagName('t')].map(t=>t.textContent).join('');
+  const ss=[...P(await get('xl/sharedStrings.xml')).getElementsByTagName('si')].map(tx);const wb=P(await get('xl/workbook.xml'));const rel=P(await get('xl/_rels/workbook.xml.rels'));
+  const rm={};[...rel.getElementsByTagName('Relationship')].forEach(r=>rm[r.getAttribute('Id')]=r.getAttribute('Target'));const out=[];
+  for(const s of [...wb.getElementsByTagName('sheet')]){let t=rm[s.getAttribute('r:id')]||rm[s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')]||'';t=t.replace(/^\/?xl\//,'').replace(/^\//,'');const x=P(await get('xl/'+t));const rows=[];
+    [...x.getElementsByTagName('row')].forEach(r=>{const ri=+r.getAttribute('r')-1;const row=[];[...r.getElementsByTagName('c')].forEach(c=>{const ref=c.getAttribute('r')||'';const col=[...ref.replace(/\d+/g,'')].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1;const ty=c.getAttribute('t');const v=c.getElementsByTagName('v')[0];
+      row[col<0?row.length:col]=ty==='s'?ss[+(v?.textContent||0)]:ty==='inlineStr'?tx(c):(v?v.textContent:'');});rows[ri]=row;});
+    out.push({name:s.getAttribute('name'),rows:Array.from(rows,r=>Array.from(r||[],c=>c??''))});}
+  return out;}
+function oprCsv(txt){const L=txt.split(/\r?\n/).filter(l=>l.trim());const d=[',',';','\t'].sort((a,b)=>L[0].split(b).length-L[0].split(a).length)[0];
+  return L.map(l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"'){q=!q;continue;}if(ch===d&&!q){o.push(c);c='';continue;}c+=ch;}o.push(c);return o;});}
+async function oprPdfRows(buf){const L=await isPdfLib();const pdf=await L.getDocument({data:new Uint8Array(buf)}).promise;const all=[];let text='';
+  for(let p=1;p<=Math.min(pdf.numPages,20);p++){const pg=await pdf.getPage(p);const tc=await pg.getTextContent();const it=tc.items.filter(i=>i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5]}));
+    it.sort((a,b)=>b.y-a.y||a.x-b.x);const lines=[];it.forEach(i=>{const l=lines.find(l=>Math.abs(l.y-i.y)<3);if(l)l.c.push(i);else lines.push({y:i.y,c:[i]});});
+    // column positions from the header line, then each word goes to the nearest column
+    let cols=null;lines.forEach(l=>{l.c.sort((a,b)=>a.x-b.x);const ws=l.c.map(c=>c.s);text+=ws.join(' ')+'\n';
+      const hk=new Set();l.c.forEach(c=>{if(c.s.length>24)return;for(const k of Object.keys(OPR_HD))if(OPR_HD[k].test(c.s)){hk.add(k);break;}});const nv=['temp','ph','edta','fe'].filter(k=>hk.has(k)).length;if(!cols&&((hk.has('time')&&nv>=1)||nv>=2)){cols=l.c.map(c=>c.x);all.push(ws);return;}
+      if(cols){const r=new Array(cols.length).fill('');l.c.forEach(c=>{let k=0,b=1e9;cols.forEach((x,j)=>{const d=Math.abs(x-c.x);if(d<b){b=d;k=j;}});r[k]=(r[k]?r[k]+' ':'')+c.s;});all.push(r);}else all.push(ws);});}
+  return {rows:all,text};}
+let oprImpRows=[],oprImpFile=null,oprImpInfo='';
+function oprImpOpen(){if(!opCanEnter())return;dsModal('opr-bg','Import from file',`<div class="opr-imp-pick">
+  <label class="opr-drop"><input id="oim-f" type="file" accept=".txt,.csv,.xlsx,.pdf,image/*" onchange="oprImpRead(this.files[0])"><b>Choose a file</b><span>or drop it here</span></label>
+  <div class="opr-kinds"><div><b>WhatsApp chat</b><span>In WhatsApp: open the group ▸ ⋮ ▸ More ▸ Export chat ▸ Without media. Each message becomes a log entry with its own date and time.</span></div>
+  <div><b>Excel / CSV log sheet</b><span>Readings table with Time, Temperature, pH, EDTA, Fe columns. The unit and circuit are read from the sheet title.</span></div>
+  <div><b>PDF form</b><span>Typed PDF from the contractor — the readings table is read the same way.</span></div>
+  <div><b>Photo of a handwritten sheet</b><span>Handwriting can't be read reliably by a computer, so the photo opens next to an empty table: type the values while you look at it. The photo is kept as the evidence.</span></div></div>
+  <div id="oim-st" class="mr-note" style="display:none;margin-top:10px"></div></div>`,'',820);
+  const dz=document.querySelector('#opr-bg .opr-drop');if(dz){dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('on');});dz.addEventListener('dragleave',()=>dz.classList.remove('on'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('on');const f=e.dataTransfer.files[0];if(f)oprImpRead(f);});}}
+async function oprImpRead(f){if(!f)return;const st=document.getElementById('oim-st');const say=t=>{if(st){st.style.display='';st.textContent=t;}};oprImpFile=f;oprImpRows=[];oprImpInfo='';
+  try{say('Reading '+f.name+'…');const n=f.name.toLowerCase();
+    if(/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/.test(n)){oprPhotoOpen(f);return;}
+    if(/\.xls$/.test(n)){say('Old .xls files cannot be read — open it in Excel and save it as .xlsx or .csv, then import again.');return;}
+    const buf=await f.arrayBuffer();
+    if(/\.txt$/.test(n)||f.type==='text/plain'){const txt=new TextDecoder().decode(buf);const msgs=oprWaParse(txt);
+      if(msgs.length){oprImpRows=oprFromWa(msgs,f.name);oprImpInfo=`WhatsApp chat — ${msgs.length} messages read, ${oprImpRows.filter(r=>r.k==='act').length} about the cleaning work${oprImpRows.some(r=>r.k==='chem')?`, ${oprImpRows.filter(r=>r.k==='chem').length} with readings`:''}. Messages without unit or circuit keep the last one mentioned — check the orange cells.`;}
+      else{const T=oprFromTable(oprCsv(txt),f.name,f.name);oprImpRows=T.rows;oprImpInfo=T.found?'Text table read':'';}}
+    else if(/\.csv$/.test(n)){const T=oprFromTable(oprCsv(new TextDecoder().decode(buf)),f.name,f.name);oprImpRows=T.rows;oprImpInfo=T.found?`Readings table — ${T.rows.length} rows`:'No readings table found (needs columns like Time, Temp, pH, EDTA, Fe).';}
+    else if(/\.xlsx$/.test(n)){const S=await oprXlsx(buf);let tot=0;const inf=[];S.forEach(s=>{const T=oprFromTable(s.rows,f.name+' '+s.name,f.name);if(T.rows.length){oprImpRows.push(...T.rows);tot+=T.rows.length;inf.push(`"${s.name}": ${T.rows.length}`);if(T.fin)oprImpRows.push({k:'act',unit:T.g.unit||'',circ:T.g.circ||'',stage:T.rows[0].stage,date:T.rows[T.rows.length-1].date,ac_e:T.fin,st:'Reported',note:'Log sheet note: finished at '+T.fin,sure:{unit:!!T.g.unit,circ:!!T.g.circ},src:f.name});}});
+      oprImpInfo=tot?`Excel — ${tot} readings (${inf.join(', ')})`:'No readings table found in the workbook (needs columns like Time, Temp, pH, EDTA, Fe).';}
+    else if(/\.pdf$/.test(n)){const P=await oprPdfRows(buf);const T=oprFromTable(P.rows,f.name+' '+P.text.slice(0,600),f.name);oprImpRows=T.rows;
+      if(!T.rows.length){P.text.split('\n').filter(l=>OPR_KW.test(l)&&l.length>12).slice(0,30).forEach(l=>{const g=oprGuess(f.name+' '+l);oprImpRows.push({k:'act',unit:g.unit||'',circ:g.circ||'',stage:g.stage||'Other',date:oprXlDate(l)||oprXlDate(P.text)||'',rep:'',st:'Reported',note:l.trim(),sure:{unit:!!g.unit,circ:!!g.circ},src:f.name});});}
+      oprImpInfo=T.rows.length?`PDF — ${T.rows.length} readings from the table`:(oprImpRows.length?`PDF — no readings table; ${oprImpRows.length} lines about the cleaning work`:'');
+      if(!P.text.trim())oprImpInfo='This PDF is a scanned image (no text inside). Use it as a photo: save the page as an image and import it, or attach it and enter the values by hand.';}
+    else{say('This file type is not supported. Use .txt (WhatsApp), .xlsx, .csv, .pdf or a photo.');return;}
+    if(!oprImpRows.length){say((oprImpInfo?oprImpInfo+' ':'')+'Nothing to import was found in this file. You can still attach it under 7 · Attachments.');return;}
+    oprImpReview();}catch(e){say('Could not read the file: '+e.message);}}
+function oprImpDup(r){const d=oprDoc;if(r.k==='act')return oprLive(d.acts).some(a=>a.unit===r.unit&&a.circ===r.circ&&a.date===r.date&&((r.rep&&a.rep===r.rep)||(r.ac_e&&a.ac_e===r.ac_e))&&a.stage===r.stage);
+  return oprLive(d.chem).some(c=>c.unit===r.unit&&c.circ===r.circ&&c.date===r.date&&c.time===r.time);}
+function oprImpReview(){const R=oprImpRows;R.forEach(r=>{if(r.on===undefined)r.on=!oprImpDup(r);r.dup=oprImpDup(r);});const E=escapeHtml;
+  const sel=(i,k,opts)=>`<select class="${R[i].sure&&R[i].sure[k]===false?'gs':''}" onchange="oprImpRows[${i}].${k}=this.value;oprImpRows[${i}].sure&&(oprImpRows[${i}].sure.${k}=true);oprImpChk()"><option value=""${R[i][k]?'':' selected'}>— choose —</option>${opts.map(o=>`<option${o===R[i][k]?' selected':''}>${E(o)}</option>`).join('')}</select>`;
+  const desc=r=>r.k==='act'?`${r.rep?`<span class="opr-t r">Reported ${E(r.rep)}</span>`:''}${r.ac_e?`<span class="opr-t a">Actual finish ${E(r.ac_e)}</span>`:''}${r.st==='Planned'?'<span class="opr-t p">Planned</span>':''}<div>${E(r.note)}</div>${r.who?`<small>${E(r.who)}</small>`:''}`
+    :`<span class="opr-t">${E(r.time||'')}</span> ${[['temp','°C'],['ph','pH'],['edta','EDTA %'],['fe','Fe mg/L']].filter(([k])=>r[k]).map(([k,l])=>`<b>${E(r[k])}</b> ${l}`).join(' · ')}`;
+  dsModal('opr-bg','Check before importing — '+E(oprImpFile.name),`<div class="mr-note" style="margin-bottom:8px">${E(oprImpInfo)}</div>
+   <div class="opr-imp-all"><span>Set for all ticked rows:</span><select onchange="oprImpAll('unit',this.value)"><option value="">Unit…</option>${OPR_UNITS.map(o=>`<option>${o}</option>`).join('')}</select><select onchange="oprImpAll('circ',this.value)"><option value="">Circuit…</option>${OPR_CIRC.map(o=>`<option>${o}</option>`).join('')}</select><select onchange="oprImpAll('stage',this.value)"><option value="">Stage…</option>${OPR_STAGES.map(o=>`<option>${o}</option>`).join('')}</select><label>Date <input type="date" onchange="oprImpAll('date',this.value)"></label><span style="flex:1"></span><button type="button" class="dl-btn" onclick="oprImpRows.forEach(r=>r.on=true);oprImpReview()">Tick all</button><button type="button" class="dl-btn" onclick="oprImpRows.forEach(r=>r.on=false);oprImpReview()">Untick all</button></div>
+   <div class="dl-tw opr-imp-t"><table class="dl-t opr-l"><thead><tr><th></th><th>Type</th><th>Unit</th><th>Circuit</th><th>Stage</th><th>Date</th><th>Content</th></tr></thead><tbody>
+   ${R.map((r,i)=>`<tr class="${r.on?'':'off'}"><td><input type="checkbox" ${r.on?'checked':''} onchange="oprImpRows[${i}].on=this.checked;this.closest('tr').classList.toggle('off',!this.checked);oprImpChk()"></td><td>${r.k==='act'?'Update':'Reading'}${r.dup?'<div class="opr-flag">Already in the report</div>':''}</td>
+     <td>${sel(i,'unit',OPR_UNITS)}</td><td>${sel(i,'circ',OPR_CIRC)}</td><td>${sel(i,'stage',OPR_STAGES)}</td><td><input type="date" value="${E(r.date||'')}" onchange="oprImpRows[${i}].date=this.value;oprImpChk()"></td><td class="opr-imp-c">${desc(r)}</td></tr>`).join('')}</tbody></table></div>
+   <div class="mr-note" style="margin-top:8px">Imported updates are saved as <b>Reported</b> with the time of the message — they never become "Completed" on their own. The file is attached to the report and every imported row points to it as its evidence. Orange cells were guessed from the previous message — check them.</div><div id="oim-w" class="opr-imp-w"></div>`,
+   `<button type="button" class="dl-btn" style="margin-right:auto" onclick="oprImpOpen()">← Another file</button><button type="button" class="dl-btn" onclick="document.getElementById('opr-bg').classList.remove('show')">Cancel</button><button type="button" class="dl-btn pri" id="oim-go" onclick="oprImpGo()">Import</button>`,1180);oprImpChk();}
+function oprImpAll(k,v){if(!v)return;oprImpRows.forEach(r=>{if(r.on){r[k]=v;if(r.sure)r.sure[k]=true;}});oprImpRows.forEach(r=>r.on=r.on);oprImpReview();}
+function oprImpChk(){const on=oprImpRows.filter(r=>r.on);const miss=on.filter(r=>!r.unit||!r.circ||!r.stage||!r.date).length;const w=document.getElementById('oim-w');const b=document.getElementById('oim-go');
+  if(w)w.innerHTML=miss?`<b>${miss}</b> ticked row${miss>1?'s need':' needs'} a unit, circuit, stage and date before importing.`:'';if(b){b.disabled=!on.length||!!miss;b.textContent=on.length?`Import ${on.length} row${on.length>1?'s':''}`:'Import';}}
+async function oprImpUpload(f){const ex=oprLive(oprDoc.att).find(a=>a.name===f.name&&a.size===f.size);if(ex)return ex;
+  let blob=f,type=f.type||'';if(/^image\//.test(type)&&f.size>600*1024){try{const du=await compressImage(f);if(du&&du.startsWith('data:image')){blob=await (await fetch(du)).blob();type=blob.type||type;}}catch(e){}}
+  const ref=await sbUploadBlob(FILES_BUCKET,'opr/'+oprId+'/'+Date.now()+'_'+sbSafeName(f.name),blob);return {id:oprUid(),name:f.name,type,size:f.size,ref,unit:'',circ:'',desc:'Imported source file',by:currentUser?.name||'',at:new Date().toISOString(),_new:1};}
+async function oprImpGo(){const on=oprImpRows.filter(r=>r.on);if(!on.length)return;const b=document.getElementById('oim-go');b.disabled=true;b.textContent='Saving…';
+  try{const att=await oprImpUpload(oprImpFile);const units=[...new Set(on.map(r=>r.unit))],circs=[...new Set(on.map(r=>r.circ))];if(att._new){att.unit=units.length===1?units[0]:'To be confirmed';att.circ=circs.length===1?circs[0]:'To be confirmed';}
+    const by=currentUser?.name||'',at=new Date().toISOString();
+    const ok=await oprApply(d=>{if(att._new){const a={...att};delete a._new;d.att=(d.att||[]).concat([a]);}const anx='A'+(oprLive(d.att).findIndex(x=>x.ref===att.ref)+1);const ev=oprImpFile.name+' (Annex '+anx+')';
+      on.forEach(r=>{if(r.k==='act')d.acts.push({id:oprUid(),unit:r.unit,circ:r.circ,stage:r.stage,date:r.date,rep:r.rep||'',pl_s:'',pl_e:'',ac_s:'',ac_e:r.ac_e||'',st:r.st==='Planned'?'Planned':'Reported',note:(r.who?r.who+': ':'')+r.note,ev,attr:'',by,at,imp:oprImpFile.name});
+        else d.chem.push({id:oprUid(),unit:r.unit,circ:r.circ,stage:r.stage,date:r.date,time:r.time||'',temp:r.temp||'',ph:r.ph||'',edta:r.edta||'',fe:r.fe||'',src:ev,note:r.note||'',by,at,imp:oprImpFile.name});});},`Imported ${on.length} row(s) from ${oprImpFile.name}`);
+    if(ok){document.getElementById('opr-bg')?.classList.remove('show');showToast(`${on.length} row(s) imported ✓`,'success');oprTab=on.some(r=>r.k==='act')?'log':'chem';oprDraw();}else{b.disabled=false;b.textContent='Import';}}
+  catch(e){showToast('Import failed: '+e.message,'error');b.disabled=false;b.textContent='Import';}}
+// photo of a handwritten sheet: the photo next to an empty readings table
+let oprPhUrl='';
+function oprPhLn(n){return Array.from({length:n},()=>'<tr><td><input placeholder="HH:MM"></td><td><input inputmode="decimal"></td><td><input inputmode="decimal"></td><td><input inputmode="decimal"></td><td><input inputmode="decimal"></td></tr>').join('');}
+function oprPhotoOpen(f){if(oprPhUrl)URL.revokeObjectURL(oprPhUrl);oprPhUrl=URL.createObjectURL(f);const g=oprGuess(f.name);const ln=oprPhLn;
+  dsModal('opr-bg','Type the readings — '+escapeHtml(f.name),`<div class="opr-ph"><div class="opr-ph-i"><img src="${oprPhUrl}" alt="" onclick="this.classList.toggle('z')"><small>Click the photo to zoom</small></div>
+   <div><div class="opr-g" style="grid-template-columns:repeat(2,1fr)"><label class="opr-f"><span>Unit</span>${oprSel('oph-u',['',...OPR_UNITS],g.unit||oprUnit||'')}</label><label class="opr-f"><span>Circuit</span>${oprSel('oph-c',['',...OPR_CIRC],g.circ||'')}</label>
+     <label class="opr-f"><span>Stage</span>${oprSel('oph-s',OPR_STAGES,g.stage||'EDTA cleaning')}</label><label class="opr-f"><span>Date</span><input id="oph-d" type="date" value="${opToday()}"></label>
+     <label class="opr-f w"><span>Sheet title / description</span><input id="oph-n" placeholder="e.g. HRSG12 LP SYSTEM EDTA CLEANING"></label></div>
+   <table class="opr-ph-t"><thead><tr><th>Time</th><th>Temp. °C</th><th>pH</th><th>EDTA %</th><th>Fe mg/L</th></tr></thead><tbody id="oph-b">${ln(8)}</tbody></table>
+   <button type="button" class="dl-btn" onclick="document.getElementById('oph-b').insertAdjacentHTML('beforeend',oprPhLn(4))">+ More rows</button>
+   <label class="opr-f w" style="margin-top:10px"><span>Notes written on the sheet (optional — saved as an update)</span><input id="oph-m" placeholder="e.g. EDTA cleaning finished at 09:00"></label></div></div>`,
+   `<button type="button" class="dl-btn" style="margin-right:auto" onclick="oprImpOpen()">← Another file</button><button type="button" class="dl-btn" onclick="document.getElementById('opr-bg').classList.remove('show')">Cancel</button><button type="button" class="dl-btn pri" id="oph-go" onclick="oprPhotoSave()">Save readings and photo</button>`,1180);}
+async function oprPhotoSave(){const g=i=>(document.getElementById(i)?.value||'').trim();const u=g('oph-u'),c=g('oph-c'),s=g('oph-s'),d=g('oph-d'),n=g('oph-n'),m=g('oph-m');
+  if(!u||!c||!d){showToast('Choose the unit, circuit and date.','error');return;}
+  const rows=[...document.querySelectorAll('#oph-b tr')].map(tr=>[...tr.querySelectorAll('input')].map(i=>i.value.trim())).filter(v=>v.slice(1).some(Boolean)).map(v=>({time:oprXlTime(v[0]),temp:v[1],ph:v[2],edta:v[3].replace(/%$/,''),fe:v[4]}));
+  if(!rows.length&&!m){showToast('Type at least one reading or a note.','error');return;}const b=document.getElementById('oph-go');b.disabled=true;b.textContent='Saving…';
+  try{const att=await oprImpUpload(oprImpFile);if(att._new){att.unit=u;att.circ=c;att.desc=n||'Log sheet photo';}const by=currentUser?.name||'',at=new Date().toISOString();
+    const ok=await oprApply(D=>{if(att._new){const a={...att};delete a._new;D.att=(D.att||[]).concat([a]);}const ev=(n||oprImpFile.name)+' (Annex A'+(oprLive(D.att).findIndex(x=>x.ref===att.ref)+1)+')';
+      rows.forEach(r=>D.chem.push({id:oprUid(),unit:u,circ:c,stage:s,date:d,...r,src:ev,note:'',by,at}));if(m)D.acts.push({id:oprUid(),unit:u,circ:c,stage:s,date:d,rep:'',pl_s:'',pl_e:'',ac_s:'',ac_e:'',st:'Reported',note:m,ev,attr:'',by,at});},`Readings typed from photo ${oprImpFile.name}`);
+    if(ok){document.getElementById('opr-bg')?.classList.remove('show');showToast('Saved ✓','success');oprTab='chem';oprDraw();}else{b.disabled=false;b.textContent='Save readings and photo';}}
+  catch(e){showToast('Could not save: '+e.message,'error');b.disabled=false;b.textContent='Save readings and photo';}}
+// ── MANUAL ENTRY: one tidy form — where, when, what, readings (optional), evidence
+const OPR_QUICK=['Started','Finished','In progress','Filling started','Draining started','Circulation started','Sample taken','Stopped — waiting'];
+function oprActEdit(id){const d=oprDoc;let last={};try{last=JSON.parse(localStorage.getItem('qas2_opr_last')||'{}');}catch(e){}
+  const a=id?oprLive(d.acts).find(x=>x.id===id):{unit:oprUnit||last.unit||'HRSG-12',circ:last.circ||'LP',stage:last.stage||'',date:opToday(),rep:'',pl_s:'',pl_e:'',ac_s:'',ac_e:'',st:'Reported',note:'',ev:'',attr:''};if(!a)return;const E=escapeHtml;
+  const seg=(name,opts,v)=>`<div class="opr-seg" data-n="${name}">${opts.map(o=>`<button type="button" class="${o===v?'on':''}" onclick="oprSeg(this)">${E(o)}</button>`).join('')}</div>`;
+  const tm=(id2,v)=>`<input id="${id2}" type="time" value="${/^\d{2}:\d{2}$/.test(v||'')?v:''}">`;
+  dsModal('opr-bg',id?'Edit record':'Add update',`<div class="opr-form">
+   <section><h4><span>1</span>Where</h4><div class="opr-row"><label class="opr-f"><span>Unit</span>${seg('u',OPR_UNITS,a.unit)}</label></div>
+     <div class="opr-row"><label class="opr-f"><span>Circuit</span>${seg('c',OPR_CIRC,a.circ)}</label></div>
+     <label class="opr-f"><span>Stage</span>${oprSel('oa-s',['',...OPR_STAGES],a.stage)}</label></section>
+   <section><h4><span>2</span>When</h4><div class="opr-g" style="grid-template-columns:repeat(3,1fr)"><label class="opr-f"><span>Date</span><input id="oa-d" type="date" value="${E(a.date)}" max="${opToday()}"></label>
+     <label class="opr-f"><span>Time of the message <em>reported</em></span>${tm('oa-rep',a.rep)}</label><span></span>
+     <label class="opr-f"><span>Actual start</span>${tm('oa-as',a.ac_s)}</label><label class="opr-f"><span>Actual finish</span>${tm('oa-ae',a.ac_e)}</label><span></span>
+     <label class="opr-f"><span>Planned start</span><input id="oa-ps" value="${E(a.pl_s)}" placeholder="HH:MM or e.g. Night shift"></label><label class="opr-f"><span>Planned finish</span><input id="oa-pe" value="${E(a.pl_e)}" placeholder="HH:MM"></label></div>
+     <div class="opr-help">Use <b>reported</b> for the time a message or call came in. Use <b>actual</b> only when the time comes from a log sheet or was seen on site.</div></section>
+   <section><h4><span>3</span>What happened</h4><label class="opr-f"><span>Status</span>${seg('st',OPR_AST,a.st)}</label>
+     <div class="opr-chips">${OPR_QUICK.map(q=>`<button type="button" onclick="oprQuick('${q}')">${q}</button>`).join('')}</div>
+     <label class="opr-f w"><span>Description</span><textarea id="oa-n" rows="3" placeholder="e.g. EDTA dosing started; circulation at 90 °C">${E(a.note)}</textarea></label></section>
+   ${id?'':`<section><h4><span>4</span>Readings <em>optional — saved in the chemistry table too</em></h4><div class="opr-g" style="grid-template-columns:repeat(4,1fr)"><label class="opr-f"><span>Temp. °C</span><input id="oa-temp" inputmode="decimal"></label><label class="opr-f"><span>pH</span><input id="oa-ph" inputmode="decimal"></label><label class="opr-f"><span>EDTA %</span><input id="oa-edta" inputmode="decimal"></label><label class="opr-f"><span>Total Fe mg/L</span><input id="oa-fe" inputmode="decimal"></label></div></section>`}
+   <section><h4><span>${id?4:5}</span>Evidence</h4><div class="opr-g"><label class="opr-f w"><span>Supporting document</span><select id="oa-evs" onchange="document.getElementById('oa-ev').value=this.value"><option value="">— pick an attached file —</option>${oprLive(d.att).map(x=>`<option value="${E(x.name+' (Annex '+oprAnx(d,x)+')')}">${E(oprAnx(d,x)+' · '+x.name)}</option>`).join('')}</select></label>
+     <label class="opr-f w"><span>…or write the reference</span><input id="oa-ev" value="${E(a.ev)}" placeholder="e.g. EDTA cleaning form, sheet 2"></label>
+     ${id?'':`<label class="opr-f w"><span>…or attach a new file now (photo, PDF)</span><input id="oa-file" type="file"></label>`}
+     <label class="opr-f w"><span>Flag <em>optional — e.g. Unit attribution pending verification</em></span><input id="oa-at" value="${E(a.attr)}"></label></div></section>
+   <div id="oa-warn" class="opr-imp-w"></div></div>`,
+   `${id?`<button type="button" class="dl-btn" style="margin-right:auto;color:#B91C1C" onclick="oprActDel('${id}')">Remove</button>`:''}<button type="button" class="dl-btn" onclick="document.getElementById('opr-bg').classList.remove('show')">Cancel</button><button type="button" class="dl-btn pri" id="oa-go" onclick="oprActSave('${id||''}')">Save</button>`,860);}
+function oprSeg(b){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}
+function oprSegV(n){return document.querySelector(`.opr-seg[data-n="${n}"] button.on`)?.textContent||'';}
+function oprQuick(q){const t=document.getElementById('oa-n');if(!t)return;t.value=(t.value.trim()?t.value.trim().replace(/\.?$/,'. '):'')+q+(/\.$/.test(q)?'':'.');t.focus();
+  const st=q==='Finished'?null:q==='In progress'?'In progress':null;if(st)oprSeg([...document.querySelectorAll('.opr-seg[data-n="st"] button')].find(b=>b.textContent===st));}
+async function oprActSave(id){const g=i=>(document.getElementById(i)?.value||'').trim();
+  const v={unit:oprSegV('u'),circ:oprSegV('c'),stage:g('oa-s'),date:g('oa-d'),st:oprSegV('st'),rep:g('oa-rep'),pl_s:g('oa-ps'),pl_e:g('oa-pe'),ac_s:g('oa-as'),ac_e:g('oa-ae'),note:g('oa-n'),ev:g('oa-ev'),attr:g('oa-at')};
+  const rd={temp:g('oa-temp'),ph:g('oa-ph'),edta:g('oa-edta').replace(/%$/,''),fe:g('oa-fe')};const file=document.getElementById('oa-file')?.files?.[0];
+  const W=document.getElementById('oa-warn');const bad=t=>{if(W)W.innerHTML=t;W?.scrollIntoView({block:'nearest'});};
+  if(!v.unit||!v.circ||!v.stage)return bad('Choose the <b>unit</b>, <b>circuit</b> and <b>stage</b>.');if(!v.date)return bad('Enter the <b>date</b>.');
+  if(!v.note)return bad('Write <b>what happened</b> (you can use the quick buttons).');
+  if(v.st!=='Planned'&&!v.rep&&!v.ac_s&&!v.ac_e)return bad('Enter at least one time: the <b>time of the message</b> or the <b>actual</b> start / finish.');
+  if(v.ac_s&&v.ac_e&&v.ac_e<v.ac_s&&!confirm('The actual finish is earlier than the start — did it run past midnight? Press OK to save anyway.'))return;
+  if(v.st==='Completed'&&(!v.ac_e||!(v.ev||file)))return bad('<b>Completed</b> needs the actual finish time and a supporting document. Use <b>Reported</b> until both are known.');
+  if(!id&&oprImpDup({k:'act',...v})&&!confirm('The same unit, circuit, stage, date and time is already in the log. Add it again?'))return;
+  const b=document.getElementById('oa-go');b.disabled=true;b.textContent='Saving…';
+  try{let att=null;if(file){oprImpFile=file;att=await oprImpUpload(file);if(att._new){att.unit=v.unit;att.circ=v.circ;att.desc=v.stage+' — '+v.note.slice(0,80);}}
+    try{localStorage.setItem('qas2_opr_last',JSON.stringify({unit:v.unit,circ:v.circ,stage:v.stage}));}catch(e){}
+    const ok=await oprApply(d=>{if(att&&att._new){const a={...att};delete a._new;d.att=(d.att||[]).concat([a]);}if(att)v.ev=v.ev||(att.name+' (Annex A'+(oprLive(d.att).findIndex(x=>x.ref===att.ref)+1)+')');
+      if(id){const a=d.acts.find(x=>x.id===id);if(!a)return false;Object.assign(a,v,{eby:currentUser?.name||'',eat:new Date().toISOString()});}
+      else{d.acts.push(Object.assign({id:oprUid(),by:currentUser?.name||'',at:new Date().toISOString()},v));
+        if(rd.temp||rd.ph||rd.edta||rd.fe)d.chem.push({id:oprUid(),unit:v.unit,circ:v.circ,stage:v.stage,date:v.date,time:v.ac_e||v.ac_s||v.rep,...rd,src:v.ev,note:'',by:currentUser?.name||'',at:new Date().toISOString()});}},(id?'Record edited: ':'Update added: ')+v.unit+' '+v.circ+' '+v.stage);
+    if(ok){document.getElementById('opr-bg')?.classList.remove('show');showToast('Saved ✓','success');oprDraw();}else{b.disabled=false;b.textContent='Save';}}
+  catch(e){showToast('Could not save: '+e.message,'error');b.disabled=false;b.textContent='Save';}}
+
 // ── formal print / PDF (English, numbered pages, annexes, DRAFT until issued)
 function oprPrintHtml(d){const E=s=>escapeHtml(s==null?'':String(s));const dr=d.status!=='Issued';const A=oprLive(d.att);const anx=a=>'A'+(A.indexOf(a)+1);
   const sec=(n,t)=>`<h2><span>${n}</span>${t}</h2>`;const v=x=>x?E(x):'<span class="na">—</span>';
@@ -8431,7 +8618,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261214-1300';
+const APP_BUILD='20261214-1520';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

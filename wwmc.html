@@ -8900,7 +8900,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1730';
+const APP_BUILD='20261221-1745';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -11718,29 +11718,36 @@ async function crmSigOf(uid){try{const v=await pidGetSet('crm_sig:'+uid);return 
 // draw or upload a signature; saved per user, reused on every CR they sign
 function crmSigPad(onDone,title){dsModal('crm-sp',title||'My signature',`<p class="opr-help" style="margin-top:0">Sign with the mouse or finger, or upload a picture of your signature. It is saved once and placed on every CR you sign.</p>
    <div class="crm-spw"><canvas id="crm-spc" width="900" height="300"></canvas></div>
-   <div class="crm-flt" style="margin-top:8px"><button type="button" class="dl-btn" onclick="crmSpClear()">Clear</button><label class="dl-btn">Upload picture<input type="file" accept="image/png,image/jpeg" hidden onchange="crmSpFile(this.files[0])"></label><span class="opr-help" id="crm-sp-st"></span></div>`,
+   <div class="crm-flt" style="margin-top:8px"><button type="button" class="dl-btn" onclick="crmSpClear()">Clear</button><label class="dl-btn">Upload picture<input type="file" accept="image/*" hidden onchange="crmSpFile(this.files[0]);this.value=''"></label><span class="opr-help" id="crm-sp-st"></span></div><div id="crm-sp-adj" class="crm-flt" style="margin-top:6px"></div>`,
    `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmSpSave()">Save signature</button>`,720);
   window._crmSpDone=onDone;const c=opEl('crm-spc'),g=c.getContext('2d');g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0B2A6F';c._ink=false;let on=false,last=null;
   const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];};
   c.addEventListener('pointerdown',e=>{on=true;last=pt(e);c.setPointerCapture(e.pointerId);});c.addEventListener('pointermove',e=>{if(!on)return;const p=pt(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;c._ink=true;});c.addEventListener('pointerup',()=>on=false);}
-function crmSpClear(){const c=opEl('crm-spc');c.getContext('2d').clearRect(0,0,c.width,c.height);c._ink=false;}
-// photo of a signature on paper → only the ink is kept: the paper colour is measured locally (shadows, uneven light), everything lighter than the ink becomes transparent
-function crmSpFile(f){if(!f)return;const im=new Image();im.onload=()=>{const c=opEl('crm-spc'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
-  const k=Math.min(c.width/im.width,c.height/im.height)*0.96,w=Math.round(im.width*k),h=Math.round(im.height*k),x0=Math.round((c.width-w)/2),y0=Math.round((c.height-h)/2);
-  const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d',{willReadFrequently:true});tg.drawImage(im,0,0,w,h);const D=tg.getImageData(0,0,w,h),a=D.data;
+function crmSpClear(){const c=opEl('crm-spc');c.getContext('2d').clearRect(0,0,c.width,c.height);c._ink=false;window._crmSp=null;const b=opEl('crm-sp-adj');if(b)b.innerHTML='';}
+// picture of a signature → only the ink is kept. Works for photos on paper (shadows, uneven light), scans, and PNGs that are already transparent.
+function crmSpFile(f){if(!f)return;const st=opEl('crm-sp-st');if(st)st.textContent='Reading the picture…';const u=URL.createObjectURL(f);const im=new Image();
+  im.onerror=()=>{if(st)st.textContent='This picture could not be opened — use a JPG or PNG (on iPhone: share the photo as JPEG).';};
+  im.onload=()=>{const c=opEl('crm-spc');const k=Math.min(c.width/im.width,c.height/im.height)*0.96,w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k));
+    const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d',{willReadFrequently:true});tg.fillStyle='#fff';tg.fillRect(0,0,w,h);tg.drawImage(im,0,0,w,h);   // transparent PNG → on white
+    window._crmSp={src:tg.getImageData(0,0,w,h),w,h,x:Math.round((c.width-w)/2),y:Math.round((c.height-h)/2)};
+    // automatic strength: start normal, go gentler if almost nothing is kept, stronger if too much is kept
+    let lvl=14,r=crmSpProc(lvl,true);for(let n=0;n<6&&r<0.15;n++){lvl=Math.max(2,lvl-4);r=crmSpProc(lvl,true);}for(let n=0;n<6&&r>22;n++){lvl+=6;r=crmSpProc(lvl,true);}
+    crmSpProc(lvl);const box=opEl('crm-sp-adj');if(box)box.innerHTML=`<label class="crm-ck">Clean-up <input type="range" min="0" max="60" value="${lvl}" oninput="crmSpProc(+this.value)"></label><label class="crm-ck"><input type="checkbox" checked onchange="crmSpProc(this.checked?+this.closest('#crm-sp-adj').querySelector('input[type=range]').value:-1)"> Remove background</label>`;
+    if(st)st.textContent=r<0.15?'The signature is very faint — move “Clean-up” to the left, or untick “Remove background”.':'Background removed — check it, adjust “Clean-up” if needed, then Save.';URL.revokeObjectURL(u);};im.src=u;}
+// lvl = how much darker than the paper a pixel must be to count as ink (-1 = keep the picture as it is). Returns % of the picture kept as ink.
+function crmSpProc(lvl,dry){const S=window._crmSp;if(!S)return 0;const {w,h}=S;const D=new ImageData(new Uint8ClampedArray(S.src.data),w,h),a=D.data;const c=opEl('crm-spc'),g=c.getContext('2d');
+  if(lvl<0){if(!dry){g.clearRect(0,0,c.width,c.height);g.putImageData(D,S.x,S.y);c._ink=true;}return 100;}
   const L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=0.299*a[i*4]+0.587*a[i*4+1]+0.114*a[i*4+2];
-  // local paper brightness: 90th percentile in 24 px tiles, then smoothed
-  const T=24,tw=Math.ceil(w/T),th=Math.ceil(h/T),bg=new Float32Array(tw*th);
-  for(let ty=0;ty<th;ty++)for(let tx=0;tx<tw;tx++){const v=[];for(let y=ty*T;y<Math.min(h,ty*T+T);y++)for(let x=tx*T;x<Math.min(w,tx*T+T);x++)v.push(L[y*w+x]);v.sort((p,q)=>p-q);bg[ty*tw+tx]=v[Math.floor(v.length*0.9)]||255;}
+  const T=Math.max(16,Math.round(Math.min(w,h)/8)),tw=Math.ceil(w/T),th=Math.ceil(h/T),bg=new Float32Array(tw*th);
+  for(let ty=0;ty<th;ty++)for(let tx=0;tx<tw;tx++){const v=[];for(let y=ty*T;y<Math.min(h,ty*T+T);y++)for(let x=tx*T;x<Math.min(w,tx*T+T);x++)v.push(L[y*w+x]);v.sort((p,q)=>p-q);bg[ty*tw+tx]=v[Math.floor(v.length*0.85)]||255;}
   const bgAt=(x,y)=>{const fx=Math.min(tw-1,Math.max(0,x/T-0.5)),fy=Math.min(th-1,Math.max(0,y/T-0.5));const ix=Math.floor(fx),iy=Math.floor(fy),jx=Math.min(tw-1,ix+1),jy=Math.min(th-1,iy+1),dx=fx-ix,dy=fy-iy;
     return bg[iy*tw+ix]*(1-dx)*(1-dy)+bg[iy*tw+jx]*dx*(1-dy)+bg[jy*tw+ix]*(1-dx)*dy+bg[jy*tw+jx]*dx*dy;};
-  // contrast of ink against paper; keep the ink colour, darker = more opaque
-  let inkL=255;for(let i=0;i<w*h;i++)if(L[i]<inkL)inkL=L[i];
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,b=bgAt(x,y),d=b-L[i],span=Math.max(40,(b-inkL)*0.55);let al=(d-14)/span;al=al<=0?0:al>=1?1:al;
-    if(al===0){a[i*4+3]=0;continue;}const s=Math.max(0,Math.min(1,(L[i]-inkL)/Math.max(1,b-inkL)));for(let ch=0;ch<3;ch++)a[i*4+ch]=Math.round(a[i*4+ch]*(1-0.6*(1-s))*0.85);a[i*4+3]=Math.round(255*Math.pow(al,0.8));}
-  // drop isolated specks
-  const A=new Uint8Array(w*h);for(let i=0;i<w*h;i++)A[i]=a[i*4+3]>40?1:0;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!A[i])continue;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)n+=A[i+dy*w+dx];if(n<=2)a[i*4+3]=0;}
-  tg.putImageData(D,0,0);g.drawImage(t,x0,y0);c._ink=true;const st=opEl('crm-sp-st');if(st)st.textContent='Background removed — check it, then Save.';};im.src=URL.createObjectURL(f);}
+  let inkL=255;for(let i=0;i<w*h;i++)if(L[i]<inkL)inkL=L[i];let kept=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,b=bgAt(x,y),d=b-L[i],span=Math.max(18,(b-inkL)*0.5);let al=(d-lvl)/span;al=al<=0?0:al>=1?1:al;
+    if(al===0){a[i*4+3]=0;continue;}kept++;for(let ch=0;ch<3;ch++)a[i*4+ch]=Math.round(a[i*4+ch]*0.8);a[i*4+3]=Math.round(255*Math.pow(al,0.7));}
+  const pct=kept/(w*h)*100;if(dry)return pct;
+  const A=new Uint8Array(w*h);for(let i=0;i<w*h;i++)A[i]=a[i*4+3]>40?1:0;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!A[i])continue;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)n+=A[i+dy*w+dx];if(n<=1)a[i*4+3]=0;}
+  g.clearRect(0,0,c.width,c.height);const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').putImageData(D,0,0);g.drawImage(t,S.x,S.y);c._ink=pct>0;return pct;}
 async function crmSpSave(){const c=opEl('crm-spc');if(!c._ink){showToast('Sign first, or upload a picture','error');return;}
   const g=c.getContext('2d'),D=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(D[(y*c.width+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   if(x1<=x0){showToast('Sign first','error');return;}const pad=8;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(c.width,x1+pad);y1=Math.min(c.height,y1+pad);

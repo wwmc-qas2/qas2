@@ -8880,7 +8880,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1500';
+const APP_BUILD='20261221-1330';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10627,7 +10627,7 @@ const CRM_PRI=['Low','Medium','High','Critical'];
 const CRM_SEC=[['free',''],['bg','Background'],['exist','Existing Condition'],['obs','Technical Observation'],['concern','Identified Concern'],['opi','Operational Impact'],['mi','Maintenance Impact'],['ri','Reliability Impact'],['si','Safety Impact'],['just','Technical Justification'],['req','Requested Clarification'],['rec','Recommended Action']];
 const CRM_REFT=['P&ID','Single Line Diagram','General Arrangement Drawing','Equipment Datasheet','OEM Manual','O&M Manual','Control Logic','Technical Specification','Contractual Requirement','Previous CR','Design Change Request','Site Inspection Report','Other Supporting Document'];
 const CRM_LAY=[['full','Full width'],['one','One per row (custom size)'],['half','Two side by side'],['third','Three per row'],['ba','Before / after'],['ep','Existing / proposed']];
-const CRM_DEF_CFG={v:1,projects:{Q2:{name:'Qassim-2 CCGT Power Plant',short:'Qassim-2',site:'QASSIM',prefix:'WQA2-CR-',digits:4,verified:true},T2:{name:'Taiba-2 CCGT Power Plant',short:'Taiba-2',site:'TAIBA',prefix:'',digits:4,verified:false}},fileName:'{no}',template:null,ai:true};
+const CRM_DEF_CFG={v:1,projects:{Q2:{name:'Qassim-2 CCGT Power Plant',short:'Qassim-2',site:'QASSIM',sites:['QASSIM'],prefix:'WQA2-CR-',digits:4,verified:true},B:{name:'Both plants (Qassim-2 & Taiba-2)',short:'Both plants',sites:['QASSIM','TAIBA'],prefix:'WQGTA2-CR-',digits:4,verified:true}},fileName:'{no}',template:null,ai:true};
 let crmCfg=null,crmIdx=null,crmDoc=null,crmPage='dash',crmEdTab='proj',crmFlt={},crmSort={k:'upd',d:-1},crmDirty=false,crmSaveT=null,crmTpl=null,crmMr=null;
 const crmEsc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const crmKey=no=>String(no||'').toUpperCase().replace(/\s+/g,'');
@@ -10635,7 +10635,7 @@ function crmUid(){return Date.now().toString(36)+Math.random().toString(36).slic
 function crmNow(){return new Date().toISOString();}
 function crmToday(){return opToday();}
 function crmRevTxt(r){return 'Rev.'+String(r||0).padStart(2,'0');}
-async function crmLoadCfg(force){if(crmCfg&&!force)return crmCfg;const c=await pidGetSet('crm_cfg');crmCfg=Object.assign(JSON.parse(JSON.stringify(CRM_DEF_CFG)),c||{});crmCfg.projects=Object.assign(JSON.parse(JSON.stringify(CRM_DEF_CFG.projects)),(c||{}).projects||{});return crmCfg;}
+async function crmLoadCfg(force){if(crmCfg&&!force)return crmCfg;const c=await pidGetSet('crm_cfg');crmCfg=Object.assign(JSON.parse(JSON.stringify(CRM_DEF_CFG)),c||{});const sp=(c||{}).projects||{};crmCfg.projects={};Object.entries(CRM_DEF_CFG.projects).forEach(([k,p])=>{crmCfg.projects[k]=Object.assign(JSON.parse(JSON.stringify(p)),sp[k]||{},{sites:p.sites,name:p.name,short:p.short});});return crmCfg;}
 async function crmLoadIdx(){const v=await pidGetSet('crm_index');crmIdx=Array.isArray(v)?v:[];try{crmMr=((await sbFetch('qas2_mr_cr_cases?select=*&order=cr_no.asc'))||[]).filter(c=>c.status!=='Removed');}catch(e){crmMr=crmMr||[];}return crmIdx;}
 function crmProjOf(no){const k=crmKey(no);for(const [p,c] of Object.entries((crmCfg||CRM_DEF_CFG).projects))if(c.prefix&&k.startsWith(crmKey(c.prefix)))return p;return '';}
 function crmNewDoc(project){return {k:'D-'+crmUid(),no:'',project:project||'Q2',rev:0,status:'Draft',ver:0,created:crmNow(),createdBy:currentUser?.name||'',upd:crmNow(),updBy:currentUser?.name||'',
@@ -10794,7 +10794,7 @@ function crmDash(){const B=opEl('crm-body');if(!B)return;const R=crmRows();const
     <label>From <input type="date" value="${crmE(crmFlt.from||'')}" onchange="crmFlt.from=this.value;crmDash()"></label><label>To <input type="date" value="${crmE(crmFlt.to||'')}" onchange="crmFlt.to=this.value;crmDash()"></label>
     ${Object.values(crmFlt).some(Boolean)?`<button type="button" class="dl-btn" onclick="crmFlt={};crmDash()">Clear</button>`:''}</div>
   <div class="crm-tw"><table class="crm-t"><thead><tr>${th('no','CR No')}${th('rev','Rev')}${th('project','Project')}${th('date','Date')}${th('subject','Subject')}${th('discipline','Discipline')}${th('system','System / equipment')}${th('priority','Priority')}${th('status','Status')}${th('originator','Originator')}${th('due','Response due')}${th('submitted','Submitted')}${th('responded','Response')}${th('closed','Closed')}<th>Word</th></tr></thead>
-  <tbody>${list.length?list.map(r=>`<tr class="${r.legacy?'lg':''}" onclick="${r.k?`crmOpen('${r.k}')`:`crmLegacy(${r.mr})`}"><td><b>${crmE(r.no||'(no number)')}</b></td><td>${r.rev===''?'':crmRevTxt(r.rev)}</td><td><span class="crm-pj ${r.project==='T2'?'t':''}">${crmE((P[r.project]||{}).short||r.project)}</span></td><td>${crmE(crmFmtD(r.date))}</td>
+  <tbody>${list.length?list.map(r=>`<tr class="${r.legacy?'lg':''}" onclick="${r.k?`crmOpen('${r.k}')`:`crmLegacy(${r.mr})`}"><td><b>${crmE(r.no||'(no number)')}</b></td><td>${r.rev===''?'':crmRevTxt(r.rev)}</td><td><span class="crm-pj ${r.project==='B'?'t':''}">${crmE((P[r.project]||{}).short||r.project)}</span></td><td>${crmE(crmFmtD(r.date))}</td>
     <td class="s">${crmE(r.subject)}${r.legacy?'<small>Register only — no CR document in CORE</small>':''}</td><td>${crmE(r.discipline||'')}</td><td>${crmE([r.system,r.equipment,r.kks].filter(Boolean).join(' · '))}</td><td>${crmPri(r.priority)}</td><td>${crmPill(r.status)}${crmOverdue(r)?' <span class="crm-od">Overdue</span>':''}</td>
     <td>${crmE(r.originator||'')}</td><td>${crmE(crmFmtD(r.due))}</td><td>${crmE(crmFmtD(r.submitted))}</td><td>${crmE(crmFmtD(r.responded))}</td><td>${crmE(crmFmtD(r.closed))}</td><td>${r.word?'<span title="Word file stored">📄</span>':''}</td></tr>`).join(''):`<tr><td colspan="15" class="crm-empty">${R.length?'No CR matches the filters.':'No clarification requests yet.'}</td></tr>`}</tbody></table></div></div>`;}
 function crmSortBy(k){crmSort=crmSort.k===k?{k,d:-crmSort.d}:{k,d:1};crmDash();}
@@ -10820,7 +10820,7 @@ function crmTouched(){crmDirty=true;const d=crmDoc;try{localStorage.setItem('crm
 function crmDraw(){return crmQuick();const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;const ce=crmCanEdit(d);const P=crmCfg.projects[d.project]||{};const i=CRM_WF.indexOf(d.status);
   const mi=(f,t,sub,dis)=>`<button type="button" ${dis?'disabled':''} onclick="this.closest('details').open=false;${f}"><b>${t}</b><span>${sub}</span></button>`;
   const nx=crmNextActs(d);
-  B.innerHTML=`<div class="opr-hd"><div class="opr-ttl"><small><button type="button" class="crm-bk" onclick="crmBack()">← All CRs</button> <button type="button" class="crm-bk" onclick="crmView='quick';crmDraw()">Simple view</button> · ${crmE(d.no||'No number yet')} · ${crmRevTxt(d.rev)} ${crmPill(d.status)} <span class="crm-pj ${d.project==='T2'?'t':''}">${crmE(P.short||d.project)}</span></small><h2>${crmE(d.f.subject||'New clarification request')}</h2>
+  B.innerHTML=`<div class="opr-hd"><div class="opr-ttl"><small><button type="button" class="crm-bk" onclick="crmBack()">← All CRs</button> <button type="button" class="crm-bk" onclick="crmView='quick';crmDraw()">Simple view</button> · ${crmE(d.no||'No number yet')} · ${crmRevTxt(d.rev)} ${crmPill(d.status)} <span class="crm-pj ${d.project==='B'?'t':''}">${crmE(P.short||d.project)}</span></small><h2>${crmE(d.f.subject||'New clarification request')}</h2>
       <div class="opr-sub"><span id="crm-sv">${crmDirty?'Unsaved changes':'Saved '+new Date(d.upd).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})+(d.updBy?' by '+crmE(d.updBy):'')}</span>${crmContentLocked(d)&&d.status!=='Closed'?'<span class="opr-warn">Submitted — the content is locked. Use “New revision” to change it.</span>':''}</div></div>
     <div class="opr-act">${ce?`<button type="button" class="dl-btn pri" onclick="crmSave()">Save draft</button>`:''}
       <details class="opr-menu"><summary class="dl-btn">Output</summary><div>${mi("crmEdTab='prev';crmDraw()",'Preview','Pages as they will print')}${mi('crmExportWord()','Export Word (.docx)','Filled in the official template',!crmCfg.template)}${crmCfg.template?mi('crmExportPdf()','Export PDF','Same pages as the Word file'):mi('crmPrint(true)','Export PDF','Print the preview and choose “Save as PDF”')}${mi('crmPrint(false)','Print','Print the preview')}</div></details>
@@ -10847,7 +10847,7 @@ function crmEdProj(d,ce){const P=crmCfg.projects;const pc=P[d.project]||{};const
   </div><p class="opr-help">Fields marked <i class="crm-req">*</i> are needed before the CR can leave Draft. Project information that has no box on the official form is kept in the register only — the form is not changed.</p></div>`;}
 function crmProjChange(p){const d=crmDoc;const old=crmCfg.projects[d.project]||{};if(d.no&&old.prefix&&crmKey(d.no).startsWith(crmKey(old.prefix)))d.no='';d.project=p;if(!d.no)d.no=crmNextNo(p);crmTouched();crmDraw();}
 function crmNoChange(v,redraw){v=String(v||'').trim().toUpperCase();if(v&&crmNoTaken(v,crmDoc.k)){showToast('CR number '+v+' is already used','error');const i=opEl('crm-no');if(i)i.value=crmDoc.no;return;}
-  const pc=crmCfg.projects[crmDoc.project]||{};const other=Object.entries(crmCfg.projects).find(([k,c])=>k!==crmDoc.project&&c.prefix&&crmKey(v).startsWith(crmKey(c.prefix)));if(other){showToast('That number belongs to '+other[1].short+' — Qassim and Taiba numbers are kept apart','error');const i=opEl('crm-no');if(i)i.value=crmDoc.no;return;}
+  const pc=crmCfg.projects[crmDoc.project]||{};const other=Object.entries(crmCfg.projects).find(([k,c])=>k!==crmDoc.project&&c.prefix&&crmKey(v).startsWith(crmKey(c.prefix)));if(other){showToast('That number belongs to '+other[1].short+' — each series has its own numbers','error');const i=opEl('crm-no');if(i)i.value=crmDoc.no;return;}
   if(pc.prefix&&v&&!crmKey(v).startsWith(crmKey(pc.prefix))&&!confirm('The number does not start with '+pc.prefix+'. Keep it anyway?')){const i=opEl('crm-no');if(i)i.value=crmDoc.no;return;}
   crmDoc.no=v;crmTouched();if(redraw)crmDraw();}
 function crmEdDet(d,ce){const S=d.spec||{};const ck=(k,l)=>`<label class="crm-ck"><input type="checkbox" ${S[k]?'checked':''} ${ce?'':'disabled'} onchange="crmDoc.spec.${k}=this.checked;crmTouched()"> ${l}</label>`;
@@ -11092,7 +11092,7 @@ async function crmBlocksHtml(d){const L=crmNumberImgs(d);const info=await crmImg
   out.push(crmRowHtml([[9,crmL('O&M Response:','')]]));const t=x=>R.dec===x?'<b class="pv-l">√</b>':'';
   out.push(crmRowHtml([[1,t('Accepted')],[1,'<span class="pv-v">Accepted</span>'],[1,t('Rejected')],[4,'<span class="pv-v">Rejected</span>'],[1,t('Accepted Subject To')],[1,'<span class="pv-v"> Accepted Subject To</span>']]));
   out.push(crmRowHtml([[9,crmL('Remarks:',R.remarks)]]));out.push(crmRowHtml([[9,crmL('Position and Name:',R.omName)]]));out.push(crmRowHtml([[6,crmL('Signature:','')],[3,crmL('Date: ',crmFmtD(R.omDate))]]));
-  const site=`<div class="pv-site"><span>Tick the box for the sites</span><table><tr><td style="width:43%">QASSIM</td><td style="width:8%">${P.site==='QASSIM'?'√':''}</td><td style="width:41%">TAIBA</td><td style="width:8%">${P.site==='TAIBA'?'√':''}</td></tr></table></div>`;
+  const site=`<div class="pv-site"><span>Tick the box for the sites</span><table><tr><td style="width:43%">QASSIM</td><td style="width:8%">${(P.sites||[P.site]).includes('QASSIM')?'√':''}</td><td style="width:41%">TAIBA</td><td style="width:8%">${(P.sites||[P.site]).includes('TAIBA')?'√':''}</td></tr></table></div>`;
   return {site,blocks:out};}
 function crmHdrHtml(){const H=crmTpl&&crmTpl.hdr;if(!H)return `<table class="pv-hd"><tr><td style="width:39%"><small>Wahat Al Gharb Energy</small></td><td style="width:30%"><b class="pv-ht">O&amp;M CLARIFICATION</b></td><td><small>Wahat Al Wusta Energy</small></td></tr><tr><td><small>EPC</small></td><td><b class="pv-ht">TITLE</b></td><td><small>OE</small></td></tr></table><div class="pv-nologo">Logos appear once the official template is uploaded</div>`;
   const tot=H.grid.reduce((a,b)=>a+b,0);let s=`<table class="pv-hd" style="width:${crmMm(tot).toFixed(1)}mm"><colgroup>${H.grid.map(w=>`<col style="width:${crmMm(w).toFixed(1)}mm">`).join('')}</colgroup>`;
@@ -11156,7 +11156,7 @@ function crmSetOpen(){if(!isAdmin())return;const C=crmCfg;const T=C.template;
    ${(C.tplHist||[]).length?`<details style="margin-top:8px"><summary class="opr-help">Earlier templates (${C.tplHist.length})</summary>${C.tplHist.map(h=>`<div class="opr-help"><a href="#" onclick="event.preventDefault();crmOpenRef('${crmE(h.ref)}')">${crmE(h.name)}</a> — ${crmE(new Date(h.at).toLocaleString('en-GB'))}</div>`).join('')}</details>`:''}
    <h4 class="crm-h4">Numbering — each project has its own series</h4>
    ${Object.entries(C.projects).map(([k,p])=>`<div class="opr-g" style="margin-bottom:8px"><label class="opr-f"><span>${crmE(p.name)} — prefix</span><input id="crs-p-${k}" value="${crmE(p.prefix)}" placeholder="${k==='T2'?'not set — numbers typed by hand':''}"></label><label class="opr-f"><span>Digits</span><input id="crs-d-${k}" type="number" min="2" max="6" value="${+p.digits||4}"></label><div class="opr-f"><span>Next number</span><em style="font-size:13px;padding-top:8px">${crmE(crmNextNo(k)||'—')}</em></div></div>`).join('')}
-   <p class="opr-help">Qassim-2 uses <b>WQA2-CR-</b> + 4 digits, as on WQA2-CR-1001. The Taiba-2 prefix is not known to CORE, so it is left empty until document control confirms it — until then the Taiba number is typed in each CR.</p>
+   <p class="opr-help">Qassim-2 only: <b>WQA2-CR-</b> + 4 digits (as WQA2-CR-1001), QASSIM ticked. Both plants: <b>WQGTA2-CR-</b> + 4 digits (as WQGTA2-CR-1017), QASSIM and TAIBA ticked.</p>
    <h4 class="crm-h4">File name of exports</h4><label class="opr-f"><span>Pattern</span><input id="crs-fn" value="${crmE(C.fileName||'{no}')}"><em>{no} = CR number, {rev} = 0,1,2…, {Rev} = Rev.00. Default “{no}” matches WQA2-CR-1001.docx.</em></label>
    <h4 class="crm-h4">AI writing help</h4><label class="crm-ck"><input type="checkbox" id="crs-ai" ${C.ai!==false?'checked':''}> Show the AI buttons (needs the “cr-ai” Edge Function in Supabase — paid per use)</label> <button type="button" class="dl-btn" onclick="crmAiTest()">Test the AI service</button> <span class="opr-help" id="crm-ai-st"></span>`,
    `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmSetSave()">Save settings</button>`,780);}
@@ -11378,7 +11378,7 @@ function crmFpPrint(F,w){F=F||crmFp;if(!F)return;w=w||window.open('','_blank');i
 
 // ── simple CR screen (default): one page — project, subject, discipline, technical content, pictures, export
 let crmView='quick';
-function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;d.status=crmSt(d.status);const ce=crmCanEdit(d)&&!crmContentLocked(d);const P=crmCfg.projects;const pc=P[d.project]||{};const L=crmLiveImgs(d);crmNumberImgs(d);
+function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;d.status=crmSt(d.status);d.project=crmPj(d.project);const ce=crmCanEdit(d)&&!crmContentLocked(d);const P=crmCfg.projects;const pc=P[d.project]||{};const L=crmLiveImgs(d);crmNumberImgs(d);
   const more=CRM_SEC.filter(([k])=>k!=='free'&&(d.sec[k]||'').trim()).length;const ai=crmCfg.ai!==false&&ce;const tpl=!!crmCfg.template;
   const nx=crmNextActs(d);
   B.innerHTML=`<div class="crq">
@@ -11449,6 +11449,7 @@ function crmRespBlock(d){const s=crmSt(d.status);const R=d.resp||{};const show=[
 const CRM_WF=['Draft','O&M Lead Review','SPV Review','With EPC','EPC Response Received','Closed','Not Accepted'];
 const CRM_OLD={'Internal Review':'O&M Lead Review','Ready for Submission':'SPV Review',Submitted:'With EPC','Awaiting Response':'With EPC','Response Received':'EPC Response Received','Under Evaluation':'EPC Response Received'};
 const crmSt=s=>CRM_OLD[s]||s;
+const crmPj=p=>p==='T2'?'B':p;
 const CRM_PILL={Draft:'#64748B','O&M Lead Review':'#3F8F1F','SPV Review':'#1E5A7A','With EPC':'#1E5A7A','EPC Response Received':'#3F8F1F',Closed:'#15803D','Not Accepted':'#B91C1C'};
 const CRM_TEAM={Draft:['O&M','Fill in the form with details and supporting documents, then send it to the O&M Lead.'],'O&M Lead Review':['O&M Lead','Review and approve, or mark as not accepted (kept on record).'],
   'SPV Review':['SPV','SPV site engineer reviews; SPV Doc. Controller shares it with the EPC by email.'],'With EPC':['EPC','Waiting for the EPC response.'],
@@ -11461,8 +11462,8 @@ async function crmSyncMr(d){const s=crmSt(d.status);if(!d.no||!['With EPC','EPC 
   const act={'With EPC':(d.rounds||[]).length?'Re-sent to EPC with O&M response (round '+((d.rounds||[]).length+1)+')':'Shared with EPC by SPV Doc. Controller','EPC Response Received':'EPC response received — O&M checking',Closed:'Accepted'+(d.resp.dec==='Accepted Subject To'?' subject to remarks':'')+' — signed form to SPV Doc. Controller'}[s]||'';
   const o={cr_no:d.no,issue_date:d.dates.submitted||d.f.date||null,subject:d.f.subject||null,status:st,closed_date:s==='Closed'?(d.dates.closed||crmToday()):null,action:act};
   try{const ex=(crmMr||[]).find(c=>crmKey(c.cr_no)===crmKey(d.no));if(ex&&ex.status===o.status&&ex.action&&s!=='With EPC')delete o.action;if(ex)await sbFetch('qas2_mr_cr_cases?id=eq.'+ex.id,'PATCH',o);else await sbFetch('qas2_mr_cr_cases','POST',o);crmMr=((await sbFetch('qas2_mr_cr_cases?select=*&order=cr_no.asc'))||[]).filter(c=>c.status!=='Removed');}catch(e){console.warn('CR register sync',e);}}
-function crmRows(){const live=(crmIdx||[]).filter(r=>!r.del).map(r=>Object.assign({},r,{status:crmSt(r.status)}));const have=new Set(live.map(r=>crmKey(r.no)).filter(Boolean));
-  const old=(crmMr||[]).filter(c=>!have.has(crmKey(c.cr_no))).map(c=>({k:'',mr:c.id,no:c.cr_no,project:crmProjOf(c.cr_no)||(/ta2|taiba|t2\b/i.test(c.cr_no)?'T2':'Q2'),subject:c.subject||'',status:c.status==='Issued'?'With EPC':c.status==='Under review'?'EPC Response Received':c.status,date:c.issue_date||'',submitted:c.issue_date||'',closed:c.closed_date||'',rev:'',legacy:1,action:c.action||''}));
+function crmRows(){const live=(crmIdx||[]).filter(r=>!r.del).map(r=>Object.assign({},r,{status:crmSt(r.status),project:crmPj(r.project)}));const have=new Set(live.map(r=>crmKey(r.no)).filter(Boolean));
+  const old=(crmMr||[]).filter(c=>!have.has(crmKey(c.cr_no))).map(c=>({k:'',mr:c.id,no:c.cr_no,project:crmProjOf(c.cr_no)||(/ta2|taiba|t2\b/i.test(c.cr_no)?'B':'Q2'),subject:c.subject||'',status:c.status==='Issued'?'With EPC':c.status==='Under review'?'EPC Response Received':c.status,date:c.issue_date||'',submitted:c.issue_date||'',closed:c.closed_date||'',rev:'',legacy:1,action:c.action||''}));
   return live.concat(old);}
 const CRM_CNT_F={Total:()=>true,Draft:r=>r.status==='Draft','O&M Lead':r=>r.status==='O&M Lead Review',SPV:r=>r.status==='SPV Review','With EPC':r=>r.status==='With EPC','EPC Response':r=>r.status==='EPC Response Received',Open:r=>!['Closed','Not Accepted'].includes(r.status),Closed:r=>r.status==='Closed','Not Accepted':r=>r.status==='Not Accepted',Overdue:crmOverdue};
 function crmCounts(R){const c={};Object.entries(CRM_CNT_F).forEach(([k,f])=>c[k]=R.filter(f).length);return c;}
@@ -11514,7 +11515,7 @@ function crmTplParse(files){return crmForm(files);}
 function crmRowGrow(tr){const h=tr.getElementsByTagNameNS(CRM_W,'trHeight')[0];if(h&&(h.getAttributeNS(CRM_W,'hRule')||h.getAttribute('w:hRule'))==='exact')h.setAttributeNS(CRM_W,'w:hRule','atLeast');}
 async function crmDocx(d,tpl,onStep){const files=tpl.files.map(f=>({name:f.name,data:f.data}));const td=new TextDecoder();const F=crmForm(files);if(F.probs.length)throw new Error('Template check failed: '+F.probs.join('; '));const doc=F.doc;
   const cfg=crmCfg.projects[d.project]||{};const nextCell=x=>x&&F.cells[x.r][x.c+1];const prevCell=x=>x&&F.cells[x.r][x.c-1];
-  crmSetTick(doc,nextCell(F.qassim),cfg.site==='QASSIM');crmSetTick(doc,nextCell(F.taiba),cfg.site==='TAIBA');
+  const sites=cfg.sites||[cfg.site];crmSetTick(doc,nextCell(F.qassim),sites.includes('QASSIM'));crmSetTick(doc,nextCell(F.taiba),sites.includes('TAIBA'));
   crmSetCell(doc,F.req.tc,d.no||'');crmSetCell(doc,F.issue.tc,crmFmtD(d.dates.submitted||d.f.date));
   const tk=v=>v?'√':'_';{const tc=F.spec.tc;const st=crmCellStyle(tc);crmClearCell(tc);crmFrag(doc,`<w:p>${st.pp}${crmRun(st.lab,'Reference Specification')}</w:p><w:p>${st.pp}${crmRun(st.lab,` ${tk(d.spec.sfr)} SFR / ${tk(d.spec.ppa)} PPA / ${tk(d.spec.om)} O&M Contract`)}</w:p>`).forEach(n=>tc.appendChild(n));}
   crmSetCell(doc,F.clause.tc,d.clause||'',{newline:true});crmSetCell(doc,F.dwg.tc,d.dwg||'',{newline:true});crmSetCell(doc,F.subj.tc,d.f.subject||'');
@@ -11539,8 +11540,8 @@ async function crmDocx(d,tpl,onStep){const files=tpl.files.map(f=>({name:f.name,
 // ── import a filled form (.docx)
 async function crmParseCR(buf){const files=await crmUnzip(buf);const F=crmForm(files);if(F.probs.length)throw new Error('This file does not follow the CR form: '+F.probs.join('; '));const td=new TextDecoder();
   const txt=x=>x?crmTx(x.tc):'';const after=(x,re)=>crmNorm(txt(x).replace(re,''));const lines=x=>x?crmKids(x.tc,'p').map(crmTx):[];const tick=c=>!!c&&/[√✓✔]/.test(crmTx(c));
-  const qT=tick(F.cells[F.qassim.r][F.qassim.c+1]),tT=tick(F.cells[F.taiba.r][F.taiba.c+1]);const site=tT&&!qT?'TAIBA':'QASSIM';
-  const d=crmNewDoc(Object.entries(crmCfg.projects).find(([k,c])=>c.site===site)?.[0]||'Q2');
+  const qT=tick(F.cells[F.qassim.r][F.qassim.c+1]),tT=tick(F.cells[F.taiba.r][F.taiba.c+1]);const proj=tT?'B':'Q2';
+  const d=crmNewDoc(proj);
   const pd=s=>{const m=String(s).match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:'';};
   d.no=after(F.req,/^\s*Request\s*No\s*:?/i);d.f.date=pd(txt(F.issue));const rs=txt(F.spec);d.spec={sfr:/√\s*SFR/i.test(rs),ppa:/√\s*PPA/i.test(rs),om:/√\s*O&M/i.test(rs)};
   d.clause=lines(F.clause).join('\n').replace(/^\s*Clause\s*\/\s*Article\s*:?\s*/i,'').trim();d.dwg=lines(F.dwg).join('\n').replace(/^\s*Project\s*DWG[^:]*:\s*/i,'').trim();d.f.subject=after(F.subj,/^\s*Subject\s*:?/i);

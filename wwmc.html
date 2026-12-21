@@ -3366,6 +3366,7 @@ function renderRegister(tickets){
         <td><div style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn sm" onclick="showDetail('${t.id}')">View</button>
           <button class="btn sm" onclick="printTicket('${t.id}')">PDF</button>
           <button class="btn sm whatsapp" onclick="sendWhatsApp(${JSON.stringify(t).replace(/"/g,'&quot;')})">WA</button>
+          ${typeof crmRaiseFromTicket==='function'&&opCanEnter()?`<button class="btn sm" onclick="crmRaiseFromTicket('${t.id}')" title="Raise a Clarification Request from this item" style="color:#1E5A7A;border-color:#BFD5E3">CR</button>`:''}
           ${eb}${cb}${db}</div></td></tr>`;
     };
   const FIRST=innerWidth<700?30:60,CHUNK=120;
@@ -8892,7 +8893,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1530';
+const APP_BUILD='20261221-1410';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

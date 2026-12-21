@@ -555,6 +555,9 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .crm-spw{background:#fff;border:1px dashed #94A3B8;border-radius:10px;overflow:hidden}.crm-spw canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:repeating-linear-gradient(0deg,transparent 0 74px,#E2E8F0 74px 75px)}
 .crm-bdg{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#DC2626;color:#fff;font-size:11px;font-weight:700;margin-left:5px;padding:0 5px;vertical-align:1px}
 .crm-wait{background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}.crm-wait b{color:#9A3412}.crm-wait button{font:inherit;font-size:13.5px;text-align:left;background:#fff;border:1px solid #FED7AA;border-radius:8px;padding:8px 10px;cursor:pointer}.crm-wait button:hover{background:#FFFBF5}
+.crq-no b{font-size:14px;color:#0F1E36}.crq-no em{font-style:normal;font-size:11px;color:#94A3B8}.crq-lnk2{border:0;background:none;font:inherit;font-size:12.5px;color:#2563EB;cursor:pointer;padding:0 2px}
+.crq-del{border:0;background:none;font:inherit;font-size:13px;color:#B91C1C;cursor:pointer;text-decoration:underline}
+.crm-deld{margin-bottom:12px;background:#FFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px}.crm-deld summary{cursor:pointer;font-size:13px;color:#64748B}.crm-deld div{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #F1F5F9;font-size:13px}
 .opr-pad{padding:14px 16px}.opr-h{margin:0 0 10px;font-size:15px;color:#0F1E36}.opr-h small{font-weight:500;color:#64748B}.opr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}.opr-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569;font-weight:600}.opr-f.w{grid-column:1/-1}.opr-f em{font-weight:400;font-style:normal;color:#94A3B8}
 .opr-f input,.opr-f select,.opr-f textarea{font:inherit;font-size:13.5px;font-weight:400;color:#0F1E36;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box}.opr-f :disabled{background:#F8FAFC;color:#475569}
 .opr-sv{display:flex;justify-content:flex-end;margin-top:12px}.opr-m{border-collapse:collapse;width:100%;font-size:12.5px}.opr-m th,.opr-m td{border:1px solid #E2E8F0;padding:7px 8px;text-align:center}.opr-m thead th{background:#F8FAFC;font-size:11px;color:#475569}.opr-m tbody th{background:#F8FAFC;width:70px;color:#0F1E36;font-weight:700;font-size:12.5px}
@@ -8897,7 +8900,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1530b';
+const APP_BUILD='20261221-1600';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10664,7 +10667,7 @@ function crmLog(d,what){d.log=(d.log||[]).concat([{at:crmNow(),by:currentUser?.n
 // duplicate numbers: the CR index and the monthly-report register together
 function crmNoTaken(no,selfK,linkMr){const k=crmKey(no);if(!k)return false;return (crmIdx||[]).some(r=>!r.del&&r.k!==selfK&&crmKey(r.no)===k)||!linkMr&&(crmMr||[]).some(c=>crmKey(c.cr_no)===k&&!(crmIdx||[]).some(r=>r.k===selfK&&crmKey(r.no)===k));}
 function crmNextNo(p){const c=crmCfg.projects[p];if(!c||!c.prefix)return '';const pre=crmKey(c.prefix);let mx=0;
-  [...(crmIdx||[]).map(r=>r.no),...(crmMr||[]).map(r=>r.cr_no)].forEach(n=>{const k=crmKey(n);if(k.startsWith(pre)){const m=k.slice(pre.length).match(/^(\d+)/);if(m)mx=Math.max(mx,+m[1]);}});
+  [...(crmIdx||[]).filter(r=>!r.del).map(r=>r.no),...(crmMr||[]).map(r=>r.cr_no)].forEach(n=>{const k=crmKey(n);if(k.startsWith(pre)){const m=k.slice(pre.length).match(/^(\d+)/);if(m)mx=Math.max(mx,+m[1]);}});
   return c.prefix+String(mx+1).padStart(c.digits||4,'0');}
 async function crmSaveDoc(d,what,opts){opts=opts||{};
   if(d.no&&crmNoTaken(d.no,d.k,opts.linkMr)){showToast('CR number '+d.no+' is already used — choose another.','error');return false;}
@@ -10802,6 +10805,7 @@ function crmDash(){const B=opEl('crm-body');if(!B)return;const R=crmRows();const
       <button type="button" class="dl-btn" onclick="crmImpOpen()">Import CR (.docx)</button>`:''}${crmPushBtn()}<button type="button" class="dl-btn" onclick="crmXlsx()">Export Excel</button>${isAdmin()?`<button type="button" class="dl-btn" onclick="crmSetOpen()">Settings</button>`:''}</div></div>
   ${tplOk?'':`<div class="mr-note" style="margin-bottom:12px">The official CR Word template has not been uploaded yet, so Word export is off. ${isAdmin()?'Open <b>Settings</b> and upload <b>WQA2-CR-1001.docx</b> (or the current master).':'Ask an admin to upload it in CR Settings.'}</div>`}
   ${(()=>{const M=crmMine();return M.length?`<div class="crm-wait"><b>Waiting for your approval (${M.length})</b>${M.map(r=>`<button type="button" onclick="crmOpen('${r.k}')">${crmE(r.no||'CR')} — ${crmE(String(r.subject||'').slice(0,70))}</button>`).join('')}</div>`:'';})()}
+  ${isAdmin()&&(crmIdx||[]).some(r=>r.del)?`<details class="crm-deld"><summary>Deleted CRs (${(crmIdx||[]).filter(r=>r.del).length}) — admin can restore</summary>${(crmIdx||[]).filter(r=>r.del).map(r=>`<div><span>${crmE(r.no||'(no number)')} — ${crmE(String(r.subject||'').slice(0,80))}</span><button type="button" class="dl-btn" onclick="crmRestoreK('${r.k}')">Restore</button></div>`).join('')}</details>`:''}
   <div class="crm-cnt">${Object.entries(C).map(([k,v])=>`<button type="button" class="${crmFlt.cnt===k?'on':''} ${k==='Overdue'&&v?'r':''}" onclick="crmFlt.cnt=crmFlt.cnt==='${k}'?'':'${k}';crmDash()"><b>${v}</b><span>${k}</span></button>`).join('')}</div>
   <div class="dl-card opr-pad"><div class="crm-flt">
     <input id="crf-q" placeholder="Search CR no, subject, system, equipment, KKS" value="${crmE(crmFlt.q||'')}" oninput="crmFlt.q=this.value;clearTimeout(window._crq);window._crq=setTimeout(crmDash,250)">
@@ -10868,7 +10872,7 @@ function crmProjChange(p){const d=crmDoc;const old=crmCfg.projects[d.project]||{
 function crmNoChange(v,redraw){v=String(v||'').trim().toUpperCase();if(v&&crmNoTaken(v,crmDoc.k)){showToast('CR number '+v+' is already used','error');const i=opEl('crm-no');if(i)i.value=crmDoc.no;return;}
   const pc=crmCfg.projects[crmDoc.project]||{};const other=Object.entries(crmCfg.projects).find(([k,c])=>k!==crmDoc.project&&c.prefix&&crmKey(v).startsWith(crmKey(c.prefix)));if(other){showToast('That number belongs to '+other[1].short+' — each series has its own numbers','error');const i=opEl('crm-no');if(i)i.value=crmDoc.no;return;}
   if(pc.prefix&&v&&!crmKey(v).startsWith(crmKey(pc.prefix))&&!confirm('The number does not start with '+pc.prefix+'. Keep it anyway?')){const i=opEl('crm-no');if(i)i.value=crmDoc.no;return;}
-  crmDoc.no=v;crmTouched();if(redraw)crmDraw();}
+  if(crmDoc.no&&crmDoc.no!==v&&!crmDoc.noPrev)crmDoc.noPrev=crmDoc.no;if(crmDoc.no!==v)crmLog(crmDoc,'CR number changed '+(crmDoc.no||'(none)')+' → '+(v||'(none)'));crmDoc.no=v;crmTouched();if(redraw)crmDraw();}
 function crmEdDet(d,ce){const S=d.spec||{};const ck=(k,l)=>`<label class="crm-ck"><input type="checkbox" ${S[k]?'checked':''} ${ce?'':'disabled'} onchange="crmDoc.spec.${k}=this.checked;crmTouched()"> ${l}</label>`;
   return `<div class="dl-card opr-pad"><h3 class="opr-h">CR details</h3><div class="opr-g">
     ${crmF('subject','Subject',d.f.subject,'text',ce,{path:'f.subject',req:1,w:1})}
@@ -11074,9 +11078,15 @@ function crmEdRev(d,ce0){const ce=crmCanEdit(d);const ceSig=ce&&!crmContentLocke
 async function crmSave(quiet,what){const d=crmDoc;if(!d)return false;clearTimeout(crmSaveT);if(!opCanEnter())return false;
   if(!d.no&&!quiet&&!confirm('This CR has no number yet. Save it as a draft without a number?'))return false;
   const ok=await crmSaveDoc(d,what||(quiet?'':'Saved'));if(ok){const s=opEl('crm-sv');if(s)s.textContent='Saved '+new Date(d.upd).toLocaleTimeString('en-GB',{timeStyle:'short'});if(!quiet&&!what)showToast('Saved','success');}return ok;}
-async function crmDel(){const d=crmDoc;if(!confirm('Remove '+(d.no||'this CR')+' from the register?\n\nNothing is deleted: the CR, its pictures and Word files are kept and an admin can restore it from History.'))return;d.del={at:crmNow(),by:currentUser?.name||''};
-  if(await crmSaveDoc(d,'Removed')){showToast('Removed','success');crmPage='dash';crmDoc=null;crmDash();}}
-async function crmRestore(){const d=crmDoc;d.del=null;if(d.no&&crmNoTaken(d.no,d.k)){showToast('The number '+d.no+' is used by another CR now — change it before restoring','error');d.del={at:crmNow()};return;}await crmSaveDoc(d,'Restored');crmDraw();}
+function crmCanDel(d){return !!d&&!d.del&&opCanEnter()&&(isAdmin()||crmSt(d.status)==='Draft'&&(String(d.sign?.orig?.uid||'')===String(currentUser?.id||'')||d.createdBy===currentUser?.name));}
+async function crmDel(){const d=crmDoc;if(!crmCanDel(d))return;const n=d.no||'this CR';
+  if(!confirm(`Delete ${n}?\n\nIt disappears from the CR list${d.no?' and its number becomes free again for the next CR (if it is the last one)':''}.\nA copy is kept in the site backup and an admin can restore it.`))return;
+  d.del={at:crmNow(),by:currentUser?.name||'',no:d.no};const ok=await crmSaveDoc(d,'Deleted',{force:true});if(!ok){d.del=null;return;}
+  try{const ex=(crmMr||[]).find(c=>crmKey(c.cr_no)===crmKey(d.no));if(ex){await sbFetch('qas2_mr_cr_cases?id=eq.'+ex.id,'PATCH',{status:'Removed',action:'Deleted in CORE'});crmMr=crmMr.filter(c=>c!==ex);}}catch(e){console.warn(e);}
+  if(typeof crmPlNotify==='function')crmPlNotify(d,'deleted');showToast(n+' deleted','success');crmPage='dash';crmDoc=null;crmDash();}
+async function crmRestoreK(k){if(!isAdmin())return;const d=await pidGetSet('crm:'+k);if(!d)return;await crmLoadIdx();const old=d.no;let note='';
+  if(d.no&&crmNoTaken(d.no,d.k)){const nn=crmNextNo(d.project);if(!confirm(`${d.no} is now used by another CR.\n\nRestore it with the next free number ${nn}?`))return;d.no=nn;d.noPrev=old;note=' as '+nn;}
+  const del=d.del;d.del=null;if(!await crmSaveDoc(d,'Restored'+note,{force:true})){d.del=del;return;}showToast((d.no||'CR')+' restored','success');crmOpen(d.k);}
 async function crmDup(){const s=crmDoc;const d=crmNewDoc(s.project);['f','spec','clause','dwg','sec','heads','listRefs','refs'].forEach(k=>d[k]=JSON.parse(JSON.stringify(s[k])));d.f.date=crmToday();d.f.originator=currentUser?.name||'';d.f.due='';
   d.imgs=crmLiveImgs(s).map(i=>Object.assign(JSON.parse(JSON.stringify(i)),{id:crmUid()}));d.no=crmNextNo(d.project);crmLog(d,'Duplicated from '+(s.no||'a draft')+' '+crmRevTxt(s.rev));crmDoc=d;crmDirty=true;crmEdTab='proj';crmDraw();showToast('Copy made — check the number and save','success');}
 async function crmNewRev(){const d=crmDoc;if(crmDirty&&!await crmSave(true))return;const n=(d.rev||0)+1;
@@ -11320,6 +11330,7 @@ function fpPara(C,p,extraCss){const S=C.D.S;const pPr=fpK1(p,'pPr');const ps=fpA
   const jc={both:'justify',distribute:'justify',center:'center',right:'right',end:'right',left:'left',start:'left'}[P.jc]||'left';if(P.num){C.D.issues.add('list numbering (shown as bullets)');inner='•\u00A0'+inner;}
   const hasTab=inner.includes('fp-tab');const tabs=(P.tabs||[]).filter(t=>t.v!=='clear').sort((a,b)=>a.pos-b.pos);
   let st=`margin:0 ${fpMm(right).toFixed(2)}mm 0 ${fpMm(left).toFixed(2)}mm;padding:${(P.before||0)/20}pt 0 ${(P.after||0)/20}pt 0;text-indent:${fpMm(fl).toFixed(2)}mm;text-align:${jc};line-height:${lh};font-family:${fpFam(markR.font)};font-size:${sz}pt;${P.shd?'background:'+P.shd+';':''}${P.bidi?'direction:rtl;':''}`;
+  const picOnly=inner.includes('fp-pic')&&!inner.replace(/<span class="fp-pic[\s\S]*?<\/span><\/span>/g,'').replace(/<[^>]+>/g,'').replace(/[\s\u200B\u00A0]/g,'');if(picOnly)extraCss=(extraCss||'')+'white-space:nowrap;';
   if(!inner.replace(/<span class="fp-pb"><\/span>/g,'').trim())inner+='<span style="'+fpRCss(markR)+'">\u200B</span>';
   return {html:`<p class="fp-p${hasTab?' fp-t':''}" ${hasTab?`data-tabs='${JSON.stringify(tabs.map(t=>[t.v,t.pos]))}' data-left="${left}"`:''} style="${st}${extraCss||''}">${inner}</p>`,pbb:!!P.pbb,pb:inner.includes('fp-pb')};}
 function fpTblProps(C,t){const S=C.D.S;const tPr=fpK1(t,'tblPr');const ts=fpA(fpK1(tPr,'tblStyle'),'val')||S.defTbl;const chain=[...fpChain(S,S.defTbl).map(s=>s.tblPr),...(ts!==S.defTbl?fpChain(S,ts).map(s=>s.tblPr):[]),tPr];
@@ -11406,6 +11417,9 @@ async function fpRender(buf,onStep){const D=await fpOpen(buf);const G=D.G;const 
   const N=pages.length;const fill=(h,i)=>h.replace(/<span class="fp-fld" data-f="p">#<\/span>/g,String(i+1)).replace(/<span class="fp-fld" data-f="n">#<\/span>/g,String(N));
   const html=pages.map((p,i)=>`<div class="fp-page" style="width:${mm(G.w)};height:${mm(G.h)}"><div class="fp-hdr" style="top:${mm(G.hdr)};left:${mm(G.left)};width:${W}mm">${fill(hdrHtml,i)}</div><div class="fp-body" style="top:${top.toFixed(2)}mm;left:${mm(G.left)};width:${W}mm">${p.join('')}</div><div class="fp-ftr" style="bottom:${mm(G.ftr)};left:${mm(G.left)};width:${W}mm">${fill(ftrHtml,i)}</div></div>`);
   const F=document.createElement('div');F.style.cssText='position:absolute;left:-20000px;top:0;visibility:hidden';F.innerHTML=`<style>${FP_CSS}</style>`+html.join('');document.body.appendChild(F);await Promise.all([...F.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;})));fpTabs(F);
+  // keep floating logos / pictures inside their table cell (fonts differ between computers)
+  F.querySelectorAll('td .fp-anc').forEach(el=>{const td=el.closest('td');const r=el.getBoundingClientRect(),t=td.getBoundingClientRect();let dy=0,dx=0;if(r.bottom>t.bottom-1)dy=t.bottom-1-r.bottom;if(r.top+dy<t.top+1)dy=t.top+1-r.top;if(r.right>t.right-1)dx=t.right-1-r.right;if(r.left+dx<t.left+1)dx=t.left+1-r.left;
+    if(dx||dy){const mmPx=r.width/(parseFloat(el.style.width)||1);el.style.transform=`translate(${(dx/mmPx).toFixed(2)}mm,${(dy/mmPx).toFixed(2)}mm)`;}});
   const fin=[...F.querySelectorAll(':scope>.fp-page')].map(e=>e.outerHTML);F.remove();
   return {pages:fin,G,issues:[...D.issues]};}
 // ── UI
@@ -11441,7 +11455,7 @@ function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;d.s
     ${crmContentLocked(d)&&crmCanEdit(d)?'<p class="opr-help" style="margin:0 0 6px">The form content is locked after O&amp;M Lead approval — only the response boxes below can be filled.</p>':''}
     <div class="crq-l">Project</div>
     <div class="crq-rad">${Object.entries(P).map(([k,p])=>`<label class="${d.project===k?'on':''}"><input type="radio" name="crq-p" ${d.project===k?'checked':''} ${ce&&d.status==='Draft'?'':'disabled'} onchange="crmProjChange('${k}')"> ${crmE(p.short)}</label>`).join('')}
-      <span class="crq-no">CR No <input id="crm-no" value="${crmE(d.no)}" ${ce&&(isAdmin()||!pc.prefix||d.status==='Draft')?'':'disabled'} placeholder="${crmE(pc.prefix?pc.prefix+'0000':'Type the number')}" onchange="crmNoChange(this.value)"></span></div>
+      <span class="crq-no">CR No <b id="crm-nov">${crmE(d.no||'—')}</b>${opCanEnter()&&!d.del&&(isAdmin()||crmCanEdit(d)&&crmSt(d.status)==='Draft')?`<button type="button" class="crq-lnk2" onclick="crmNoEdit()">✎ Change</button>`:''}<em>${d.no&&pc.prefix&&d.no===crmNextNo(d.project)?'auto':''}</em></span></div>
     ${!pc.prefix?`<p class="opr-help" style="margin:4px 0 0">${crmE(pc.short)} numbering is not set — type the number from document control.</p>`:''}
     <label class="crq-l" for="crm-subject">CR Subject</label>
     <input class="crq-in" id="crm-subject" value="${crmE(d.f.subject)}" placeholder="Enter technical clarification subject" ${ce?'':'disabled'} oninput="crmSet('f.subject',this.value);crmQCard()">
@@ -11469,6 +11483,7 @@ function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;d.s
       <button type="button" class="crq-x" onclick="crmNeedTpl(()=>crmExportWord())"><img alt="" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 24\"><path d=\"M2 0h11l7 7v15a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z\" fill=\"#2B579A\"/><text x=\"10\" y=\"17\" font-size=\"9\" font-family=\"Arial\" font-weight=\"700\" fill=\"#fff\" text-anchor=\"middle\">W</text></svg>')}">Export Word (.docx)</button></div>
     ${crmRespBlock(d)}
     ${crmSigLine(d)}
+    ${crmCanDel(d)?`<div style="text-align:right;margin-top:10px"><button type="button" class="crq-del" onclick="crmDel()">Delete CR</button></div>`:''}
     ${nx.length?`<div class="crq-wf">${nx.map(a=>`<button type="button" class="dl-btn ${a.pri?'pri':''}" onclick="crmGo('${a.to}')">${a.l}</button>`).join('')}</div>`:''}
    </div></div>`;
   crmQCard();crmImgThumbs();}
@@ -11523,6 +11538,13 @@ function crmNeedTpl(go){if(crmCfg.template){go();return;}
   window._crmAfterTpl=go;dsModal('crm-tq','Upload the official CR form (once)',`<p style="margin-top:0">Choose the official form — <b>Clarification_Request_Form_V0_2.docx</b>. It is checked, kept in the site's private storage and used for every CR from now on.</p>
     <label class="opr-drop"><input type="file" accept=".docx" onchange="crmTplUp(this.files[0],window._crmAfterTpl);this.value=''"><b>Choose the form (.docx)</b><span>Only admins can replace it later (CR ▸ Settings)</span></label><p class="opr-help" id="crm-tpl-st"></p>`,'',620);}
 
+function crmNoEdit(){const d=crmDoc;const pc=crmCfg.projects[d.project]||{};const nx=crmNextNo(d.project);
+  dsModal('crm-ne','CR number',`<p class="opr-help" style="margin-top:0">The number is given automatically${pc.prefix?' (next free: <b>'+crmE(nx)+'</b>)':''}. Change it only if document control gave a different number.</p>
+   <label class="opr-f w"><span>CR No</span><input id="crm-ne-v" value="${crmE(d.no||'')}" placeholder="${crmE(pc.prefix?pc.prefix+'0000':'')}"></label>`,
+   `${pc.prefix?`<button class="btn" type="button" onclick="opEl('crm-ne-v').value='${crmE(nx)}'">Use next (${crmE(nx)})</button>`:''}<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmNoEditGo()">Save number</button>`,520);}
+async function crmNoEditGo(){const d=crmDoc;const before=d.no;crmNoChange(opEl('crm-ne-v').value);if(d.no===before&&opEl('crm-ne-v').value.trim().toUpperCase()!==before)return;opEl('crm-ne').classList.remove('show');
+  if(d.ver>0&&d.no!==before){if(await crmSaveDoc(d,'',{force:true}))await crmSyncMr(d);}crmDraw();}
+
 // ══ CR process (Clarification Request Workflow V0.2) and the official form read by its labels
 // O&M member fills the form → O&M Lead review (accepted / not accepted → filed) → SPV site engineer review → SPV Doc. Controller shares with EPC
 // → EPC response → O&M checks: acceptable → signed form to SPV Doc. Controller (forwarded to EPC, tracker updated) → Closed
@@ -11542,7 +11564,7 @@ function crmOverdue(r){return r.due&&r.due<crmToday()&&crmSt(r.status)==='With E
 async function crmSyncMr(d){const s=crmSt(d.status);if(!d.no||!['With EPC','EPC Response Received','Closed'].includes(s))return;const st=s==='Closed'?'Closed':s==='EPC Response Received'?'Under review':'Issued';
   const act={'With EPC':(d.rounds||[]).length?'Re-sent to EPC with O&M response (round '+((d.rounds||[]).length+1)+')':'Shared with EPC by SPV Doc. Controller','EPC Response Received':'EPC response received — O&M checking',Closed:'Accepted'+(d.resp.dec==='Accepted Subject To'?' subject to remarks':'')+' — signed form to SPV Doc. Controller'}[s]||'';
   const o={cr_no:d.no,issue_date:d.dates.submitted||d.f.date||null,subject:d.f.subject||null,status:st,closed_date:s==='Closed'?(d.dates.closed||crmToday()):null,action:act};
-  try{const ex=(crmMr||[]).find(c=>crmKey(c.cr_no)===crmKey(d.no));if(ex&&ex.status===o.status&&ex.action&&s!=='With EPC')delete o.action;if(ex)await sbFetch('qas2_mr_cr_cases?id=eq.'+ex.id,'PATCH',o);else await sbFetch('qas2_mr_cr_cases','POST',o);crmMr=((await sbFetch('qas2_mr_cr_cases?select=*&order=cr_no.asc'))||[]).filter(c=>c.status!=='Removed');}catch(e){console.warn('CR register sync',e);}}
+  try{const ex=(crmMr||[]).find(c=>crmKey(c.cr_no)===crmKey(d.no))||(d.noPrev&&(crmMr||[]).find(c=>crmKey(c.cr_no)===crmKey(d.noPrev)));if(ex&&ex.status===o.status&&ex.action&&s!=='With EPC')delete o.action;if(ex)await sbFetch('qas2_mr_cr_cases?id=eq.'+ex.id,'PATCH',o);else await sbFetch('qas2_mr_cr_cases','POST',o);crmMr=((await sbFetch('qas2_mr_cr_cases?select=*&order=cr_no.asc'))||[]).filter(c=>c.status!=='Removed');}catch(e){console.warn('CR register sync',e);}}
 function crmRows(){const live=(crmIdx||[]).filter(r=>!r.del).map(r=>Object.assign({},r,{status:crmSt(r.status),project:crmPj(r.project)}));const have=new Set(live.map(r=>crmKey(r.no)).filter(Boolean));
   const old=(crmMr||[]).filter(c=>!have.has(crmKey(c.cr_no))).map(c=>({k:'',mr:c.id,no:c.cr_no,project:crmProjOf(c.cr_no)||(/ta2|taiba|t2\b/i.test(c.cr_no)?'B':'Q2'),subject:c.subject||'',status:c.status==='Issued'?'With EPC':c.status==='Under review'?'EPC Response Received':c.status,date:c.issue_date||'',submitted:c.issue_date||'',closed:c.closed_date||'',rev:'',legacy:1,action:c.action||''}));
   return live.concat(old);}
@@ -11702,8 +11724,23 @@ function crmSigPad(onDone,title){dsModal('crm-sp',title||'My signature',`<p clas
   const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];};
   c.addEventListener('pointerdown',e=>{on=true;last=pt(e);c.setPointerCapture(e.pointerId);});c.addEventListener('pointermove',e=>{if(!on)return;const p=pt(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;c._ink=true;});c.addEventListener('pointerup',()=>on=false);}
 function crmSpClear(){const c=opEl('crm-spc');c.getContext('2d').clearRect(0,0,c.width,c.height);c._ink=false;}
-function crmSpFile(f){if(!f)return;const im=new Image();im.onload=()=>{const c=opEl('crm-spc'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/im.width,c.height/im.height);g.drawImage(im,(c.width-im.width*k)/2,(c.height-im.height*k)/2,im.width*k,im.height*k);
-  const D=g.getImageData(0,0,c.width,c.height),a=D.data;for(let i=0;i<a.length;i+=4){if(a[i]>200&&a[i+1]>200&&a[i+2]>200)a[i+3]=0;}g.putImageData(D,0,0);c._ink=true;};im.src=URL.createObjectURL(f);}
+// photo of a signature on paper → only the ink is kept: the paper colour is measured locally (shadows, uneven light), everything lighter than the ink becomes transparent
+function crmSpFile(f){if(!f)return;const im=new Image();im.onload=()=>{const c=opEl('crm-spc'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+  const k=Math.min(c.width/im.width,c.height/im.height)*0.96,w=Math.round(im.width*k),h=Math.round(im.height*k),x0=Math.round((c.width-w)/2),y0=Math.round((c.height-h)/2);
+  const t=document.createElement('canvas');t.width=w;t.height=h;const tg=t.getContext('2d',{willReadFrequently:true});tg.drawImage(im,0,0,w,h);const D=tg.getImageData(0,0,w,h),a=D.data;
+  const L=new Float32Array(w*h);for(let i=0;i<w*h;i++)L[i]=0.299*a[i*4]+0.587*a[i*4+1]+0.114*a[i*4+2];
+  // local paper brightness: 90th percentile in 24 px tiles, then smoothed
+  const T=24,tw=Math.ceil(w/T),th=Math.ceil(h/T),bg=new Float32Array(tw*th);
+  for(let ty=0;ty<th;ty++)for(let tx=0;tx<tw;tx++){const v=[];for(let y=ty*T;y<Math.min(h,ty*T+T);y++)for(let x=tx*T;x<Math.min(w,tx*T+T);x++)v.push(L[y*w+x]);v.sort((p,q)=>p-q);bg[ty*tw+tx]=v[Math.floor(v.length*0.9)]||255;}
+  const bgAt=(x,y)=>{const fx=Math.min(tw-1,Math.max(0,x/T-0.5)),fy=Math.min(th-1,Math.max(0,y/T-0.5));const ix=Math.floor(fx),iy=Math.floor(fy),jx=Math.min(tw-1,ix+1),jy=Math.min(th-1,iy+1),dx=fx-ix,dy=fy-iy;
+    return bg[iy*tw+ix]*(1-dx)*(1-dy)+bg[iy*tw+jx]*dx*(1-dy)+bg[jy*tw+ix]*(1-dx)*dy+bg[jy*tw+jx]*dx*dy;};
+  // contrast of ink against paper; keep the ink colour, darker = more opaque
+  let inkL=255;for(let i=0;i<w*h;i++)if(L[i]<inkL)inkL=L[i];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,b=bgAt(x,y),d=b-L[i],span=Math.max(40,(b-inkL)*0.55);let al=(d-14)/span;al=al<=0?0:al>=1?1:al;
+    if(al===0){a[i*4+3]=0;continue;}const s=Math.max(0,Math.min(1,(L[i]-inkL)/Math.max(1,b-inkL)));for(let ch=0;ch<3;ch++)a[i*4+ch]=Math.round(a[i*4+ch]*(1-0.6*(1-s))*0.85);a[i*4+3]=Math.round(255*Math.pow(al,0.8));}
+  // drop isolated specks
+  const A=new Uint8Array(w*h);for(let i=0;i<w*h;i++)A[i]=a[i*4+3]>40?1:0;for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!A[i])continue;let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)n+=A[i+dy*w+dx];if(n<=2)a[i*4+3]=0;}
+  tg.putImageData(D,0,0);g.drawImage(t,x0,y0);c._ink=true;const st=opEl('crm-sp-st');if(st)st.textContent='Background removed — check it, then Save.';};im.src=URL.createObjectURL(f);}
 async function crmSpSave(){const c=opEl('crm-spc');if(!c._ink){showToast('Sign first, or upload a picture','error');return;}
   const g=c.getContext('2d'),D=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(D[(y*c.width+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   if(x1<=x0){showToast('Sign first','error');return;}const pad=8;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(c.width,x1+pad);y1=Math.min(c.height,y1+pad);

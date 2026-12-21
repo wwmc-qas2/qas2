@@ -8900,7 +8900,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1700';
+const APP_BUILD='20261221-1730';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -11829,6 +11829,11 @@ async function crmVapidMake(){if(!isAdmin())return;if(crmCfg.vapid&&!confirm('Ma
     navPop=true;try{if(st.t==='cr'&&getActiveTabState()==='cr'&&!st.ed&&typeof crmPage!=='undefined'&&crmPage==='ed'){if(crmDirty&&crmCanEdit(crmDoc)&&!confirm('Leave this CR without saving? (A copy stays on this device.)')){navPop=false;history.pushState(cur(),'');return;}crmPage='dash';crmDoc=null;crmDash();}
       else if(st.t!==getActiveTabState())switchTab(st.t);}finally{navPop=false;}});
 })();
+// drop-down menus (+ New CR, Output, …): open towards the side that has room, never cut off by the card edge
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains('opr-menu')||!d.open)return;const m=d.querySelector(':scope>div');if(!m)return;
+  m.style.left='';m.style.right='';m.style.maxWidth='';const vw=document.documentElement.clientWidth;const box=d.closest('.opr-hd,.dl-card,.crq-card,.view');const lim=box?box.getBoundingClientRect():{left:0,right:vw};const L=Math.max(8,lim.left+4),Rr=Math.min(vw-8,lim.right-4);m.style.maxWidth=(Rr-L)+'px';
+  let r=m.getBoundingClientRect();if(r.left<L){m.style.right='auto';m.style.left='0';r=m.getBoundingClientRect();if(r.right>Rr)m.style.left=(L-d.getBoundingClientRect().left)+'px';}
+  else if(r.right>Rr){m.style.left='auto';m.style.right='0';}},true);
 
 (function(){const st=document.createElement('style');st.id='crm-pv-css';st.textContent=CRM_PV_CSS;document.head.appendChild(st);})();
 const NAV_SEC={cr:'cr',ops:'op',dashboard:'dash',new:'pl',register:'pl',approvals:'pl','dailyreport-new':'dr','dailyreport-register':'dr',docs:'lib',om:'lib',users:'adm',monthly:'mr'};

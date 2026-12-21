@@ -8894,7 +8894,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1420';
+const APP_BUILD='20261221-1430';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -11205,12 +11205,12 @@ async function crmSetSave(){const C=JSON.parse(JSON.stringify(crmCfg));Object.ke
   const ps=Object.values(C.projects).map(p=>crmKey(p.prefix)).filter(Boolean);if(ps.some((p,i)=>ps.some((q,j)=>i!==j&&(p.startsWith(q)||q.startsWith(p))))){showToast('The two projects need different prefixes','error');return;}
   C.clauses=(await pidGetSet('crm_cfg')||{}).clauses||C.clauses;C.fileName=opEl('crs-fn').value.trim()||'{no}';if(!/\{no\}/.test(C.fileName)){showToast('The file name must contain {no}','error');return;}C.ai=opEl('crs-ai').checked;
   const cur=await pidGetSet('crm_cfg');C.template=(cur&&cur.template)||C.template;C.tplHist=(cur&&cur.tplHist)||C.tplHist||[];await pidPutSet('crm_cfg',C);crmCfg=C;opEl('crm-set').classList.remove('show');showToast('Settings saved','success');crmDash();}
-async function crmTplUp(f){const st=opEl('crm-tpl-st');if(!f||!isAdmin())return;if(!/\.docx$/i.test(f.name)){st.textContent='Choose a .docx file';return;}st.textContent='Checking the form…';
+async function crmTplUp(f,after){const st=opEl('crm-tpl-st')||{style:{}};if(!f||!isAdmin())return;if(!/\.docx$/i.test(f.name)){st.textContent='Choose a .docx file';return;}st.textContent='Checking the form…';
   try{const buf=await f.arrayBuffer();const files=await crmUnzip(buf);const P=crmTplParse(files);if(P.probs.length)throw new Error('This is not the CR form: '+P.probs.join('; '));
     if(crmCfg.template&&!confirm('Replace the master CR template with '+f.name+'?\n\nThe current master is kept and can be downloaded from the list of earlier templates. Exports made from now on use the new one.')){st.textContent='';return;}
     st.textContent='Uploading…';const ref=await sbUploadBlob(FILES_BUCKET,`crm/template/${sbNewName('')}/${sbSafeName(f.name)}`,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
     const C=(await pidGetSet('crm_cfg'))||JSON.parse(JSON.stringify(crmCfg));C.projects=C.projects||crmCfg.projects;C.tplHist=(C.tplHist||[]).concat(C.template?[C.template]:[]);C.template={ref,name:f.name,at:crmNow(),by:currentUser?.name||'',size:f.size};await pidPutSet('crm_cfg',C);await crmLoadCfg(true);crmTpl=null;
-    st.textContent='';showToast('Template saved','success');crmSetOpen();}catch(e){st.textContent=e.message;st.style.color='#B91C1C';}}
+    st.textContent='';showToast('Template saved','success');if(after){opEl('crm-tq')?.classList.remove('show');crmDraw();after();}else crmSetOpen();}catch(e){st.textContent=e.message;st.style.color='#B91C1C';}}
 async function crmAiTest(){const s=opEl('crm-ai-st');s.textContent='Testing…';try{const j=await crmAiCall({action:'Correct Grammar',text:'This valve are closed during normal operation.',context:{}});s.textContent='Working ✓ — “'+(j.text||'').slice(0,80)+'”';s.style.color='#15803D';}catch(e){s.textContent=e.message;s.style.color='#B91C1C';}}
 // ── register to Excel
 async function crmXlsx(){let EX;try{EX=await loadLib('excel');}catch(e){showToast('Excel library could not be loaded','error');return;}const R=crmFiltered();const P=crmCfg.projects;
@@ -11455,10 +11455,9 @@ function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;d.s
     ${L.length?`<div class="crq-imgs">${L.map(im=>`<div class="crq-im"><img data-ref="${crmE(im.ann||im.ref)}" alt=""><b>${crmE(crmFigLab(im))}</b><input value="${crmE(im.cap||'')}" placeholder="Caption" ${ce?'':'disabled'} oninput="crmImgSet('${im.id}','cap',this.value)">${ce?`<span><button type="button" onclick="crmImgEdit('${im.id}')" title="Mark up">✎</button><button type="button" onclick="crmImgDel('${im.id}')" title="Remove">✕</button></span>`:''}</div>`).join('')}</div>`:''}
     <div class="crq-card2"><div class="crq-c2h"><span>${tpl?'Locked':'Not uploaded'}</span><b>Official CR Template ${tpl?'🔒':''}</b></div><div id="crq-c2"></div>
       ${tpl?`<button type="button" class="crm-bk" style="margin-top:6px" onclick="crmExportPdf()">Preview pages</button>`:''}</div>
-    <div class="crq-ex"><button type="button" class="crq-x" ${tpl?'':'disabled'} onclick="crmExportPdf()"><img alt="" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 24\"><path d=\"M2 0h11l7 7v15a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z\" fill=\"#E5322D\"/><text x=\"10\" y=\"17\" font-size=\"6.5\" font-family=\"Arial\" font-weight=\"700\" fill=\"#fff\" text-anchor=\"middle\">PDF</text></svg>')}">Export PDF</button>
+    <div class="crq-ex"><button type="button" class="crq-x" onclick="crmNeedTpl(crmExportPdf)"><img alt="" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 24\"><path d=\"M2 0h11l7 7v15a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z\" fill=\"#E5322D\"/><text x=\"10\" y=\"17\" font-size=\"6.5\" font-family=\"Arial\" font-weight=\"700\" fill=\"#fff\" text-anchor=\"middle\">PDF</text></svg>')}">Export PDF</button>
       ${opCanEnter()&&crmCanEdit(d)?`<button type="button" class="dl-btn" onclick="crmSave()">Save draft</button>`:''}
-      <button type="button" class="crq-x" ${tpl?'':'disabled'} onclick="crmExportWord()"><img alt="" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 24\"><path d=\"M2 0h11l7 7v15a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z\" fill=\"#2B579A\"/><text x=\"10\" y=\"17\" font-size=\"9\" font-family=\"Arial\" font-weight=\"700\" fill=\"#fff\" text-anchor=\"middle\">W</text></svg>')}">Export Word (.docx)</button></div>
-    ${tpl?'':`<p class="opr-help" style="text-align:center">Export needs the official template — ${isAdmin()?'upload it in CR Settings':'ask an admin to upload it in CR Settings'}.</p>`}
+      <button type="button" class="crq-x" onclick="crmNeedTpl(()=>crmExportWord())"><img alt="" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 24\"><path d=\"M2 0h11l7 7v15a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z\" fill=\"#2B579A\"/><text x=\"10\" y=\"17\" font-size=\"9\" font-family=\"Arial\" font-weight=\"700\" fill=\"#fff\" text-anchor=\"middle\">W</text></svg>')}">Export Word (.docx)</button></div>
     ${crmRespBlock(d)}
     ${crmSigLine(d)}
     ${nx.length?`<div class="crq-wf">${nx.map(a=>`<button type="button" class="dl-btn ${a.pri?'pri':''}" onclick="crmGo('${a.to}')">${a.l}</button>`).join('')}</div>`:''}
@@ -11507,6 +11506,12 @@ async function crmClAdd(){const doc=opEl('crq-cl-d').value,no=opEl('crq-cl-n').v
   const C=(await pidGetSet('crm_cfg'))||{};const list=(C.clauses&&C.clauses.length?C.clauses:CRM_CL_SEED.map(c=>Object.assign({id:'s'+c.doc+c.no},c)));let c=list.find(x=>!x.del&&x.doc===doc&&String(x.no)===no);
   if(!c){c={id:crmUid(),doc,no,title,by:currentUser?.name||'',at:crmNow()};list.push(c);C.clauses=list;try{await pidPutSet('crm_cfg',Object.assign(C,{projects:C.projects||crmCfg.projects}));}catch(e){showToast('Could not save the clause: '+e.message,'error');return;}}
   crmCfg.clauses=list;crmClSel(crmDoc);if(!crmDoc.clauses.includes(c.id))crmDoc.clauses.push(c.id);crmClSync();crmDraw();showToast(crmClTxt(c)+' added','success');}
+
+// export without a template yet: the admin uploads the official form once, right here, then the export continues
+function crmNeedTpl(go){if(crmCfg.template){go();return;}
+  if(!isAdmin()){dsModal('crm-tq','Official CR form needed','<p>The official CR form (Word) has not been uploaded to the site yet, so the CR cannot be exported. Ask an admin to upload it once — after that every CR exports in that form.</p>','',520);return;}
+  window._crmAfterTpl=go;dsModal('crm-tq','Upload the official CR form (once)',`<p style="margin-top:0">Choose the official form — <b>Clarification_Request_Form_V0_2.docx</b>. It is checked, kept in the site's private storage and used for every CR from now on.</p>
+    <label class="opr-drop"><input type="file" accept=".docx" onchange="crmTplUp(this.files[0],window._crmAfterTpl);this.value=''"><b>Choose the form (.docx)</b><span>Only admins can replace it later (CR ▸ Settings)</span></label><p class="opr-help" id="crm-tpl-st"></p>`,'',620);}
 
 // ══ CR process (Clarification Request Workflow V0.2) and the official form read by its labels
 // O&M member fills the form → O&M Lead review (accepted / not accepted → filed) → SPV site engineer review → SPV Doc. Controller shares with EPC

@@ -8900,7 +8900,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1910';
+const APP_BUILD='20261221-1920';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -11421,6 +11421,13 @@ async function fpRender(buf,onStep){const D=await fpOpen(buf);const G=D.G;const 
   F.querySelectorAll('td .fp-pic:not(.fp-anc)').forEach(el=>{const td=el.closest('td');const cs=getComputedStyle(td);const avail=td.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);const r=el.getBoundingClientRect();if(r.width>avail+0.5&&avail>10){const k=avail/r.width;
     const w=parseFloat(el.style.width),h=parseFloat(el.style.height);const inner=document.createElement('span');inner.style.cssText=`position:absolute;left:0;top:0;width:${w}mm;height:${h}mm;transform:scale(${k.toFixed(4)});transform-origin:0 0`;while(el.firstChild)inner.appendChild(el.firstChild);el.appendChild(inner);el.style.width=(w*k).toFixed(2)+'mm';el.style.height=(h*k).toFixed(2)+'mm';}
     const r2=el.getBoundingClientRect(),t=td.getBoundingClientRect();if(r2.left<t.left+parseFloat(cs.paddingLeft)-0.5){el.style.marginLeft=((t.left+parseFloat(cs.paddingLeft)-r2.left)/(r2.width/parseFloat(el.style.width)))+'mm';}});
+  // page header: each logo sits in the middle of its cell, on top of (and hiding) the text label behind it
+  F.querySelectorAll('.fp-hdr td').forEach(td=>{const pics=[...td.querySelectorAll('.fp-pic')];if(!pics.length)return;td.style.position='relative';
+    const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2mm;z-index:3;pointer-events:none';
+    pics.forEach(el=>{el.classList.remove('fp-anc');el.style.position='relative';el.style.left='0';el.style.top='0';el.style.transform='';el.style.margin='0';el.style.background='#fff';el.style.flex='none';box.appendChild(el);});
+    td.querySelectorAll('p').forEach(p=>{p.style.visibility='hidden';});td.appendChild(box);
+    const cw=td.clientWidth-4,ch=td.clientHeight-4;pics.forEach(el=>{const w=parseFloat(el.style.width),h=parseFloat(el.style.height),r=el.getBoundingClientRect();const k=Math.min(1,cw/r.width,ch/r.height);
+      if(k<0.999){const inner=document.createElement('span');inner.style.cssText=`position:absolute;left:0;top:0;width:${w}mm;height:${h}mm;transform:scale(${k.toFixed(4)});transform-origin:0 0`;while(el.firstChild)inner.appendChild(el.firstChild);el.appendChild(inner);el.style.width=(w*k).toFixed(2)+'mm';el.style.height=(h*k).toFixed(2)+'mm';}});});
   // keep floating logos / pictures inside their table cell (fonts differ between computers)
   F.querySelectorAll('td .fp-anc').forEach(el=>{const td=el.closest('td');const r=el.getBoundingClientRect(),t=td.getBoundingClientRect();let dy=0,dx=0;if(r.bottom>t.bottom-1)dy=t.bottom-1-r.bottom;if(r.top+dy<t.top+1)dy=t.top+1-r.top;if(r.right>t.right-1)dx=t.right-1-r.right;if(r.left+dx<t.left+1)dx=t.left+1-r.left;
     if(dx||dy){const mmPx=r.width/(parseFloat(el.style.width)||1);el.style.transform=`translate(${(dx/mmPx).toFixed(2)}mm,${(dy/mmPx).toFixed(2)}mm)`;}});

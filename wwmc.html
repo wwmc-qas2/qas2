@@ -546,6 +546,11 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .crq-ch{display:inline-flex;align-items:center;gap:6px;border:1px solid #CBD5E1;border-radius:999px;padding:6px 12px;font-size:13.5px;cursor:pointer;background:#fff;user-select:none}.crq-ch input{display:none}.crq-ch.on{background:#0F1E36;border-color:#0F1E36;color:#fff}.crq-ch em{font-style:normal;font-size:12px;opacity:.75}
 .crq-cln{margin-top:8px}.crq-cln summary{font-size:13px;color:#1F3864;cursor:pointer}.crq-cla{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.crq-cla select,.crq-cla input{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid #CBD5E1;border-radius:8px}.crq-cla #crq-cl-t{flex:1;min-width:160px}
 @media (max-width:600px){.crq-clg>span{width:100%}}
+.crq-pls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.crq-pl{display:inline-flex;align-items:center;gap:6px;border:1px solid #CBD5E1;border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;background:#fff}.crq-pl b{color:#0F1E36}.crq-pl small{color:#64748B}.crq-pl button{border:0;background:#F1F5F9;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:11px}
+.crq-plbtn{font:inherit;font-size:13px;color:#1F3864;background:#fff;border:1px dashed #CBD5E1;border-radius:999px;padding:6px 14px;cursor:pointer}.crq-plbtn:hover{background:#F8FAFC}
+.cpl-list{max-height:52vh;overflow:auto;border:1px solid #E2E8F0;border-radius:10px;margin-top:8px}.cpl-row{display:grid;grid-template-columns:24px 110px 1fr 90px;gap:8px;align-items:start;padding:8px 10px;border-bottom:1px solid #F1F5F9;font-size:13px;cursor:pointer}.cpl-row:hover{background:#F8FAFC}.cpl-row small{display:block;color:#64748B}.cpl-row .st{font-size:11.5px;font-weight:700}
+.tk-cr{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#EAF2F7;font-size:13px;color:#16465F;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tk-cr a{font-weight:700;color:#1F3864;cursor:pointer}
+@media (max-width:600px){.cpl-row{grid-template-columns:24px 1fr}.cpl-row .st,.cpl-row>span:nth-child(2){grid-column:2}}
 .opr-pad{padding:14px 16px}.opr-h{margin:0 0 10px;font-size:15px;color:#0F1E36}.opr-h small{font-weight:500;color:#64748B}.opr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}.opr-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569;font-weight:600}.opr-f.w{grid-column:1/-1}.opr-f em{font-weight:400;font-style:normal;color:#94A3B8}
 .opr-f input,.opr-f select,.opr-f textarea{font:inherit;font-size:13.5px;font-weight:400;color:#0F1E36;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box}.opr-f :disabled{background:#F8FAFC;color:#475569}
 .opr-sv{display:flex;justify-content:flex-end;margin-top:12px}.opr-m{border-collapse:collapse;width:100%;font-size:12.5px}.opr-m th,.opr-m td{border:1px solid #E2E8F0;padding:7px 8px;text-align:center}.opr-m thead th{background:#F8FAFC;font-size:11px;color:#475569}.opr-m tbody th{background:#F8FAFC;width:70px;color:#0F1E36;font-weight:700;font-size:12.5px}
@@ -3455,6 +3460,7 @@ async function showDetail(id){
     <div style="margin-bottom:14px"><div class="detail-label" style="margin-bottom:5px">Required Corrective Action</div>
       <div style="font-size:13px;line-height:1.6;background:#F9F9F9;padding:11px;border-radius:6px;border:1px solid #eee">${ticket.action||'–'}</div></div>
     ${imgs}
+    <div id="tk-cr" class="tk-cr"><span>Clarification:</span> …</div>
     <div id="tk-log" class="tk-log"><div class="tk-empty">Loading follow-up log…</div></div>
     <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
       <button class="btn whatsapp" onclick="sendWhatsApp(${JSON.stringify(ticket).replace(/'/g,'\\&apos;')})">WA</button>
@@ -3466,6 +3472,7 @@ async function showDetail(id){
   document.getElementById('modal-bg').classList.add('show');
    if(ticket.kks)pidKksLinks(ticket.kks).then(ks=>{const el=document.getElementById('tk-pid');if(el&&ks.length)el.innerHTML=ks.map(k=>`<button type="button" class="pid-lnk" onclick="pidFindAsk('${k}')" title="Open ${k} on the P&ID">P&amp;ID ↗ ${k}</button>`).join(' ');}).catch(()=>{});
   tkLoadLog(ticket);
+  if(typeof crmTicketBox==='function')crmTicketBox(ticket);
 }
 
 function closeModal(){document.getElementById('modal-bg').classList.remove('show');}
@@ -8885,7 +8892,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1415';
+const APP_BUILD='20261221-1530';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10647,7 +10654,7 @@ function crmNewDoc(project){return {k:'D-'+crmUid(),no:'',project:project||'Q2',
   f:{date:crmToday(),subject:'',discipline:'',system:'',equipment:'',kks:'',location:'',originator:currentUser?.name||'',dept:'Operations',contractor:'',oem:'',priority:'Medium',due:'',refdoc:'',refdwg:'',refrev:''},
   spec:{sfr:false,ppa:false,om:false},clause:'',dwg:'',sec:{},heads:true,listRefs:true,imgs:[],refs:[],sign:{orig:{name:currentUser?.name||'',date:''},sup:{name:'',date:''},spv:{name:'',date:''}},
   resp:{epc:'',epcName:'',epcDate:'',oem:'',evalTxt:'',dec:'',remarks:'',omName:'',omDate:'',follow:'',closeTxt:'',closeDate:''},dates:{},revs:[],files:{},log:[]};}
-function crmIdxRow(d){return {k:d.k,no:d.no,project:d.project,subject:d.f.subject,discipline:d.f.discipline,system:d.f.system,equipment:d.f.equipment,kks:d.f.kks,priority:d.f.priority,originator:d.f.originator,status:d.status,rev:d.rev,date:d.f.date,due:d.f.due,submitted:d.dates.submitted||'',responded:d.dates.responded||'',closed:d.dates.closed||'',resp:d.resp.omName||d.f.dept||'',upd:d.upd,word:!!(d.files&&d.files[d.rev]&&d.files[d.rev].docx),del:d.del||null};}
+function crmIdxRow(d){return {k:d.k,no:d.no,project:d.project,subject:d.f.subject,discipline:d.f.discipline,system:d.f.system,equipment:d.f.equipment,kks:d.f.kks,priority:d.f.priority,originator:d.f.originator,status:d.status,rev:d.rev,date:d.f.date,due:d.f.due,submitted:d.dates.submitted||'',responded:d.dates.responded||'',closed:d.dates.closed||'',resp:d.resp.omName||d.f.dept||'',pl:(d.pl||[]).map(x=>x.no),upd:d.upd,word:!!(d.files&&d.files[d.rev]&&d.files[d.rev].docx),del:d.del||null};}
 function crmLog(d,what){d.log=(d.log||[]).concat([{at:crmNow(),by:currentUser?.name||'',what}]).slice(-500);}
 // duplicate numbers: the CR index and the monthly-report register together
 function crmNoTaken(no,selfK,linkMr){const k=crmKey(no);if(!k)return false;return (crmIdx||[]).some(r=>!r.del&&r.k!==selfK&&crmKey(r.no)===k)||!linkMr&&(crmMr||[]).some(c=>crmKey(c.cr_no)===k&&!(crmIdx||[]).some(r=>r.k===selfK&&crmKey(r.no)===k));}
@@ -10723,6 +10730,7 @@ function crmRefLine(r,i){return `${i+1}. ${[r.type,[r.no,r.rev?'Rev. '+r.rev:'']
 function crmNumberImgs(d){const L=(d.imgs||[]).filter(i=>!i.del);let n=0;L.forEach(i=>{i._n=++n;});return L;}
 function crmBodyXml(d,emb){const L=crmNumberImgs(d);let x='';const at=k=>crmImgXml(crmImgRows(L.filter(i=>(i.after||'end')===k)),emb);
   CRM_SEC.forEach(([k,t])=>{const v=(d.sec||{})[k];if(v&&v.trim()){if(t&&d.heads!==false)x+=crmSecHead(t);x+=crmBlocksXml(crmBlocks(v));}x+=at(k);});
+  if((d.pl||[]).length&&d.plOnForm!==false)x+=crmP(crmRuns('**Related punch items:** '+d.pl.map(p=>p.no).join(', ')));
   const R=(d.refs||[]).filter(r=>!r.del);if(R.length&&d.listRefs!==false){x+=crmSecHead('References');x+=crmBlocksXml(R.map((r,i)=>({t:'p',s:crmRefLine(r,i)})));}
   x+=at('end');if(!x)x=crmP('');return x;}
 
@@ -11410,6 +11418,7 @@ function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;d.s
     <div class="crq-l">Clause / Article <span class="crq-opt">optional — tick one or more</span></div><div id="crq-cl">${crmClauseHtml(d,ce)}</div>
     <label class="crq-l" for="crm-s-free">O&amp;M Clarification (technical content)</label>
     <textarea class="crq-ta" id="crm-s-free" rows="9" placeholder="Enter or paste technical content…" ${ce?'':'disabled'} oninput="crmSet('sec.free',this.value);crmQCard()">${crmE(d.sec.free||'')}</textarea>
+    <div class="crq-l">Punch items <span class="crq-opt">optional</span></div><div id="crq-pl">${crmPlHtml(d,ce)}</div>
     ${more?`<p class="opr-help" style="margin:4px 0 0">+ ${more} more section${more>1?'s':''} from an imported file (printed after this text).</p>`:''}
     ${ce?`<div class="crq-btns">
       <label class="crq-b"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onchange="crmImgAdd(this.files,'half');this.value=''"><i>🖼️</i>Add Images</label>
@@ -11525,7 +11534,7 @@ async function crmGo(to){const d=crmDoc;const from=crmSt(d.status);const me=curr
   if(to==='EPC Response Received'){d.dates.responded=d.resp.epcDate||t;if(!d.resp.epcDate)d.resp.epcDate=t;if((d.rounds||[]).length){d.resp.dec='';d.resp.remarks='';d.resp.omName='';d.resp.omDate='';}}
   if(to==='Closed'){d.resp.omName=d.resp.omName||me;d.resp.omDate=d.resp.omDate||t;d.dates.closed=t;d.resp.closeDate=t;}
   if(to==='SPV Review'&&from==='EPC Response Received'){d.resp.omName=d.resp.omName||me;d.resp.omDate=t;}
-  d.status=to;if(await crmSaveDoc(d,from+' → '+to+(note?' — '+note:'')))showToast((d.no||'CR')+': '+to,'success');else d.status=from;crmDraw();}
+  d.status=to;if(await crmSaveDoc(d,from+' → '+to+(note?' — '+note:''))){showToast((d.no||'CR')+': '+to,'success');crmPlNotify(d,{'O&M Lead Review':'sent to O&M Lead','SPV Review':from==='EPC Response Received'?'EPC answer not acceptable — O&M response sent back through SPV':'approved by O&M Lead, with SPV','With EPC':'shared with EPC','EPC Response Received':'EPC response received','Closed':'closed — '+(d.resp.dec||'Accepted')+'. Check whether this punch item can now be closed.','Not Accepted':'not accepted by O&M Lead'}[to]||to);}else d.status=from;crmDraw();}
 // ── the official form, found by its labels (works for WQA2-CR-1001 and Clarification Request Form V0.2)
 function crmNorm(s){return String(s||'').replace(/\s+/g,' ').trim();}
 function crmForm(files){const g=n=>files.find(f=>f.name===n);const dx=g('word/document.xml');if(!dx)throw new Error('word/document.xml is missing');
@@ -11585,6 +11594,7 @@ async function crmParseCR(buf){const files=await crmUnzip(buf);const F=crmForm(f
       if(!t)return;if(/^O&M\s*Clarification\s*:?\s*$/i.test(t))return;
       const sz=p.getElementsByTagNameNS(CRM_W,'sz')[0];if(pendingImg&&!pendingImg.cap&&sz&&+(sz.getAttribute('w:val'))<=18){pendingImg.cap=t;pendingImg=null;return;}pendingImg=null;
       out.push(t.replace(/^O&M\s*Clarification\s*:\s*/i,''));});});
+  const pli=out.findIndex(t=>/^Related punch items\s*:/i.test(t));if(pli>=0){d.pl=out[pli].replace(/^Related punch items\s*:\s*/i,'').split(/[,;]\s*/).map(s=>s.trim()).filter(Boolean).map(no=>({no}));out.splice(pli,1);}
   d.sec.free=out.join('\n\n');
   d.sign.orig={name:after(F.orig,/^\s*Originator\s*:?/i),date:pd(txt(F.origD))};d.sign.sup={name:after(F.sup,/^\s*Supervisor\s*:?/i),date:pd(txt(F.supD))};d.sign.spv={name:after(F.spv,/^\s*SPV\s*Reviewer\s*:?/i),date:pd(txt(F.spvD))};
   d.resp.epc=F.epcBox?lines(F.epcBox).join('\n').trim():lines(F.epc).join('\n').replace(/^\s*EPC\s*Response\s*:?\s*/i,'').trim();d.resp.epcName=after(F.epcPos,/^\s*Position\s*and\s*Name\s*:?/i);d.resp.epcDate=pd(txt(F.epcD));
@@ -11593,6 +11603,46 @@ async function crmParseCR(buf){const files=await crmUnzip(buf);const F=crmForm(f
   const ft=files.find(f=>/^word\/footer\d*\.xml$/.test(f.name));const rv=ft&&td.decode(ft.data).match(/>\s*Rev\s*(\d+)\s*</);d.rev=rv?+rv[1]:0;
   d.status=['Accepted','Accepted Subject To'].includes(d.resp.dec)?'Closed':d.resp.dec==='Rejected'?'SPV Review':d.resp.epc?'EPC Response Received':d.f.date?'With EPC':'Draft';if(d.status!=='Draft')d.dates.submitted=d.f.date;
   return {d,pics};}
+
+// ── Punch List ↔ CR: raise a CR from a punch item, link several items to one CR, show the CR on the item, log every CR step on the item
+function crmPlHtml(d,ce){const L=d.pl||[];
+  return `<div class="crq-pls">${L.map((p,i)=>`<span class="crq-pl"><b>${crmE(p.no)}</b>${p.sys?`<small>${crmE(p.sys)}</small>`:''}${ce?`<button type="button" title="Unlink" onclick="crmPlDel(${i})">✕</button>`:''}</span>`).join('')}
+    ${ce?`<button type="button" class="crq-plbtn" onclick="crmPlPick()">+ Link punch items</button>`:''}</div>
+    ${L.length?`<label class="crm-ck" style="margin-top:6px"><input type="checkbox" ${d.plOnForm!==false?'checked':''} ${ce?'':'disabled'} onchange="crmDoc.plOnForm=this.checked;crmTouched()"> Show “Related punch items: ${crmE(L.map(p=>p.no).join(', '))}” on the form</label>`:''}`;}
+function crmPlDel(i){const d=crmDoc;const p=d.pl[i];if(!p||!confirm('Unlink '+p.no+' from this CR?'))return;d.pl.splice(i,1);crmLog(d,'Punch item '+p.no+' unlinked');crmTouched();if(p.id&&d.no)crmPlPost(p.id,'Unlinked from CR '+d.no);crmDraw();}
+let crmPlT=[],crmPlSel=new Set();
+async function crmPlPick(){dsModal('crm-pl','Link punch items',`<input id="cpl-q" class="crq-in sq" placeholder="Search number, system, KKS or description" oninput="crmPlList()"><label class="crm-ck" style="margin-top:8px"><input type="checkbox" id="cpl-open" checked onchange="crmPlList()"> Open items only</label><div class="cpl-list" id="cpl-l"><p class="opr-help" style="padding:10px">Loading punch items…</p></div>`,
+  `<span class="opr-help" id="cpl-n"></span><span style="flex:1"></span><button class="btn primary" type="button" onclick="crmPlLink()">Link selected</button>`,820);
+  crmPlSel=new Set((crmDoc.pl||[]).map(p=>String(p.no)));try{crmPlT=(await fetchAllTickets(true))||[];}catch(e){opEl('cpl-l').innerHTML='<p class="opr-imp-w" style="padding:10px">Could not load the punch list: '+crmE(e.message)+'</p>';return;}crmPlList();}
+function crmPlList(){const q=(opEl('cpl-q')?.value||'').toLowerCase().trim();const op=opEl('cpl-open')?.checked;const L=crmPlT.filter(t=>(!op||t.status!=='CLOSED'||crmPlSel.has(String(t.no)))&&(!q||[t.no,t.system_name,t.kks,t.description].some(x=>String(x||'').toLowerCase().includes(q)))).sort((a,b)=>String(b.no).localeCompare(String(a.no),undefined,{numeric:true})).slice(0,300);
+  opEl('cpl-l').innerHTML=L.length?L.map(t=>`<label class="cpl-row"><input type="checkbox" ${crmPlSel.has(String(t.no))?'checked':''} onchange="this.checked?crmPlSel.add('${crmE(String(t.no))}'):crmPlSel.delete('${crmE(String(t.no))}');crmPlCount()"><span><b>${crmE(t.no)}</b><small>${crmE(t.system_name||'')}</small></span><span>${crmE(String(t.description||'').slice(0,140))}${t.kks?`<small>${crmE(t.kks)}</small>`:''}</span><span class="st" style="color:${t.status==='CLOSED'?'#15803D':'#B45309'}">${crmE(t.status||'')}</span></label>`).join(''):'<p class="opr-help" style="padding:10px">No punch item matches.</p>';crmPlCount();}
+function crmPlCount(){const n=opEl('cpl-n');if(n)n.textContent=crmPlSel.size+' selected';}
+function crmPlLink(){const d=crmDoc;const before=new Set((d.pl||[]).map(p=>String(p.no)));const byNo=new Map(crmPlT.map(t=>[String(t.no),t]));
+  d.pl=[...crmPlSel].map(no=>{const t=byNo.get(no);const old=(d.pl||[]).find(p=>String(p.no)===no);return old?Object.assign(old,t?{id:t.id,sys:t.system_name||''}:{}):{no,id:t?t.id:null,sys:t?t.system_name||'':''};});
+  const added=d.pl.filter(p=>!before.has(String(p.no)));const removed=[...before].filter(no=>!crmPlSel.has(no));
+  if(added.length)crmLog(d,'Punch items linked: '+added.map(p=>p.no).join(', '));if(removed.length)crmLog(d,'Punch items unlinked: '+removed.join(', '));
+  if(d.no)added.forEach(p=>p.id&&crmPlPost(p.id,'Linked to CR '+d.no+' ('+crmSt(d.status)+')'));crmTouched();opEl('crm-pl').classList.remove('show');crmDraw();}
+async function crmPlPost(id,note){try{await sbFetch('qas2_ticket_updates','POST',{ticket_id:String(id),note,username:currentUser?.name||currentUser?.username||''});
+  await sbFetch('qas2_tickets?id=eq.'+id,'PATCH',{last_update_at:new Date().toISOString(),last_update_note:note.slice(0,300)});if(typeof invalidateTicketDetailCache==='function')invalidateTicketDetailCache(id);}catch(e){console.warn('punch log',e);}}
+async function crmPlNotify(d,what){const L=(d.pl||[]).filter(p=>p.id);if(!L.length||!d.no)return;for(const p of L)await crmPlPost(p.id,'CR '+d.no+' '+what);}
+// raise a CR from a punch item (button in the punch item window)
+async function crmRaiseFromTicket(id){if(!opCanEnter())return;let t;try{t=await fetchTicketById(id,true);}catch(e){}if(!t){showToast('Punch item not found','error');return;}
+  if(typeof closeModal==='function')closeModal();switchTab('cr');await crmLoadCfg(true);await crmLoadIdx();
+  const ex=(crmIdx||[]).filter(r=>!r.del&&(r.pl||[]).map(String).includes(String(t.no)));if(ex.length&&!confirm(t.no+' is already linked to '+ex.map(r=>r.no||'a draft CR').join(', ')+'.\n\nRaise another CR for it anyway?')){crmOpen(ex[0].k);return;}
+  const d=crmNewDoc('Q2');d.no=crmNextNo('Q2');const first=String(t.description||'').split(/\n|\.\s/)[0].trim();
+  d.f.subject=[t.system_name,first.length>90?first.slice(0,90)+'…':first].filter(Boolean).join(' – ');d.f.system=t.system_name||'';d.f.kks=t.kks||'';d.dwg=t.pid||'';
+  d.sec.free=[t.description||'',t.action?'Required corrective action (punch list): '+t.action:''].filter(Boolean).join('\n\n');
+  d.pl=[{no:t.no,id:t.id,sys:t.system_name||''}];d.plOnForm=true;crmLog(d,'Raised from punch item '+t.no);crmDoc=d;crmPage='ed';crmView='quick';crmDirty=true;crmDraw();
+  // photos of the punch item → CR pictures (kept as copies; the punch item is not changed)
+  let ph=[];try{ph=(await fetchTicketPhotosById(t.id,true))||[];}catch(e){}const srcs=ph.map(p=>p.photo_data||p).filter(x=>typeof x==='string');
+  if(srcs.length){showToast('Copying '+srcs.length+' photo'+(srcs.length>1?'s':'')+' from '+t.no+'…');for(const s of srcs){try{const u=/^sbs:/.test(s)?await sbFileUrl(s):s;const b=await (await fetch(u)).blob();const blob=/^image\//.test(b.type)?b:new Blob([b],{type:'image/jpeg'});
+      const ref=await crmImgUp(blob,'punch.jpg');d.imgs.push({id:crmUid(),ref,name:t.no+'.jpg',cap:'Punch item '+t.no+'.',layout:'half',after:'end',at:crmNow(),by:currentUser?.name||''});}catch(e){console.warn('punch photo',e);}}}
+  if(await crmSaveDoc(d,'')){crmPlPost(t.id,'CR '+(d.no||'draft')+' raised from this punch item');}crmDraw();}
+// on the punch item window: linked CRs + button
+async function crmTicketBox(t){const box=document.getElementById('tk-cr');if(!box)return;let ix=[];try{ix=(await pidGetSet('crm_index'))||[];}catch(e){}
+  const L=ix.filter(r=>!r.del&&(r.pl||[]).map(String).includes(String(t.no)));const ce=typeof opCanEnter==='function'&&opCanEnter();
+  if(!L.length&&!ce){box.remove();return;}
+  box.innerHTML=`<span>Clarification:</span>${L.length?L.map(r=>`<a onclick="closeModal();switchTab('cr');setTimeout(()=>crmOpen('${r.k}'),300)">${crmE(r.no||'Draft CR')}</a> ${crmPill(crmSt(r.status))}`).join(' '):'<span style="color:#64748B">none</span>'}<span style="flex:1"></span>${ce?`<button class="btn sm" type="button" onclick="crmRaiseFromTicket('${String(t.id).replace(/'/g,'')}')">Raise CR</button>`:''}`;}
 
 (function(){const st=document.createElement('style');st.id='crm-pv-css';st.textContent=CRM_PV_CSS;document.head.appendChild(st);})();
 const NAV_SEC={cr:'cr',ops:'op',dashboard:'dash',new:'pl',register:'pl',approvals:'pl','dailyreport-new':'dr','dailyreport-register':'dr',docs:'lib',om:'lib',users:'adm',monthly:'mr'};

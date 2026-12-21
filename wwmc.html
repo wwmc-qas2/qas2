@@ -8900,7 +8900,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1630';
+const APP_BUILD='20261221-1700';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10839,7 +10839,7 @@ function crmF(id,label,v,type,ce,o){o=o||{};const req=o.req?' <i class="crm-req"
 function crmGet(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],crmDoc);}
 function crmSet(path,v){const ks=path.split('.');let o=crmDoc;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]||{};o=o[ks[i]];}if(o[ks[ks.length-1]]===v)return;o[ks[ks.length-1]]=v;crmTouched();}
 function crmTouched(){crmDirty=true;const d=crmDoc;try{localStorage.setItem('crm_local_'+d.k,JSON.stringify({at:crmNow(),d}));}catch(e){}const s=opEl('crm-sv');if(s)s.textContent='Unsaved changes';
-  clearTimeout(crmSaveT);if(crmCanEdit(d)&&d.ver>0)crmSaveT=setTimeout(()=>crmSave(true),20000);}
+  clearTimeout(crmSaveT);if(crmCanEdit(d)&&(d.ver>0||(d.f.subject||'').trim()||(d.sec.free||'').trim()))crmSaveT=setTimeout(()=>crmSave(true),d.ver>0?20000:8000);}
 function crmDraw(){return crmQuick();const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;const ce=crmCanEdit(d);const P=crmCfg.projects[d.project]||{};const i=CRM_WF.indexOf(d.status);
   const mi=(f,t,sub,dis)=>`<button type="button" ${dis?'disabled':''} onclick="this.closest('details').open=false;${f}"><b>${t}</b><span>${sub}</span></button>`;
   const nx=crmNextActs(d);
@@ -11497,7 +11497,7 @@ async function crmExportPdf(){const d=crmDoc;if(!crmCfg.template){showToast('The
   catch(e){w.document.body.innerHTML='<p style="font:16px Segoe UI,Arial;padding:30px;color:#B91C1C">Could not make the PDF: '+String(e.message).replace(/</g,'&lt;')+'</p>';}}
 
 function crmNextHint(d){const s=crmSt(d.status);const T=CRM_TEAM[s];if(!T)return '';const cls=s==='Not Accepted'?'no':T[0]==='SPV'?'spv':T[0]==='EPC'?'epc':'om';
-  const rd=(d.rounds||[]).length;const L=d.lead||crmLead();const txt=s==='O&M Lead Review'&&L?(crmIsLead(d)?'Waiting for your approval — review, then Approve & sign or Not accepted.':'Waiting for approval by '+L.name+'.'):T[1];return `<div class="crq-next ${cls}"><b>${crmE(s==='O&M Lead Review'&&L?L.name:T[0])}</b><span>${crmPill(s)} ${crmE(txt)}${rd?' · Round '+(rd+1):''}</span></div>`;}
+  const rd=(d.rounds||[]).length;const L=d.lead||crmLead();const txt=s==='O&M Lead Review'&&L?(crmIsLead(d)?'Waiting for your approval — review, then Approve & sign or Not accepted.':'Waiting for approval by '+L.name+'.'):T[1];const chg=s==='O&M Lead Review'&&opCanEnter()&&(isAdmin()||String(d.sign?.orig?.uid||'')===String(currentUser?.id||''))?` <button type="button" class="crq-lnk2" onclick="crmLeadChange()">Change approver</button>`:'';return `<div class="crq-next ${cls}"><b>${crmE(s==='O&M Lead Review'&&L?L.name:T[0])}</b><span>${crmPill(s)} ${crmE(txt)}${rd?' · Round '+(rd+1):''}${chg}</span></div>`;}
 function crmSigLine(d){const S=d.sign||{};const it=(l,x)=>x&&x.name?`<span>${l}: <b>${crmE(x.name)}</b>${x.date?' · '+crmE(crmFmtD(x.date)):''}${x.sig?' ✍️':''}</span>`:'';const L=d.lead||crmLead();const h=it('Originator',S.orig)+it('Supervisor (O&M Lead)',S.sup)+it('SPV Reviewer',S.spv);
   return `<div class="crq-sig">${h}${L&&!S.sup?.name?`<span>Approver: <b>${crmE(L.name)}</b></span>`:''}${opCanEnter()?`<button type="button" class="crm-bk" onclick="crmSigShow()">My signature</button>`:''}</div>`;}
 function crmRespBlock(d){const s=crmSt(d.status);const R=d.resp||{};const show=['With EPC','EPC Response Received','Closed'].includes(s)||(d.rounds||[]).length;if(!show)return '';
@@ -11587,7 +11587,7 @@ async function crmGoBase(to){const d=crmDoc;const from=crmSt(d.status);const me=
   const miss=crmCheck(d,to);if(miss.length&&to!=='Draft'&&to!=='Not Accepted'){dsModal('crm-v','Not ready yet','<p>Please complete:</p><ul>'+miss.map(x=>'<li>'+crmE(x)+'</li>').join('')+'</ul>','',520);if(to==='SPV Review'&&from==='EPC Response Received')d.resp.dec='';return;}
   let note='';
   if(to==='Not Accepted'){note=prompt('Why is this CR not accepted? (It is kept for record — remember to file it on the share drive.)');if(!note)return;}
-  if(to==='With EPC'){const n=prompt('SPV Reviewer name (as on the form)',d.sign.spv?.name||'');if(n===null)return;const dt=prompt('Date the SPV Doc. Controller shared it with the EPC (YYYY-MM-DD)',t);if(dt===null)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(dt)){showToast('Date must be YYYY-MM-DD','error');return;}
+  if(to==='With EPC'){const V=window._crmSpv;window._crmSpv=null;if(!V)return;const n=V.name,dt=V.date;
     d.sign.spv={name:n.trim(),date:d.sign.spv?.date||dt};d.dates.submitted=d.dates.submitted||dt;d.dates.sent=(d.dates.sent||[]).concat([dt]);note='shared with EPC on '+dt;}
   if(to==='Closed'&&!confirm('Close '+d.no+' as '+d.resp.dec+'?\n\nNext: export the PDF, sign it and share it with the SPV Doc. Controller, who forwards it to the EPC and updates the tracker.'))return;
   if(to==='SPV Review'&&from==='EPC Response Received'){if(!confirm('Record that the EPC answer is not acceptable and send the O&M response back through SPV?\n\nThe current EPC response is kept in the history and the boxes are cleared for the next reply.'))return;
@@ -11759,6 +11759,7 @@ async function crmGo(to){const d=crmDoc;const from=crmSt(d.status);const me=curr
   if(from==='O&M Lead Review'&&(to==='SPV Review'||to==='Not Accepted')){if(!crmIsLead(d)){showToast('Only '+((d.lead||crmLead()||{}).name||'the O&M Lead')+' can approve this CR','error');return;}
     if(to==='SPV Review'){if(!confirm(`Approve ${d.no}?\n\nYour name, today's date and your signature are put in the Supervisor box.`))return;const sg=await crmMySig();if(!sg)return;d.sign.sup={name:me,date:t,sig:sg.ref,uid:currentUser.id};}}
   if(from==='O&M Lead Review'&&(to==='SPV Review'||to==='Not Accepted')){const r=await crmGoBase(to);const s=crmSt(d.status);if(s===to)crmPushCall(d.k,to==='SPV Review'?'approved':'notaccepted');crmBadge();return r;}
+  if(to==='With EPC'&&!window._crmSpv){return crmSpvAsk();}
   if(to==='Draft'&&from==='O&M Lead Review'){d.sign.orig=Object.assign({},d.sign.orig,{sig:'',date:''});}
   return crmGoBase(to);}
 function crmNotifyLead(d){const L=d.lead||crmLead();if(!L)return;crmPushCall(d.k,'approval');const url=location.origin+location.pathname;const msg=`*CR for your approval: ${d.no}*\n${d.f.subject||''}\nFrom: ${currentUser?.name||''}\nOpen CORE ▸ CR: ${url}`;
@@ -11769,6 +11770,20 @@ function crmMine(){const me=currentUser&&String(currentUser.id);return (crmIdx||
 async function crmBadge(){try{if(!currentUser)return;await crmLoadCfg();if(!crmIdx)crmIdx=(await pidGetSet('crm_index'))||[];const n=crmMine().length;const b=document.getElementById('tab-cr');if(!b)return;
   let s=b.querySelector('.crm-bdg');if(!n){if(s)s.remove();return;}if(!s){s=document.createElement('span');s.className='crm-bdg';b.appendChild(s);}s.textContent=n;s.title=n+' CR waiting for your approval';}catch(e){}}
 if(typeof showApp==='function'){const _crmSA=showApp;showApp=function(){const r=_crmSA.apply(this,arguments);setTimeout(crmBadge,1800);return r;};}
+
+// SPV step: one small form instead of pop-up questions
+function crmSpvAsk(){const d=crmDoc;dsModal('crm-spv','Shared with EPC by SPV',`<div class="opr-g">
+   <label class="opr-f w"><span>SPV Reviewer (name on the form)</span><input id="crm-spv-n" value="${crmE(d.sign.spv?.name||'')}" placeholder="SPV site engineer"></label>
+   <label class="opr-f"><span>Date shared with the EPC</span><input id="crm-spv-d" type="date" value="${crmToday()}"></label></div>
+   <p class="opr-help">${(d.rounds||[]).length?'Round '+((d.rounds||[]).length+1)+' — the O&amp;M response goes to the EPC again.':'The CR is added to the CR register (tracker) with this date.'}</p>`,
+  `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmSpvGo()">Save</button>`,520);}
+function crmSpvGo(){const n=opEl('crm-spv-n').value.trim(),dt=opEl('crm-spv-d').value;if(!dt){showToast('Choose the date','error');return;}opEl('crm-spv').classList.remove('show');window._crmSpv={name:n,date:dt};crmGo('With EPC');}
+// approver away: the originator or an admin can send it to someone else
+async function crmLeadChange(){const d=crmDoc;let U=[];try{U=((await sbFetch('qas2_users?select=id,name,username,role,active&order=name.asc'))||[]).filter(u=>u.active!==false&&u.role!=='viewer');}catch(e){}const cur=String((d.lead||{}).id||'');
+  dsModal('crm-lc','Change approver',`<p class="opr-help" style="margin-top:0">Use this when the O&amp;M Lead is away. The new approver is notified and signs in the Supervisor box.</p><label class="opr-f w"><span>Approver</span><select id="crm-lc-s">${U.map(u=>`<option value="${crmE(u.id)}" data-n="${crmE(u.name||u.username)}"${String(u.id)===cur?' selected':''}>${crmE(u.name||u.username)} (${crmE(u.role||'')})</option>`).join('')}</select></label>`,
+  `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmLeadChangeGo()">Send to this approver</button>`,520);}
+async function crmLeadChangeGo(){const d=crmDoc;const s=opEl('crm-lc-s');const o=s.selectedOptions[0];if(!o)return;const L={id:s.value,name:o.dataset.n};if(String(L.id)===String(currentUser.id)&&!isAdmin()){showToast('You cannot approve your own CR','error');return;}
+  const prev=(d.lead||{}).name||'';d.lead=L;opEl('crm-lc').classList.remove('show');if(await crmSaveDoc(d,'Approver changed'+(prev?' from '+prev:'')+' to '+L.name)){crmNotifyLead(d);crmDraw();}}
 
 // ── notifications: ask the Lead to check a CR (phone push when installed, plus in-CORE notice), and tell the originator the result
 async function crmPushCall(k,kind){try{await fetch(SB_URL+'/functions/v1/cr-push',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({cr:k,kind})});}catch(e){}}

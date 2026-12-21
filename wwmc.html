@@ -8874,7 +8874,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261220-1330';
+const APP_BUILD='20261221-1145';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10889,7 +10889,7 @@ function crmGet(path){return path.split('.').reduce((o,k)=>o==null?o:o[k],crmDoc
 function crmSet(path,v){const ks=path.split('.');let o=crmDoc;for(let i=0;i<ks.length-1;i++){o[ks[i]]=o[ks[i]]||{};o=o[ks[i]];}if(o[ks[ks.length-1]]===v)return;o[ks[ks.length-1]]=v;crmTouched();}
 function crmTouched(){crmDirty=true;const d=crmDoc;try{localStorage.setItem('crm_local_'+d.k,JSON.stringify({at:crmNow(),d}));}catch(e){}const s=opEl('crm-sv');if(s)s.textContent='Unsaved changes';
   clearTimeout(crmSaveT);if(crmCanEdit(d)&&d.ver>0)crmSaveT=setTimeout(()=>crmSave(true),20000);}
-function crmDraw(){if(crmView==='quick')return crmQuick();const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;const ce=crmCanEdit(d);const P=crmCfg.projects[d.project]||{};const i=CRM_WF.indexOf(d.status);
+function crmDraw(){return crmQuick();const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;const ce=crmCanEdit(d);const P=crmCfg.projects[d.project]||{};const i=CRM_WF.indexOf(d.status);
   const mi=(f,t,sub,dis)=>`<button type="button" ${dis?'disabled':''} onclick="this.closest('details').open=false;${f}"><b>${t}</b><span>${sub}</span></button>`;
   const nx=crmNextActs(d);
   B.innerHTML=`<div class="opr-hd"><div class="opr-ttl"><small><button type="button" class="crm-bk" onclick="crmBack()">← All CRs</button> <button type="button" class="crm-bk" onclick="crmView='quick';crmDraw()">Simple view</button> · ${crmE(d.no||'No number yet')} · ${crmRevTxt(d.rev)} ${crmPill(d.status)} <span class="crm-pj ${d.project==='T2'?'t':''}">${crmE(P.short||d.project)}</span></small><h2>${crmE(d.f.subject||'New clarification request')}</h2>
@@ -11471,10 +11471,10 @@ function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;con
   const more=CRM_SEC.filter(([k])=>k!=='free'&&(d.sec[k]||'').trim()).length;const ai=crmCfg.ai!==false&&ce;const tpl=!!crmCfg.template;
   const nx=crmNextActs(d);
   B.innerHTML=`<div class="crq">
-   <div class="crq-top"><button type="button" class="crm-bk" onclick="crmBack()">← All CRs</button><span class="crq-st">${crmPill(d.status)} ${crmRevTxt(d.rev)} · <span id="crm-sv">${crmDirty?'Unsaved changes':d.ver?'Saved':'Not saved yet'}</span></span><button type="button" class="crm-bk" onclick="crmView='full';crmEdTab='proj';crmDraw()">Advanced editor →</button></div>
+   <div class="crq-top"><button type="button" class="crm-bk" onclick="crmBack()">← All CRs</button><span class="crq-st">${crmPill(d.status)} ${crmRevTxt(d.rev)} · <span id="crm-sv">${crmDirty?'Unsaved changes':d.ver?'Saved':'Not saved yet'}</span></span></div>
    <div class="dl-card crq-card">
     <h2 class="crq-h">${d.ver?'Clarification Request':'Create New CR'}</h2>
-    ${crmContentLocked(d)&&d.status!=='Closed'?'<p class="opr-warn" style="margin:0 0 10px">Submitted — the content is locked. Use “New revision” in the advanced editor to change it.</p>':''}
+    ${crmContentLocked(d)&&d.status!=='Closed'?'<p class="opr-warn" style="margin:0 0 10px">Submitted — the content is locked. </p>':''}
     <div class="crq-l">Project</div>
     <div class="crq-rad">${Object.entries(P).map(([k,p])=>`<label class="${d.project===k?'on':''}"><input type="radio" name="crq-p" ${d.project===k?'checked':''} ${ce&&d.status==='Draft'?'':'disabled'} onchange="crmProjChange('${k}')"> ${crmE(p.short)}</label>`).join('')}
       <span class="crq-no">CR No <input id="crm-no" value="${crmE(d.no)}" ${ce&&(isAdmin()||!pc.prefix||d.status==='Draft')?'':'disabled'} placeholder="${crmE(pc.prefix?pc.prefix+'0000':'Type the number')}" onchange="crmNoChange(this.value)"></span></div>
@@ -11485,7 +11485,7 @@ function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;con
     <select class="crq-in" id="crm-disc" ${ce?'':'disabled'} onchange="crmSet('f.discipline',this.value);crmQCard()"><option value="">Select discipline</option>${CRM_DISC.map(x=>`<option${x===d.f.discipline?' selected':''}>${crmE(x)}</option>`).join('')}</select>
     <label class="crq-l" for="crm-s-free">Technical Content</label>
     <textarea class="crq-ta" id="crm-s-free" rows="9" placeholder="Enter or paste technical content…" ${ce?'':'disabled'} oninput="crmSet('sec.free',this.value);crmQCard()">${crmE(d.sec.free||'')}</textarea>
-    ${more?`<p class="opr-help" style="margin:4px 0 0">+ ${more} more section${more>1?'s':''} filled in the advanced editor (printed after this text).</p>`:''}
+    ${more?`<p class="opr-help" style="margin:4px 0 0">+ ${more} more section${more>1?'s':''} from an imported file (printed after this text).</p>`:''}
     ${ce?`<div class="crq-btns">
       <label class="crq-b"><input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onchange="crmImgAdd(this.files,'half');this.value=''"><i>🖼️</i>Add Images</label>
       <button type="button" class="crq-b" onclick="crmTxtImp()"><i>📄</i>Upload Content</button>
@@ -11494,7 +11494,7 @@ function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;con
     </div>`:''}
     ${L.length?`<div class="crq-imgs">${L.map(im=>`<div class="crq-im"><img data-ref="${crmE(im.ann||im.ref)}" alt=""><b>${crmE(crmFigLab(im))}</b><input value="${crmE(im.cap||'')}" placeholder="Caption" ${ce?'':'disabled'} oninput="crmImgSet('${im.id}','cap',this.value)">${ce?`<span><button type="button" onclick="crmImgEdit('${im.id}')" title="Mark up">✎</button><button type="button" onclick="crmImgDel('${im.id}')" title="Remove">✕</button></span>`:''}</div>`).join('')}</div>`:''}
     <div class="crq-card2"><div class="crq-c2h"><span>${tpl?'Locked':'Not uploaded'}</span><b>Official CR Template ${tpl?'🔒':''}</b></div><div id="crq-c2"></div>
-      <button type="button" class="crm-bk" style="margin-top:6px" onclick="crmView='full';crmEdTab='prev';crmDraw()">Preview pages</button></div>
+      ${tpl?`<button type="button" class="crm-bk" style="margin-top:6px" onclick="crmExportPdf()">Preview pages</button>`:''}</div>
     <div class="crq-ex"><button type="button" class="crq-x" ${tpl?'':'disabled'} onclick="crmExportPdf()"><img alt="" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 24\"><path d=\"M2 0h11l7 7v15a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z\" fill=\"#E5322D\"/><text x=\"10\" y=\"17\" font-size=\"6.5\" font-family=\"Arial\" font-weight=\"700\" fill=\"#fff\" text-anchor=\"middle\">PDF</text></svg>')}">Export PDF</button>
       ${opCanEnter()&&crmCanEdit(d)?`<button type="button" class="dl-btn" onclick="crmSave()">Save draft</button>`:''}
       <button type="button" class="crq-x" ${tpl?'':'disabled'} onclick="crmExportWord()"><img alt="" src="data:image/svg+xml,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 24\"><path d=\"M2 0h11l7 7v15a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2z\" fill=\"#2B579A\"/><text x=\"10\" y=\"17\" font-size=\"9\" font-family=\"Arial\" font-weight=\"700\" fill=\"#fff\" text-anchor=\"middle\">W</text></svg>')}">Export Word (.docx)</button></div>

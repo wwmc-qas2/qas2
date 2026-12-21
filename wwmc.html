@@ -8897,7 +8897,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1500';
+const APP_BUILD='20261221-1530b';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10799,7 +10799,7 @@ function crmDash(){const B=opEl('crm-body');if(!B)return;const R=crmRows();const
   const origs=[...new Set(R.map(r=>r.originator).filter(Boolean))].sort();const th=(k,l)=>`<th onclick="crmSortBy('${k}')" style="cursor:pointer">${l}${sk===k?(sd>0?' ▲':' ▼'):''}</th>`;
   B.innerHTML=`<div class="opr-hd"><div class="opr-ttl"><small>CLARIFICATION REQUESTS</small><h2>CR – Clarification Request</h2><div class="opr-sub">O&amp;M clarifications to the EPC on the official ${tplOk?'locked template':'template'} · Qassim-2 and Both plants numbered separately</div></div>
     <div class="opr-act"><button type="button" class="dl-btn pri" onclick="crmFormPdf()">Form → PDF</button>${ce?`<details class="opr-menu"><summary class="dl-btn">+ New CR</summary><div>${Object.entries(P).map(([k,p])=>`<button type="button" onclick="this.closest('details').open=false;crmNew('${k}')"><b>${crmE(p.name)}</b><span>${p.prefix?'Next number '+crmE(crmNextNo(k)):'Number typed by hand — prefix not set'}</span></button>`).join('')}</div></details>
-      <button type="button" class="dl-btn" onclick="crmImpOpen()">Import CR (.docx)</button>`:''}<button type="button" class="dl-btn" onclick="crmXlsx()">Export Excel</button>${isAdmin()?`<button type="button" class="dl-btn" onclick="crmSetOpen()">Settings</button>`:''}</div></div>
+      <button type="button" class="dl-btn" onclick="crmImpOpen()">Import CR (.docx)</button>`:''}${crmPushBtn()}<button type="button" class="dl-btn" onclick="crmXlsx()">Export Excel</button>${isAdmin()?`<button type="button" class="dl-btn" onclick="crmSetOpen()">Settings</button>`:''}</div></div>
   ${tplOk?'':`<div class="mr-note" style="margin-bottom:12px">The official CR Word template has not been uploaded yet, so Word export is off. ${isAdmin()?'Open <b>Settings</b> and upload <b>WQA2-CR-1001.docx</b> (or the current master).':'Ask an admin to upload it in CR Settings.'}</div>`}
   ${(()=>{const M=crmMine();return M.length?`<div class="crm-wait"><b>Waiting for your approval (${M.length})</b>${M.map(r=>`<button type="button" onclick="crmOpen('${r.k}')">${crmE(r.no||'CR')} — ${crmE(String(r.subject||'').slice(0,70))}</button>`).join('')}</div>`:'';})()}
   <div class="crm-cnt">${Object.entries(C).map(([k,v])=>`<button type="button" class="${crmFlt.cnt===k?'on':''} ${k==='Overdue'&&v?'r':''}" onclick="crmFlt.cnt=crmFlt.cnt==='${k}'?'':'${k}';crmDash()"><b>${v}</b><span>${k}</span></button>`).join('')}</div>
@@ -11201,6 +11201,7 @@ function crmSetOpen(){if(!isAdmin())return;const C=crmCfg;const T=C.template;
    ${Object.entries(C.projects).map(([k,p])=>`<div class="opr-g" style="margin-bottom:8px"><label class="opr-f"><span>${crmE(p.name)} — prefix</span><input id="crs-p-${k}" value="${crmE(p.prefix)}" placeholder="${k==='T2'?'not set — numbers typed by hand':''}"></label><label class="opr-f"><span>Digits</span><input id="crs-d-${k}" type="number" min="2" max="6" value="${+p.digits||4}"></label><div class="opr-f"><span>Next number</span><em style="font-size:13px;padding-top:8px">${crmE(crmNextNo(k)||'—')}</em></div></div>`).join('')}
    <p class="opr-help">Qassim-2 only: <b>WQA2-CR-</b> + 4 digits (as WQA2-CR-1001), QASSIM ticked. Both plants: <b>WQGTA2-CR-</b> + 4 digits (as WQGTA2-CR-1017), QASSIM and TAIBA ticked.</p>
    <h4 class="crm-h4">O&amp;M Lead — approves and signs CRs</h4><label class="opr-f"><span>Approver</span><select id="crs-lead"><option value="">Loading users…</option></select><em>CRs sent for approval go to this person; only he can approve (with his signature).</em></label>
+   <h4 class="crm-h4">Phone notifications</h4><p class="opr-help">${crmCfg.vapid?'Keys made ✓ — the <b>cr-push</b> function in Supabase must have the matching secrets.':'Not set up. Make the keys, then follow supabase/functions/cr-push/README.md.'}</p><button type="button" class="dl-btn" onclick="crmVapidMake()">${crmCfg.vapid?'Make new keys':'Create notification keys'}</button>
    <h4 class="crm-h4">Clause / Article list</h4><p class="opr-help">Shown as tick boxes on the CR screen. Removing one hides it from the list only — CRs that already use it keep it.</p>
    <div class="crq-clg" id="crs-cl">${crmClList().map(c=>`<span class="crq-ch">${crmE(crmClTxt(c))}${c.title?' <em>'+crmE(c.title)+'</em>':''} <button type="button" class="crq-lnk" onclick="crmClHide('${c.id}')">✕</button></span>`).join('')}</div>
    <h4 class="crm-h4">File name of exports</h4><label class="opr-f"><span>Pattern</span><input id="crs-fn" value="${crmE(C.fileName||'{no}')}"><em>{no} = CR number, {rev} = 0,1,2…, {Rev} = Rev.00. Default “{no}” matches WQA2-CR-1001.docx.</em></label>
@@ -11720,16 +11721,47 @@ async function crmGo(to){const d=crmDoc;const from=crmSt(d.status);const me=curr
     const sg=await crmMySig();if(!sg)return;d.lead=L;d.sign.orig={name:me,date:t,sig:sg.ref,uid:currentUser.id};const ok=await crmGoBase(to);if(crmSt(d.status)==='O&M Lead Review')crmNotifyLead(d);return ok;}
   if(from==='O&M Lead Review'&&(to==='SPV Review'||to==='Not Accepted')){if(!crmIsLead(d)){showToast('Only '+((d.lead||crmLead()||{}).name||'the O&M Lead')+' can approve this CR','error');return;}
     if(to==='SPV Review'){if(!confirm(`Approve ${d.no}?\n\nYour name, today's date and your signature are put in the Supervisor box.`))return;const sg=await crmMySig();if(!sg)return;d.sign.sup={name:me,date:t,sig:sg.ref,uid:currentUser.id};}}
+  if(from==='O&M Lead Review'&&(to==='SPV Review'||to==='Not Accepted')){const r=await crmGoBase(to);const s=crmSt(d.status);if(s===to)crmPushCall(d.k,to==='SPV Review'?'approved':'notaccepted');crmBadge();return r;}
   if(to==='Draft'&&from==='O&M Lead Review'){d.sign.orig=Object.assign({},d.sign.orig,{sig:'',date:''});}
   return crmGoBase(to);}
-function crmNotifyLead(d){const L=d.lead||crmLead();if(!L)return;const url=location.origin+location.pathname;const msg=`*CR for your approval: ${d.no}*\n${d.f.subject||''}\nFrom: ${currentUser?.name||''}\nOpen CORE ▸ CR: ${url}`;
-  dsModal('crm-nl','Sent to '+crmE(L.name),`<p>${crmE(d.no)} is now waiting for <b>${crmE(L.name)}</b>. He sees it under <b>CR ▸ Waiting for your approval</b> when he opens CORE.</p>`,
+function crmNotifyLead(d){const L=d.lead||crmLead();if(!L)return;crmPushCall(d.k,'approval');const url=location.origin+location.pathname;const msg=`*CR for your approval: ${d.no}*\n${d.f.subject||''}\nFrom: ${currentUser?.name||''}\nOpen CORE ▸ CR: ${url}`;
+  dsModal('crm-nl','Sent to '+crmE(L.name),`<p>${crmE(d.no)} is now waiting for <b>${crmE(L.name)}</b>. He gets a notification (if he turned notifications on), a red number on the CR tab and the CR under <b>Waiting for your approval</b>.</p>`,
    `<span style="flex:1"></span><a class="btn whatsapp" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Tell him on WhatsApp</a><button class="btn" type="button" onclick="opEl('crm-nl').classList.remove('show')">Done</button>`,560);}
 // waiting list + nav badge for the Lead
 function crmMine(){const me=currentUser&&String(currentUser.id);return (crmIdx||[]).filter(r=>!r.del&&crmSt(r.status)==='O&M Lead Review'&&String(r.lead||'')===me);}
 async function crmBadge(){try{if(!currentUser)return;await crmLoadCfg();if(!crmIdx)crmIdx=(await pidGetSet('crm_index'))||[];const n=crmMine().length;const b=document.getElementById('tab-cr');if(!b)return;
   let s=b.querySelector('.crm-bdg');if(!n){if(s)s.remove();return;}if(!s){s=document.createElement('span');s.className='crm-bdg';b.appendChild(s);}s.textContent=n;s.title=n+' CR waiting for your approval';}catch(e){}}
 if(typeof showApp==='function'){const _crmSA=showApp;showApp=function(){const r=_crmSA.apply(this,arguments);setTimeout(crmBadge,1800);return r;};}
+
+// ── notifications: ask the Lead to check a CR (phone push when installed, plus in-CORE notice), and tell the originator the result
+async function crmPushCall(k,kind){try{await fetch(SB_URL+'/functions/v1/cr-push',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({cr:k,kind})});}catch(e){}}
+function crmB64u(u8){let s='';u8=new Uint8Array(u8);for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function crmB64uDec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+async function crmPushOn(){if(!('Notification' in window)){dsModal('crm-pn','Notifications','<p>This browser cannot show notifications. On iPhone, add CORE to the Home Screen first (Share → Add to Home Screen), open it from there, then press this button again.</p>','',520);return;}
+  let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted'){showToast('Notifications are blocked — allow them in the browser settings for this site','error');return;}
+  try{localStorage.setItem('crm_notify','1');}catch(e){}let phone=false;
+  try{const V=crmCfg.vapid;const reg='serviceWorker' in navigator?await navigator.serviceWorker.getRegistration():null;
+    if(V&&reg&&reg.pushManager){let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:crmB64uDec(V)});
+      const j=sub.toJSON();const L=((await pidGetSet('push:'+currentUser.id))||[]).filter(x=>x.endpoint!==j.endpoint);L.push({endpoint:j.endpoint,keys:j.keys,ua:navigator.userAgent.slice(0,120),at:crmNow()});await pidPutSet('push:'+currentUser.id,L);phone=true;}}catch(e){console.warn('push',e);}
+  showToast(phone?'Notifications on for this device ✓':'Notifications on while CORE is open ✓','success');crmDash&&crmPage==='dash'&&crmDash();}
+function crmPushBtn(){const on=('Notification' in window)&&Notification.permission==='granted'&&(()=>{try{return localStorage.getItem('crm_notify')==='1';}catch(e){return false;}})();
+  return opCanEnter()?`<button type="button" class="dl-btn" onclick="crmPushOn()" title="Get a notification when a CR needs you">${on?'🔔 Notifications on':'🔔 Notify me on this device'}</button>`:'';}
+// while CORE is open: check every minute and notify once per new CR waiting for me
+async function crmPoll(){if(!currentUser)return;try{crmIdx=(await pidGetSet('crm_index'))||crmIdx||[];}catch(e){return;}crmBadge();const M=crmMine();let seen=[];try{seen=JSON.parse(localStorage.getItem('crm_seen_'+currentUser.id)||'[]');}catch(e){}
+  const fresh=M.filter(r=>!seen.includes(r.k+'@'+r.upd));if(!fresh.length)return;try{localStorage.setItem('crm_seen_'+currentUser.id,JSON.stringify(seen.concat(fresh.map(r=>r.k+'@'+r.upd)).slice(-200)));}catch(e){}
+  fresh.forEach(r=>{const title='CR '+(r.no||'')+' — waiting for your approval';showToast(title);
+    if('Notification' in window&&Notification.permission==='granted'&&document.visibilityState!=='visible'){navigator.serviceWorker?.getRegistration().then(reg=>{const o={body:r.subject||'',tag:'cr-'+r.k,icon:'icons/qas2-192.png',data:{url:location.pathname+'#cr='+r.k}};if(reg)reg.showNotification(title,o);else new Notification(title,o);}).catch(()=>{});}});}
+setInterval(()=>{if(currentUser&&document.visibilityState!=='hidden'||currentUser)crmPoll();},60000);
+// open a CR from a notification link (#cr=<key>)
+function crmDeep(u){const m=String(u||location.hash).match(/#cr=([\w-]+)/);if(!m||!currentUser)return;history.replaceState(null,'',location.pathname+location.search);switchTab('cr');setTimeout(()=>crmOpen(m[1]),400);}
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open)crmDeep(e.data.open);});
+if(typeof showApp==='function'){const _crmSA2=showApp;showApp=function(){const r=_crmSA2.apply(this,arguments);setTimeout(()=>{crmDeep();crmPoll();},1200);return r;};}
+// admin: make the notification keys (public key kept in CR settings; private key shown once, for the Supabase secret)
+async function crmVapidMake(){if(!isAdmin())return;if(crmCfg.vapid&&!confirm('Make new keys? Devices that already turned notifications on must press the button again.'))return;
+  const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);const pub=crmB64u(await crypto.subtle.exportKey('raw',k.publicKey));const priv=(await crypto.subtle.exportKey('jwk',k.privateKey)).d;
+  const C=(await pidGetSet('crm_cfg'))||{};C.vapid=pub;await pidPutSet('crm_cfg',Object.assign(C,{projects:C.projects||crmCfg.projects}));crmCfg.vapid=pub;
+  dsModal('crm-vk','Notification keys',`<p>Put these two values in <b>Supabase → Edge Functions → Secrets</b>, then deploy the <b>cr-push</b> function (see <code>supabase/functions/cr-push/README.md</code>). The private key is shown only now — it is not stored in CORE.</p>
+   <label class="opr-f w"><span>VAPID_PUBLIC_KEY</span><input readonly value="${crmE(pub)}" onclick="this.select()"></label><label class="opr-f w"><span>VAPID_PRIVATE_KEY</span><input readonly value="${crmE(priv)}" onclick="this.select()"></label>`,'',640);}
 
 (function(){const st=document.createElement('style');st.id='crm-pv-css';st.textContent=CRM_PV_CSS;document.head.appendChild(st);})();
 const NAV_SEC={cr:'cr',ops:'op',dashboard:'dash',new:'pl',register:'pl',approvals:'pl','dailyreport-new':'dr','dailyreport-register':'dr',docs:'lib',om:'lib',users:'adm',monthly:'mr'};

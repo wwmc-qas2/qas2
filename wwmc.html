@@ -552,6 +552,9 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .tk-cr{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#EAF2F7;font-size:13px;color:#16465F;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tk-cr a{font-weight:700;color:#1F3864;cursor:pointer}
 @media (max-width:600px){.cpl-row{grid-template-columns:24px 1fr}.cpl-row .st,.cpl-row>span:nth-child(2){grid-column:2}}
 .crm-aim-st{margin:6px 0 10px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px}.crm-aim-st a.dl-btn{text-decoration:none;display:inline-block}.crm-aim-p{white-space:pre-wrap;font-size:12px;background:#F8FAFC;border-radius:8px;padding:10px;max-height:220px;overflow:auto}
+.crm-spw{background:#fff;border:1px dashed #94A3B8;border-radius:10px;overflow:hidden}.crm-spw canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:repeating-linear-gradient(0deg,transparent 0 74px,#E2E8F0 74px 75px)}
+.crm-bdg{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#DC2626;color:#fff;font-size:11px;font-weight:700;margin-left:5px;padding:0 5px;vertical-align:1px}
+.crm-wait{background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}.crm-wait b{color:#9A3412}.crm-wait button{font:inherit;font-size:13.5px;text-align:left;background:#fff;border:1px solid #FED7AA;border-radius:8px;padding:8px 10px;cursor:pointer}.crm-wait button:hover{background:#FFFBF5}
 .opr-pad{padding:14px 16px}.opr-h{margin:0 0 10px;font-size:15px;color:#0F1E36}.opr-h small{font-weight:500;color:#64748B}.opr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}.opr-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569;font-weight:600}.opr-f.w{grid-column:1/-1}.opr-f em{font-weight:400;font-style:normal;color:#94A3B8}
 .opr-f input,.opr-f select,.opr-f textarea{font:inherit;font-size:13.5px;font-weight:400;color:#0F1E36;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box}.opr-f :disabled{background:#F8FAFC;color:#475569}
 .opr-sv{display:flex;justify-content:flex-end;margin-top:12px}.opr-m{border-collapse:collapse;width:100%;font-size:12.5px}.opr-m th,.opr-m td{border:1px solid #E2E8F0;padding:7px 8px;text-align:center}.opr-m thead th{background:#F8FAFC;font-size:11px;color:#475569}.opr-m tbody th{background:#F8FAFC;width:70px;color:#0F1E36;font-weight:700;font-size:12.5px}
@@ -8894,7 +8897,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1430';
+const APP_BUILD='20261221-1500';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10656,7 +10659,7 @@ function crmNewDoc(project){return {k:'D-'+crmUid(),no:'',project:project||'Q2',
   f:{date:crmToday(),subject:'',discipline:'',system:'',equipment:'',kks:'',location:'',originator:currentUser?.name||'',dept:'Operations',contractor:'',oem:'',priority:'Medium',due:'',refdoc:'',refdwg:'',refrev:''},
   spec:{sfr:false,ppa:false,om:false},clause:'',dwg:'',sec:{},heads:true,listRefs:true,imgs:[],refs:[],sign:{orig:{name:currentUser?.name||'',date:''},sup:{name:'',date:''},spv:{name:'',date:''}},
   resp:{epc:'',epcName:'',epcDate:'',oem:'',evalTxt:'',dec:'',remarks:'',omName:'',omDate:'',follow:'',closeTxt:'',closeDate:''},dates:{},revs:[],files:{},log:[]};}
-function crmIdxRow(d){return {k:d.k,no:d.no,project:d.project,subject:d.f.subject,discipline:d.f.discipline,system:d.f.system,equipment:d.f.equipment,kks:d.f.kks,priority:d.f.priority,originator:d.f.originator,status:d.status,rev:d.rev,date:d.f.date,due:d.f.due,submitted:d.dates.submitted||'',responded:d.dates.responded||'',closed:d.dates.closed||'',resp:d.resp.omName||d.f.dept||'',pl:(d.pl||[]).map(x=>x.no),upd:d.upd,word:!!(d.files&&d.files[d.rev]&&d.files[d.rev].docx),del:d.del||null};}
+function crmIdxRow(d){return {k:d.k,no:d.no,project:d.project,subject:d.f.subject,discipline:d.f.discipline,system:d.f.system,equipment:d.f.equipment,kks:d.f.kks,priority:d.f.priority,originator:d.f.originator,status:d.status,rev:d.rev,date:d.f.date,due:d.f.due,submitted:d.dates.submitted||'',responded:d.dates.responded||'',closed:d.dates.closed||'',resp:d.resp.omName||d.f.dept||'',pl:(d.pl||[]).map(x=>x.no),lead:d.lead?d.lead.id:'',upd:d.upd,word:!!(d.files&&d.files[d.rev]&&d.files[d.rev].docx),del:d.del||null};}
 function crmLog(d,what){d.log=(d.log||[]).concat([{at:crmNow(),by:currentUser?.name||'',what}]).slice(-500);}
 // duplicate numbers: the CR index and the monthly-report register together
 function crmNoTaken(no,selfK,linkMr){const k=crmKey(no);if(!k)return false;return (crmIdx||[]).some(r=>!r.del&&r.k!==selfK&&crmKey(r.no)===k)||!linkMr&&(crmMr||[]).some(c=>crmKey(c.cr_no)===k&&!(crmIdx||[]).some(r=>r.k===selfK&&crmKey(r.no)===k));}
@@ -10786,7 +10789,7 @@ function crmPri(p){const c={Critical:'#B91C1C',High:'#C2410C',Medium:'#B45309',L
 async function crmRender(){const V=opEl('view-cr');if(!V)return;if(!currentUser){V.innerHTML='';return;}
   if(!V.querySelector('#crm-body'))V.innerHTML=`<div id="crm-body"><div class="dl-card opr-pad">Loading clarification requests…</div></div>`;
   try{await crmLoadCfg(true);await crmLoadIdx();}catch(e){opEl('crm-body').innerHTML=`<div class="dl-card opr-pad">Could not load: ${crmE(e.message)}</div>`;return;}
-  if(crmPage==='ed'&&crmDoc)crmDraw();else{crmPage='dash';crmDash();}}
+  if(crmPage==='ed'&&crmDoc)crmDraw();else{crmPage='dash';crmDash();}crmBadge();}
 // rows for the register: full CRs + the older rows of the Monthly Report register that have no CR record here
 function crmFiltered(){const F=crmFlt;const q=(F.q||'').toLowerCase().trim();return crmRows().filter(r=>(!F.p||r.project===F.p)&&(!F.disc||r.discipline===F.disc)&&(!F.st||r.status===F.st)&&(!F.pri||r.priority===F.pri)&&(!F.orig||(r.originator||'')===F.orig)&&(!F.from||(r.date||'')>=F.from)&&(!F.to||(r.date||'')<=F.to)&&(!F.cnt||CRM_CNT_F[F.cnt](r))
   &&(!q||[r.no,r.subject,r.system,r.equipment,r.kks].some(x=>String(x||'').toLowerCase().includes(q))));}
@@ -10794,10 +10797,11 @@ function crmDash(){const B=opEl('crm-body');if(!B)return;const R=crmRows();const
   const list=crmFiltered();const sk=crmSort.k,sd=crmSort.d;list.sort((a,b)=>{const x=String(a[sk]??''),y=String(b[sk]??'');return x<y?-sd:x>y?sd:0;});
   const opts=(a,v,all)=>`<option value="">${all}</option>`+a.map(o=>Array.isArray(o)?`<option value="${crmE(o[0])}"${o[0]===v?' selected':''}>${crmE(o[1])}</option>`:`<option${o===v?' selected':''}>${crmE(o)}</option>`).join('');
   const origs=[...new Set(R.map(r=>r.originator).filter(Boolean))].sort();const th=(k,l)=>`<th onclick="crmSortBy('${k}')" style="cursor:pointer">${l}${sk===k?(sd>0?' ▲':' ▼'):''}</th>`;
-  B.innerHTML=`<div class="opr-hd"><div class="opr-ttl"><small>CLARIFICATION REQUESTS</small><h2>CR – Clarification Request</h2><div class="opr-sub">O&amp;M clarifications to the EPC on the official ${tplOk?'locked template':'template'} · Qassim-2 and Taiba-2 numbered separately</div></div>
+  B.innerHTML=`<div class="opr-hd"><div class="opr-ttl"><small>CLARIFICATION REQUESTS</small><h2>CR – Clarification Request</h2><div class="opr-sub">O&amp;M clarifications to the EPC on the official ${tplOk?'locked template':'template'} · Qassim-2 and Both plants numbered separately</div></div>
     <div class="opr-act"><button type="button" class="dl-btn pri" onclick="crmFormPdf()">Form → PDF</button>${ce?`<details class="opr-menu"><summary class="dl-btn">+ New CR</summary><div>${Object.entries(P).map(([k,p])=>`<button type="button" onclick="this.closest('details').open=false;crmNew('${k}')"><b>${crmE(p.name)}</b><span>${p.prefix?'Next number '+crmE(crmNextNo(k)):'Number typed by hand — prefix not set'}</span></button>`).join('')}</div></details>
       <button type="button" class="dl-btn" onclick="crmImpOpen()">Import CR (.docx)</button>`:''}<button type="button" class="dl-btn" onclick="crmXlsx()">Export Excel</button>${isAdmin()?`<button type="button" class="dl-btn" onclick="crmSetOpen()">Settings</button>`:''}</div></div>
   ${tplOk?'':`<div class="mr-note" style="margin-bottom:12px">The official CR Word template has not been uploaded yet, so Word export is off. ${isAdmin()?'Open <b>Settings</b> and upload <b>WQA2-CR-1001.docx</b> (or the current master).':'Ask an admin to upload it in CR Settings.'}</div>`}
+  ${(()=>{const M=crmMine();return M.length?`<div class="crm-wait"><b>Waiting for your approval (${M.length})</b>${M.map(r=>`<button type="button" onclick="crmOpen('${r.k}')">${crmE(r.no||'CR')} — ${crmE(String(r.subject||'').slice(0,70))}</button>`).join('')}</div>`:'';})()}
   <div class="crm-cnt">${Object.entries(C).map(([k,v])=>`<button type="button" class="${crmFlt.cnt===k?'on':''} ${k==='Overdue'&&v?'r':''}" onclick="crmFlt.cnt=crmFlt.cnt==='${k}'?'':'${k}';crmDash()"><b>${v}</b><span>${k}</span></button>`).join('')}</div>
   <div class="dl-card opr-pad"><div class="crm-flt">
     <input id="crf-q" placeholder="Search CR no, subject, system, equipment, KKS" value="${crmE(crmFlt.q||'')}" oninput="crmFlt.q=this.value;clearTimeout(window._crq);window._crq=setTimeout(crmDash,250)">
@@ -11196,14 +11200,18 @@ function crmSetOpen(){if(!isAdmin())return;const C=crmCfg;const T=C.template;
    <h4 class="crm-h4">Numbering — each project has its own series</h4>
    ${Object.entries(C.projects).map(([k,p])=>`<div class="opr-g" style="margin-bottom:8px"><label class="opr-f"><span>${crmE(p.name)} — prefix</span><input id="crs-p-${k}" value="${crmE(p.prefix)}" placeholder="${k==='T2'?'not set — numbers typed by hand':''}"></label><label class="opr-f"><span>Digits</span><input id="crs-d-${k}" type="number" min="2" max="6" value="${+p.digits||4}"></label><div class="opr-f"><span>Next number</span><em style="font-size:13px;padding-top:8px">${crmE(crmNextNo(k)||'—')}</em></div></div>`).join('')}
    <p class="opr-help">Qassim-2 only: <b>WQA2-CR-</b> + 4 digits (as WQA2-CR-1001), QASSIM ticked. Both plants: <b>WQGTA2-CR-</b> + 4 digits (as WQGTA2-CR-1017), QASSIM and TAIBA ticked.</p>
+   <h4 class="crm-h4">O&amp;M Lead — approves and signs CRs</h4><label class="opr-f"><span>Approver</span><select id="crs-lead"><option value="">Loading users…</option></select><em>CRs sent for approval go to this person; only he can approve (with his signature).</em></label>
    <h4 class="crm-h4">Clause / Article list</h4><p class="opr-help">Shown as tick boxes on the CR screen. Removing one hides it from the list only — CRs that already use it keep it.</p>
    <div class="crq-clg" id="crs-cl">${crmClList().map(c=>`<span class="crq-ch">${crmE(crmClTxt(c))}${c.title?' <em>'+crmE(c.title)+'</em>':''} <button type="button" class="crq-lnk" onclick="crmClHide('${c.id}')">✕</button></span>`).join('')}</div>
    <h4 class="crm-h4">File name of exports</h4><label class="opr-f"><span>Pattern</span><input id="crs-fn" value="${crmE(C.fileName||'{no}')}"><em>{no} = CR number, {rev} = 0,1,2…, {Rev} = Rev.00. Default “{no}” matches WQA2-CR-1001.docx.</em></label>
    <h4 class="crm-h4">AI writing help</h4><label class="crm-ck"><input type="checkbox" id="crs-ai" ${C.ai!==false?'checked':''}> Show the AI buttons (needs the “cr-ai” Edge Function in Supabase — paid per use)</label> <button type="button" class="dl-btn" onclick="crmAiTest()">Test the AI service</button> <span class="opr-help" id="crm-ai-st"></span>`,
-   `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmSetSave()">Save settings</button>`,780);}
+   `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmSetSave()">Save settings</button>`,780);crmLeadFill();}
+async function crmLeadFill(){const sel=opEl('crs-lead');if(!sel)return;let U=[];try{U=((await sbFetch('qas2_users?select=id,name,username,role,active&order=name.asc'))||[]).filter(u=>u.active!==false);}catch(e){}
+  const cur=crmCfg.lead;let pick=cur?String(cur.id):'';if(!pick){const g=U.find(u=>/abd?ullah/i.test(u.name||'')&&/muhanna|mohanna|muhana|مهنا/i.test(u.name||''));if(g)pick=String(g.id);}
+  sel.innerHTML='<option value="">— choose —</option>'+U.map(u=>`<option value="${crmE(u.id)}" data-n="${crmE(u.name||u.username)}" data-u="${crmE(u.username||'')}"${String(u.id)===pick?' selected':''}>${crmE(u.name||u.username)} (${crmE(u.role||'')})</option>`).join('');}
 async function crmSetSave(){const C=JSON.parse(JSON.stringify(crmCfg));Object.keys(C.projects).forEach(k=>{const p=opEl('crs-p-'+k).value.trim().toUpperCase();const g=Math.min(6,Math.max(2,+opEl('crs-d-'+k).value||4));if(p!==C.projects[k].prefix)C.projects[k].verified=false;C.projects[k].prefix=p;C.projects[k].digits=g;});
   const ps=Object.values(C.projects).map(p=>crmKey(p.prefix)).filter(Boolean);if(ps.some((p,i)=>ps.some((q,j)=>i!==j&&(p.startsWith(q)||q.startsWith(p))))){showToast('The two projects need different prefixes','error');return;}
-  C.clauses=(await pidGetSet('crm_cfg')||{}).clauses||C.clauses;C.fileName=opEl('crs-fn').value.trim()||'{no}';if(!/\{no\}/.test(C.fileName)){showToast('The file name must contain {no}','error');return;}C.ai=opEl('crs-ai').checked;
+  C.clauses=(await pidGetSet('crm_cfg')||{}).clauses||C.clauses;const le=opEl('crs-lead');if(le&&le.value){const o=le.selectedOptions[0];C.lead={id:le.value,name:o.dataset.n,username:o.dataset.u};}C.fileName=opEl('crs-fn').value.trim()||'{no}';if(!/\{no\}/.test(C.fileName)){showToast('The file name must contain {no}','error');return;}C.ai=opEl('crs-ai').checked;
   const cur=await pidGetSet('crm_cfg');C.template=(cur&&cur.template)||C.template;C.tplHist=(cur&&cur.tplHist)||C.tplHist||[];await pidPutSet('crm_cfg',C);crmCfg=C;opEl('crm-set').classList.remove('show');showToast('Settings saved','success');crmDash();}
 async function crmTplUp(f,after){const st=opEl('crm-tpl-st')||{style:{}};if(!f||!isAdmin())return;if(!/\.docx$/i.test(f.name)){st.textContent='Choose a .docx file';return;}st.textContent='Checking the form…';
   try{const buf=await f.arrayBuffer();const files=await crmUnzip(buf);const P=crmTplParse(files);if(P.probs.length)throw new Error('This is not the CR form: '+P.probs.join('; '));
@@ -11473,8 +11481,9 @@ async function crmExportPdf(){const d=crmDoc;if(!crmCfg.template){showToast('The
   catch(e){w.document.body.innerHTML='<p style="font:16px Segoe UI,Arial;padding:30px;color:#B91C1C">Could not make the PDF: '+String(e.message).replace(/</g,'&lt;')+'</p>';}}
 
 function crmNextHint(d){const s=crmSt(d.status);const T=CRM_TEAM[s];if(!T)return '';const cls=s==='Not Accepted'?'no':T[0]==='SPV'?'spv':T[0]==='EPC'?'epc':'om';
-  const rd=(d.rounds||[]).length;return `<div class="crq-next ${cls}"><b>${crmE(T[0])}</b><span>${crmPill(s)} ${crmE(T[1])}${rd?' · Round '+(rd+1):''}</span></div>`;}
-function crmSigLine(d){const S=d.sign||{};const it=(l,x)=>x&&x.name?`<span>${l}: <b>${crmE(x.name)}</b>${x.date?' · '+crmE(crmFmtD(x.date)):''}</span>`:'';const h=it('Originator',S.orig)+it('Supervisor (O&M Lead)',S.sup)+it('SPV Reviewer',S.spv);return h?`<div class="crq-sig">${h}</div>`:'';}
+  const rd=(d.rounds||[]).length;const L=d.lead||crmLead();const txt=s==='O&M Lead Review'&&L?(crmIsLead(d)?'Waiting for your approval — review, then Approve & sign or Not accepted.':'Waiting for approval by '+L.name+'.'):T[1];return `<div class="crq-next ${cls}"><b>${crmE(s==='O&M Lead Review'&&L?L.name:T[0])}</b><span>${crmPill(s)} ${crmE(txt)}${rd?' · Round '+(rd+1):''}</span></div>`;}
+function crmSigLine(d){const S=d.sign||{};const it=(l,x)=>x&&x.name?`<span>${l}: <b>${crmE(x.name)}</b>${x.date?' · '+crmE(crmFmtD(x.date)):''}${x.sig?' ✍️':''}</span>`:'';const L=d.lead||crmLead();const h=it('Originator',S.orig)+it('Supervisor (O&M Lead)',S.sup)+it('SPV Reviewer',S.spv);
+  return `<div class="crq-sig">${h}${L&&!S.sup?.name?`<span>Approver: <b>${crmE(L.name)}</b></span>`:''}${opCanEnter()?`<button type="button" class="crm-bk" onclick="crmSigShow()">My signature</button>`:''}</div>`;}
 function crmRespBlock(d){const s=crmSt(d.status);const R=d.resp||{};const show=['With EPC','EPC Response Received','Closed'].includes(s)||(d.rounds||[]).length;if(!show)return '';
   const ceE=opCanEnter()&&['With EPC','EPC Response Received'].includes(s);const ceO=opCanEnter()&&s==='EPC Response Received';
   const rounds=(d.rounds||[]).map((r,i)=>`<div class="crq-rd"><b>Round ${i+1}</b> — EPC: ${crmE((r.epc||'').slice(0,220))}${(r.epc||'').length>220?'…':''}<br>O&amp;M (not acceptable): ${crmE(r.remarks||'')}</div>`).join('');
@@ -11541,7 +11550,7 @@ function crmCounts(R){const c={};Object.entries(CRM_CNT_F).forEach(([k,f])=>c[k]
 // ── next steps
 function crmNextActs(d){if(!opCanEnter()||d.del)return [];const s=crmSt(d.status),sup=isSupervisor();const A=[];
   if(s==='Draft')A.push({to:'O&M Lead Review',l:'Send to O&M Lead',pri:1});
-  if(s==='O&M Lead Review'){A.push({to:'Draft',l:'Back to draft'});if(sup){A.push({to:'Not Accepted',l:'Not accepted'});A.push({to:'SPV Review',l:'Approve (O&M Lead)',pri:1});}}
+  if(s==='O&M Lead Review'){const lead=crmIsLead(d);if(lead||String(d.sign?.orig?.uid||'')===String(currentUser?.id||'')||isAdmin())A.push({to:'Draft',l:'Back to draft'});if(lead){A.push({to:'Not Accepted',l:'Not accepted'});A.push({to:'SPV Review',l:'Approve & sign',pri:1});}}
   if(s==='SPV Review')A.push({to:'With EPC',l:'SPV shared with EPC',pri:1});
   if(s==='With EPC')A.push({to:'EPC Response Received',l:'EPC response received',pri:1});
   if(s==='EPC Response Received'){A.push({to:'SPV Review',l:'Answer not acceptable — send O&M response'});A.push({to:'Closed',l:'Answer acceptable — close',pri:1});}
@@ -11549,7 +11558,7 @@ function crmNextActs(d){if(!opCanEnter()||d.del)return [];const s=crmSt(d.status
 function crmCheck(d,to){const m=[];const f=d.f;if(!d.no)m.push('CR No');if(!f.subject)m.push('Subject');if(!CRM_SEC.some(([k])=>(d.sec[k]||'').trim()))m.push('O&M Clarification (technical content)');
   if(to==='EPC Response Received'&&!(d.resp.epc||'').trim())m.push('EPC Response text');if(to==='Closed'&&!['Accepted','Accepted Subject To'].includes(d.resp.dec))m.push('O&M Response: Accepted or Accepted Subject To');
   if(to==='SPV Review'&&crmSt(d.status)==='EPC Response Received'&&!(d.resp.remarks||'').trim())m.push('O&M Response remarks (why the answer is not acceptable)');return m;}
-async function crmGo(to){const d=crmDoc;const from=crmSt(d.status);const me=currentUser?.name||'',t=crmToday();
+async function crmGoBase(to){const d=crmDoc;const from=crmSt(d.status);const me=currentUser?.name||'',t=crmToday();
   if(to==='reopen'){const r=prompt('Reason for reopening '+(d.no||'this CR'));if(!r)return;d.status=from==='Not Accepted'?'Draft':'EPC Response Received';if(from==='Closed'){d.dates.closed='';}if(await crmSaveDoc(d,'Reopened ('+from+') — '+r))crmDraw();return;}
   if(to==='Closed'&&!['Accepted','Accepted Subject To'].includes(d.resp.dec))d.resp.dec='Accepted';if(to==='SPV Review'&&from==='EPC Response Received')d.resp.dec='Rejected';
   const miss=crmCheck(d,to);if(miss.length&&to!=='Draft'&&to!=='Not Accepted'){dsModal('crm-v','Not ready yet','<p>Please complete:</p><ul>'+miss.map(x=>'<li>'+crmE(x)+'</li>').join('')+'</ul>','',520);if(to==='SPV Review'&&from==='EPC Response Received')d.resp.dec='';return;}
@@ -11561,7 +11570,7 @@ async function crmGo(to){const d=crmDoc;const from=crmSt(d.status);const me=curr
   if(to==='SPV Review'&&from==='EPC Response Received'){if(!confirm('Record that the EPC answer is not acceptable and send the O&M response back through SPV?\n\nThe current EPC response is kept in the history and the boxes are cleared for the next reply.'))return;
     d.rounds=(d.rounds||[]).concat([{epc:d.resp.epc,epcName:d.resp.epcName,epcDate:d.resp.epcDate,remarks:d.resp.remarks,by:me,at:crmNow()}]);}
   if(to==='O&M Lead Review'&&!d.sign.orig?.name)d.sign.orig={name:me,date:t};if(to==='O&M Lead Review'&&d.sign.orig&&!d.sign.orig.date)d.sign.orig.date=t;
-  if(to==='SPV Review'&&from==='O&M Lead Review')d.sign.sup={name:me,date:t};
+  if(to==='SPV Review'&&from==='O&M Lead Review')d.sign.sup=Object.assign({},d.sign.sup,{name:me,date:t});
   if(to==='EPC Response Received'){d.dates.responded=d.resp.epcDate||t;if(!d.resp.epcDate)d.resp.epcDate=t;if((d.rounds||[]).length){d.resp.dec='';d.resp.remarks='';d.resp.omName='';d.resp.omDate='';}}
   if(to==='Closed'){d.resp.omName=d.resp.omName||me;d.resp.omDate=d.resp.omDate||t;d.dates.closed=t;d.resp.closeDate=t;}
   if(to==='SPV Review'&&from==='EPC Response Received'){d.resp.omName=d.resp.omName||me;d.resp.omDate=t;}
@@ -11575,6 +11584,7 @@ function crmForm(files){const g=n=>files.find(f=>f.name===n);const dx=g('word/do
   const F={doc,body,rows,cells,find,probs:[]};const need=(k,re,from,to)=>{const x=find(re,from,to);if(!x)F.probs.push('“'+k+'” box not found');F[k]=x;return x;};
   need('qassim',/^QASSIM$/i);need('taiba',/^TAIBA$/i);need('req',/^Request\s*No/i);need('issue',/^Issue\s*Date/i);need('spec',/^Reference\s*Specification/i);need('clause',/^Clause/i);need('dwg',/^Project\s*DWG/i);need('subj',/^Subject/i);need('clar',/^O&M\s*Clarification/i);
   const o=need('orig',/^Originator/i);const s=need('sup',/^Supervisor/i);const v=need('spv',/^SPV\s*Reviewer/i);const e=need('epc',/^EPC\s*Response/i);
+  if(o){F.origS=find(/^Signature/i,o.r+1,o.r+3);}if(s){F.supS=find(/^Signature/i,s.r+1,s.r+3);}
   if(o)F.origD=find(/^Date/i,o.r+1,o.r+3);if(s)F.supD=find(/^Date/i,s.r+1,s.r+3);if(v)F.spvD=find(/^Date/i,v.r+1,v.r+3);
   if(e){F.epcPos=find(/^Position\s*and\s*Name/i,e.r+1);if(F.epcPos)F.epcD=find(/^Date/i,F.epcPos.r+1,F.epcPos.r+3);F.epcBox=e.r+1<rows.length&&cells[e.r+1].length===1&&!crmNorm(crmTx(cells[e.r+1][0]))&&(!F.epcPos||F.epcPos.r>e.r+1)?{r:e.r+1,c:0,tc:cells[e.r+1][0]}:null;
     const om=need('om',/^O&M\s*Response/i,e.r+1);if(om){F.acc=find(/^Accepted$/i,om.r+1,om.r+3);F.rej=find(/^Rejected$/i,om.r+1,om.r+3);F.ast=find(/^Accepted\s*Subject\s*To$/i,om.r+1,om.r+3);if(!F.acc||!F.rej||!F.ast)F.probs.push('the Accepted / Rejected / Accepted Subject To boxes were not found');
@@ -11597,6 +11607,9 @@ async function crmDocx(d,tpl,onStep){const files=tpl.files.map(f=>({name:f.name,
   crmSetTick(doc,prevCell(F.acc),R.dec==='Accepted');crmSetTick(doc,prevCell(F.rej),R.dec==='Rejected');crmSetTick(doc,prevCell(F.ast),R.dec==='Accepted Subject To');
   crmSetCell(doc,F.rem.tc,R.remarks||'',{newline:true});if(R.remarks)crmRowGrow(F.rows[F.rem.r]);crmSetCell(doc,F.omPos.tc,R.omName||'');if(F.omD)crmSetCell(doc,F.omD.tc,crmFmtD(R.omDate));
   const L=crmNumberImgs(d);const emb={};const rels=files.find(f=>f.name==='word/_rels/document.xml.rels');let relx=td.decode(rels.data);let n=0;
+  for(const [who,cell,k] of [['orig',F.origS,1],['sup',F.supS,2]]){const sg=S[who];if(!sg||!sg.sig||!cell)continue;try{const b=await crmImgBytes(sg.sig);const name=`media/crm_sig${k}.${b.ext}`;files.push({name:'word/'+name,data:b.u8});const rid='rIdCrmSig'+k;
+      relx=relx.replace('</Relationships>',`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${name}"/></Relationships>`);const [cx,cy]=crmFit(b.w,b.h,38*36000,9*36000);
+      const p=cell.tc.getElementsByTagNameNS(CRM_W,'p')[0];const sp=p&&p.getElementsByTagNameNS(CRM_W,'spacing')[0];if(sp&&sp.parentNode.localName==='pPr'&&/exact|atLeast/.test(sp.getAttributeNS(CRM_W,'lineRule')||sp.getAttribute('w:lineRule')||'')){sp.setAttributeNS(CRM_W,'w:lineRule','auto');sp.setAttributeNS(CRM_W,'w:line','240');}if(p)crmFrag(doc,`<w:r>${crmDrawing(rid,2900+k,cx,cy)}</w:r>`).forEach(x=>p.appendChild(x));crmRowGrow(F.rows[cell.r]);}catch(e){console.warn('signature',e);}}
   for(const im of L){n++;onStep&&onStep('Adding picture '+n+' of '+L.length);try{const b=await crmImgBytes(im.ann||im.ref);const name=`media/crm_${n}.${b.ext}`;files.push({name:'word/'+name,data:b.u8});const rid='rIdCrm'+n;
       relx=relx.replace('</Relationships>',`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${name}"/></Relationships>`);emb[im.id]={rid,id:3000+n,w:b.w,h:b.h};}catch(e){console.warn('image',im.id,e);}}
   let xml=new XMLSerializer().serializeToString(doc);xml=xml.replace(/<w:p(?: [^>]*)?><w:r><w:t>§CRMBODY§<\/w:t><\/w:r><\/w:p>/,crmBodyXml(d,emb));
@@ -11674,6 +11687,49 @@ async function crmTicketBox(t){const box=document.getElementById('tk-cr');if(!bo
   const L=ix.filter(r=>!r.del&&(r.pl||[]).map(String).includes(String(t.no)));const ce=typeof opCanEnter==='function'&&opCanEnter();
   if(!L.length&&!ce){box.remove();return;}
   box.innerHTML=`<span>Clarification:</span>${L.length?L.map(r=>`<a onclick="closeModal();switchTab('cr');setTimeout(()=>crmOpen('${r.k}'),300)">${crmE(r.no||'Draft CR')}</a> ${crmPill(crmSt(r.status))}`).join(' '):'<span style="color:#64748B">none</span>'}<span style="flex:1"></span>${ce?`<button class="btn sm" type="button" onclick="crmRaiseFromTicket('${String(t.id).replace(/'/g,'')}')">Raise CR</button>`:''}`;}
+
+// ── O&M Lead approval (named approver, e.g. Abdullah Al-Muhanna) and electronic signatures
+function crmLead(){return crmCfg.lead||null;}
+function crmIsLead(d){const L=d.lead||crmLead();return !!(L&&currentUser&&String(L.id)===String(currentUser.id));}
+async function crmSigOf(uid){try{const v=await pidGetSet('crm_sig:'+uid);return v&&v.ref?v:null;}catch(e){return null;}}
+// draw or upload a signature; saved per user, reused on every CR they sign
+function crmSigPad(onDone,title){dsModal('crm-sp',title||'My signature',`<p class="opr-help" style="margin-top:0">Sign with the mouse or finger, or upload a picture of your signature. It is saved once and placed on every CR you sign.</p>
+   <div class="crm-spw"><canvas id="crm-spc" width="900" height="300"></canvas></div>
+   <div class="crm-flt" style="margin-top:8px"><button type="button" class="dl-btn" onclick="crmSpClear()">Clear</button><label class="dl-btn">Upload picture<input type="file" accept="image/png,image/jpeg" hidden onchange="crmSpFile(this.files[0])"></label><span class="opr-help" id="crm-sp-st"></span></div>`,
+   `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmSpSave()">Save signature</button>`,720);
+  window._crmSpDone=onDone;const c=opEl('crm-spc'),g=c.getContext('2d');g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0B2A6F';c._ink=false;let on=false,last=null;
+  const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];};
+  c.addEventListener('pointerdown',e=>{on=true;last=pt(e);c.setPointerCapture(e.pointerId);});c.addEventListener('pointermove',e=>{if(!on)return;const p=pt(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;c._ink=true;});c.addEventListener('pointerup',()=>on=false);}
+function crmSpClear(){const c=opEl('crm-spc');c.getContext('2d').clearRect(0,0,c.width,c.height);c._ink=false;}
+function crmSpFile(f){if(!f)return;const im=new Image();im.onload=()=>{const c=opEl('crm-spc'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const k=Math.min(c.width/im.width,c.height/im.height);g.drawImage(im,(c.width-im.width*k)/2,(c.height-im.height*k)/2,im.width*k,im.height*k);
+  const D=g.getImageData(0,0,c.width,c.height),a=D.data;for(let i=0;i<a.length;i+=4){if(a[i]>200&&a[i+1]>200&&a[i+2]>200)a[i+3]=0;}g.putImageData(D,0,0);c._ink=true;};im.src=URL.createObjectURL(f);}
+async function crmSpSave(){const c=opEl('crm-spc');if(!c._ink){showToast('Sign first, or upload a picture','error');return;}
+  const g=c.getContext('2d'),D=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(D[(y*c.width+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1<=x0){showToast('Sign first','error');return;}const pad=8;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(c.width,x1+pad);y1=Math.min(c.height,y1+pad);
+  const o=document.createElement('canvas');o.width=x1-x0;o.height=y1-y0;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);const blob=await new Promise(r=>o.toBlob(r,'image/png'));
+  opEl('crm-sp-st').textContent='Saving…';try{const ref=await sbUploadBlob(FILES_BUCKET,`crm/sig/${sbSafeName(String(currentUser.id))}_${sbNewName('png')}`,blob);const v={ref,at:crmNow(),name:currentUser.name};await pidPutSet('crm_sig:'+currentUser.id,v);
+    opEl('crm-sp').classList.remove('show');showToast('Signature saved','success');const f=window._crmSpDone;window._crmSpDone=null;if(f)f(v);else crmDraw();}catch(e){opEl('crm-sp-st').textContent='Could not save: '+e.message;}}
+async function crmMySig(){const v=await crmSigOf(currentUser.id);if(v)return v;return new Promise(res=>crmSigPad(res,'Add your signature first'));}
+async function crmSigShow(){const v=await crmSigOf(currentUser.id);const u=v?await sbFileUrl(v.ref):'';dsModal('crm-sv2','My signature',v?`<div class="crm-spw" style="padding:14px;text-align:center"><img src="${u}" style="max-height:110px;max-width:100%"></div><p class="opr-help">Saved ${crmE(new Date(v.at).toLocaleString('en-GB'))}.</p>`:'<p>No signature saved yet.</p>',
+  `<span style="flex:1"></span><button class="btn primary" type="button" onclick="opEl('crm-sv2').classList.remove('show');crmSigPad()">${v?'Change':'Add'} signature</button>`,560);}
+// the next-step buttons: sending needs the originator's signature and a named O&M Lead; only that Lead can approve (with his signature)
+async function crmGo(to){const d=crmDoc;const from=crmSt(d.status);const me=currentUser?.name||'',t=crmToday();
+  if(to==='O&M Lead Review'&&from==='Draft'){const miss=crmCheck(d,to);if(miss.length)return crmGoBase(to);
+    const L=crmLead();if(!L){dsModal('crm-v','O&M Lead not set',`<p>Choose who approves CRs (the O&M Lead) in <b>CR ▸ Settings</b> first.</p>`,isAdmin()?`<span style="flex:1"></span><button class="btn primary" type="button" onclick="opEl('crm-v').classList.remove('show');crmSetOpen()">Open Settings</button>`:'',520);return;}
+    if(!confirm(`Send ${d.no} to ${L.name} for approval?\n\nYour name, today's date and your signature are put in the Originator box.`))return;
+    const sg=await crmMySig();if(!sg)return;d.lead=L;d.sign.orig={name:me,date:t,sig:sg.ref,uid:currentUser.id};const ok=await crmGoBase(to);if(crmSt(d.status)==='O&M Lead Review')crmNotifyLead(d);return ok;}
+  if(from==='O&M Lead Review'&&(to==='SPV Review'||to==='Not Accepted')){if(!crmIsLead(d)){showToast('Only '+((d.lead||crmLead()||{}).name||'the O&M Lead')+' can approve this CR','error');return;}
+    if(to==='SPV Review'){if(!confirm(`Approve ${d.no}?\n\nYour name, today's date and your signature are put in the Supervisor box.`))return;const sg=await crmMySig();if(!sg)return;d.sign.sup={name:me,date:t,sig:sg.ref,uid:currentUser.id};}}
+  if(to==='Draft'&&from==='O&M Lead Review'){d.sign.orig=Object.assign({},d.sign.orig,{sig:'',date:''});}
+  return crmGoBase(to);}
+function crmNotifyLead(d){const L=d.lead||crmLead();if(!L)return;const url=location.origin+location.pathname;const msg=`*CR for your approval: ${d.no}*\n${d.f.subject||''}\nFrom: ${currentUser?.name||''}\nOpen CORE ▸ CR: ${url}`;
+  dsModal('crm-nl','Sent to '+crmE(L.name),`<p>${crmE(d.no)} is now waiting for <b>${crmE(L.name)}</b>. He sees it under <b>CR ▸ Waiting for your approval</b> when he opens CORE.</p>`,
+   `<span style="flex:1"></span><a class="btn whatsapp" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Tell him on WhatsApp</a><button class="btn" type="button" onclick="opEl('crm-nl').classList.remove('show')">Done</button>`,560);}
+// waiting list + nav badge for the Lead
+function crmMine(){const me=currentUser&&String(currentUser.id);return (crmIdx||[]).filter(r=>!r.del&&crmSt(r.status)==='O&M Lead Review'&&String(r.lead||'')===me);}
+async function crmBadge(){try{if(!currentUser)return;await crmLoadCfg();if(!crmIdx)crmIdx=(await pidGetSet('crm_index'))||[];const n=crmMine().length;const b=document.getElementById('tab-cr');if(!b)return;
+  let s=b.querySelector('.crm-bdg');if(!n){if(s)s.remove();return;}if(!s){s=document.createElement('span');s.className='crm-bdg';b.appendChild(s);}s.textContent=n;s.title=n+' CR waiting for your approval';}catch(e){}}
+if(typeof showApp==='function'){const _crmSA=showApp;showApp=function(){const r=_crmSA.apply(this,arguments);setTimeout(crmBadge,1800);return r;};}
 
 (function(){const st=document.createElement('style');st.id='crm-pv-css';st.textContent=CRM_PV_CSS;document.head.appendChild(st);})();
 const NAV_SEC={cr:'cr',ops:'op',dashboard:'dash',new:'pl',register:'pl',approvals:'pl','dailyreport-new':'dr','dailyreport-register':'dr',docs:'lib',om:'lib',users:'adm',monthly:'mr'};

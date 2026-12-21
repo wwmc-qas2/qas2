@@ -551,6 +551,7 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .cpl-list{max-height:52vh;overflow:auto;border:1px solid #E2E8F0;border-radius:10px;margin-top:8px}.cpl-row{display:grid;grid-template-columns:24px 110px 1fr 90px;gap:8px;align-items:start;padding:8px 10px;border-bottom:1px solid #F1F5F9;font-size:13px;cursor:pointer}.cpl-row:hover{background:#F8FAFC}.cpl-row small{display:block;color:#64748B}.cpl-row .st{font-size:11.5px;font-weight:700}
 .tk-cr{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:#EAF2F7;font-size:13px;color:#16465F;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tk-cr a{font-weight:700;color:#1F3864;cursor:pointer}
 @media (max-width:600px){.cpl-row{grid-template-columns:24px 1fr}.cpl-row .st,.cpl-row>span:nth-child(2){grid-column:2}}
+.crm-aim-st{margin:6px 0 10px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13.5px}.crm-aim-st a.dl-btn{text-decoration:none;display:inline-block}.crm-aim-p{white-space:pre-wrap;font-size:12px;background:#F8FAFC;border-radius:8px;padding:10px;max-height:220px;overflow:auto}
 .opr-pad{padding:14px 16px}.opr-h{margin:0 0 10px;font-size:15px;color:#0F1E36}.opr-h small{font-weight:500;color:#64748B}.opr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}.opr-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569;font-weight:600}.opr-f.w{grid-column:1/-1}.opr-f em{font-weight:400;font-style:normal;color:#94A3B8}
 .opr-f input,.opr-f select,.opr-f textarea{font:inherit;font-size:13.5px;font-weight:400;color:#0F1E36;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box}.opr-f :disabled{background:#F8FAFC;color:#475569}
 .opr-sv{display:flex;justify-content:flex-end;margin-top:12px}.opr-m{border-collapse:collapse;width:100%;font-size:12.5px}.opr-m th,.opr-m td{border:1px solid #E2E8F0;padding:7px 8px;text-align:center}.opr-m thead th{background:#F8FAFC;font-size:11px;color:#475569}.opr-m tbody th{background:#F8FAFC;width:70px;color:#0F1E36;font-weight:700;font-size:12.5px}
@@ -8893,7 +8894,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1410';
+const APP_BUILD='20261221-1420';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10913,15 +10914,15 @@ function crmTxtIns(){const t=opEl('crm-ti-t').value.trim();const k=opEl('crm-ti-
   if(m==='r'&&cur&&!confirm('Replace the current text of this section?'))return;crmDoc.sec[k]=m==='r'||!cur?t:cur.trimEnd()+'\n\n'+t;crmLog(crmDoc,'Text inserted from a file into '+((CRM_SEC.find(s=>s[0]===k)||[])[1]||'opening text'));crmTouched();opEl('crm-ti').classList.remove('show');crmEdTab='tech';crmDraw();}
 // ── AI (Supabase Edge Function cr-ai; key kept on the server)
 function crmAiCtx(){const d=crmDoc,f=d.f;return {project:(crmCfg.projects[d.project]||{}).name,cr_no:d.no,subject:f.subject,discipline:f.discipline,system:f.system,equipment:f.equipment,kks:f.kks,location:f.location,reference_spec:Object.entries(d.spec||{}).filter(([k,v])=>v).map(([k])=>k.toUpperCase()).join(', '),clause:d.clause,documents:d.dwg,references:(d.refs||[]).filter(r=>!r.del).map(crmRefLine)};}
-async function crmAiCall(body){const r=await fetch(SB_URL+'/functions/v1/cr-ai',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({user:currentUser?.name||''},body))});
-  if(r.status===404)throw new Error('The AI service (Edge Function “cr-ai”) is not installed in Supabase yet. See supabase/functions/cr-ai/README.md.');const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('AI service error '+r.status));return j;}
+async function crmAiCall(body){if(crmCfg.aiMode==='manual')throw Object.assign(new Error('AI_OFF'),{off:1});let r;try{r=await fetch(SB_URL+'/functions/v1/cr-ai',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({user:currentUser?.name||''},body))});}catch(e){throw Object.assign(new Error('AI_OFF'),{off:1});}
+  if(r.status===404||r.status===401&&!r.headers.get('content-type'))throw Object.assign(new Error('AI_OFF'),{off:1});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('AI service error '+r.status));return j;}
 async function crmAi(action,k){const src=(crmDoc.sec[k]||'').trim();if(!src){showToast('Type some text in this section first','error');return;}
-  dsModal('crm-ai','✨ '+action,`<p class="opr-help">Working on it…</p>`,'',900);try{const j=await crmAiCall({action,text:src,context:crmAiCtx()});crmAiReview(action,[[k,src,j.text||'']],j.notes);}catch(e){dsModal('crm-ai','✨ '+action,`<p class="opr-imp-w">${crmE(e.message)}</p>`,'',700);}}
+  dsModal('crm-ai','✨ '+action,`<p class="opr-help">Working on it…</p>`,'',900);try{const j=await crmAiCall({action,text:src,context:crmAiCtx()});crmAiReview(action,[[k,src,j.text||'']],j.notes);}catch(e){if(e.off)return crmAiManual(action,k,src);dsModal('crm-ai','✨ '+action,`<p class="opr-imp-w">${crmE(e.message)}</p>`,'',700);}}
 async function crmAiDraft(){const d=crmDoc;const notes=CRM_SEC.map(([k,t])=>d.sec[k]?(t||'Opening')+':\n'+d.sec[k]:'').filter(Boolean).join('\n\n');
   dsModal('crm-ai','✨ Generate CR draft',`<p class="opr-help">Write your notes — what you saw, where, why it matters, what you want the EPC to answer. The AI only rearranges and words <b>your</b> facts into the CR sections; anything it cannot find in your notes is marked <code>[to be confirmed]</code>, never invented.</p>
    <textarea id="crm-ai-n" rows="12" class="crm-ta" placeholder="Notes, observations, field findings…">${crmE(notes)}</textarea>`,`<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmAiDraftGo()">Generate draft</button>`,820);}
 async function crmAiDraftGo(){const n=opEl('crm-ai-n').value.trim();if(n.length<20){showToast('Write a few lines of notes first','error');return;}dsModal('crm-ai','✨ Generate CR draft','<p class="opr-help">Writing the draft…</p>','',900);
-  try{const j=await crmAiCall({action:'Generate CR Draft',text:n,context:crmAiCtx()});const S=j.sections||{};const pairs=CRM_SEC.map(([k])=>[k,crmDoc.sec[k]||'',S[k]||'']).filter(p=>p[2]&&p[2]!==p[1]);if(!pairs.length)throw new Error('The AI returned no sections');crmAiReview('Generate CR Draft',pairs,j.notes);}catch(e){dsModal('crm-ai','✨ Generate CR draft',`<p class="opr-imp-w">${crmE(e.message)}</p>`,'',700);}}
+  try{const j=await crmAiCall({action:'Generate CR Draft',text:n,context:crmAiCtx()});const S=j.sections||{};const pairs=CRM_SEC.map(([k])=>[k,crmDoc.sec[k]||'',S[k]||'']).filter(p=>p[2]&&p[2]!==p[1]);if(!pairs.length)throw new Error('The AI returned no sections');crmAiReview('Generate CR Draft',pairs,j.notes);}catch(e){if(e.off)return crmAiManual('Generate CR Draft','free',crmDoc.sec.free||'',n);dsModal('crm-ai','✨ Generate CR draft',`<p class="opr-imp-w">${crmE(e.message)}</p>`,'',700);}}
 let crmAiPend=null;
 function crmAiReview(action,pairs,notes){crmAiPend={action,pairs};
   dsModal('crm-ai','✨ '+action+' — review',`<p class="opr-help">Red = removed, green = added. Edit the proposed text if needed. Check every number, KKS and document reference against the source before accepting.</p>${notes?`<div class="mr-note" style="margin:8px 0">${crmE(notes)}</div>`:''}
@@ -10933,6 +10934,30 @@ function crmDiff(a,b){const A=String(a).split(/(\s+)/),B=String(b).split(/(\s+)/
   const n=A.length,m=B.length;const L=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
   let i=0,j=0,o='';while(i<n&&j<m){if(A[i]===B[j]){o+=crmE(A[i]);i++;j++;}else if(L[i+1][j]>=L[i][j+1]){o+=`<del>${crmE(A[i])}</del>`;i++;}else{o+=`<ins>${crmE(B[j])}</ins>`;j++;}}
   while(i<n)o+=`<del>${crmE(A[i++])}</del>`;while(j<m)o+=`<ins>${crmE(B[j++])}</ins>`;return o.replace(/\n/g,'<br>');}
+
+// ── no AI service installed: copy a ready prompt to Claude, paste the answer back, then the same review (nothing is kept without “Accept”)
+const CRM_AI_RULES=`You help an O&M engineer at a combined-cycle power plant in Saudi Arabia write a formal "O&M Clarification Request" (CR) to the EPC contractor.
+STRICT RULES:
+1. Use ONLY facts in the text and context below. Never invent technical facts, KKS or tag numbers, equipment names or ratings, operating limits, set points, dates, quantities, contract clauses, standards, document or drawing numbers, revisions or vendor names.
+2. Where a needed fact is missing, write [to be confirmed] instead of guessing.
+3. Keep every number, unit, KKS code and document number exactly as written.
+4. Formal technical British English, objective tone, no exaggeration.
+5. Plain text only. Blank line between paragraphs. "- " for bullets, "1. " for numbered points. No markdown headings, no bold, no introduction or closing remarks — reply with the text only.`;
+const CRM_AI_TASK={'Improve Writing':'Improve clarity, flow and structure. Keep the meaning and every fact.','Make More Technical':'Use precise engineering terminology where the facts allow. Do not add facts.','Make More Professional':'Make the tone formal and suitable for a contractual clarification to the EPC.','Shorten':'Make it shorter and tighter. Keep every fact, number and reference.','Expand':'Explain more fully using only the reasoning already present. Do NOT add new facts; mark gaps with [to be confirmed].','Correct Grammar':'Correct grammar, spelling and punctuation only. Change nothing else.',
+  'Generate CR Draft':'Write the complete "O&M Clarification" text of the CR from the notes: a short description of the existing condition and the concern, its impact on operation / maintenance / safety where the notes say so, and end with the clarification requested from the EPC written as clear numbered questions.'};
+let crmAiM=null;
+function crmAiManual(action,k,src,notes){const c=crmAiCtx();const ctx=Object.entries(c).filter(([x,v])=>v&&(!Array.isArray(v)||v.length)).map(([x,v])=>x.replace(/_/g,' ')+': '+(Array.isArray(v)?v.join('; '):v)).join('\n');
+  const prompt=`${CRM_AI_RULES}\n\nCONTEXT\n${ctx}\n\nTASK\n${CRM_AI_TASK[action]||action}\n\nTEXT\n"""\n${notes||src}\n"""`;crmAiM={action,k,src,prompt};
+  dsModal('crm-ai','✨ '+action,`<p class="opr-help" style="margin-top:0">The built-in AI service is not set up, so use Claude directly — no cost:</p>
+   <ol class="crm-aim-st"><li><button type="button" class="dl-btn pri" onclick="crmAiCopy()">1 · Copy the request</button> <span class="opr-help" id="crm-aim-ok"></span></li>
+   <li><a class="dl-btn" href="https://claude.ai/new" target="_blank" rel="noopener">2 · Open Claude</a> <span class="opr-help">paste it there and send</span></li>
+   <li>3 · Copy Claude’s answer and paste it here:</li></ol>
+   <textarea id="crm-aim-t" rows="10" class="crm-ta" placeholder="Paste Claude’s answer here"></textarea>
+   <details style="margin-top:8px"><summary class="opr-help">See the request</summary><pre class="crm-aim-p">${crmE(prompt)}</pre></details>`,
+   `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmAiManualGo()">Review the change</button>`,860);}
+async function crmAiCopy(){const t=crmAiM&&crmAiM.prompt;if(!t)return;try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}const o=opEl('crm-aim-ok');if(o)o.textContent='Copied ✓';}
+function crmAiManualGo(){const M=crmAiM;if(!M)return;let v=(opEl('crm-aim-t').value||'').trim().replace(/^```[a-z]*\n?|```$/g,'').replace(/^"""\n?|"""$/g,'').trim();if(!v){showToast('Paste Claude’s answer first','error');return;}
+  v=v.replace(/^#+\s*/gm,'').replace(/\*\*(.+?)\*\*/g,'$1');crmAiReview(M.action,[[M.k,M.src,v]]);}
 
 // ── images & drawings
 const CRM_IMG_MAX=15e6;

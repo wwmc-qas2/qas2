@@ -8900,7 +8900,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1900';
+const APP_BUILD='20261221-1910';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -11107,7 +11107,8 @@ async function crmRevWord(n){const s=crmRevSnap(n);if(s)crmExportWord(false,s);}
 // ── Word export (official template, filled in place)
 async function crmExportWord(store,snap){const d=snap||crmDoc;if(!crmCfg.template){showToast('The official template has not been uploaded yet (CR Settings)','error');return;}
   if(!snap&&crmDirty&&crmCanEdit(d)&&!await crmSave(true))return;showToast('Building the Word file…');
-  try{const tpl=await crmTplLoad();const blob=await crmDocx(d,tpl);const name=crmFileName(d,'docx');crmDl(blob,name);
+  if(!snap&&!await crmSigReady())return;
+  try{const tpl=await crmTplLoad();const blob=await crmDocx(snap?d:crmDraftSigned(d),tpl);const name=crmFileName(d,'docx');crmDl(blob,name);
     if(!snap){try{const ref=await sbUploadBlob(FILES_BUCKET,`crm/${d.k}/word/${sbNewName('')}/${sbSafeName(name)}`,blob);d.files=d.files||{};const F=d.files[d.rev]=d.files[d.rev]||{list:[]};F.list=(F.list||[]).concat([{ref,name,at:crmNow(),by:currentUser?.name||'',status:d.status}]).slice(-20);F.docx=ref;
       if(opCanEnter())await crmSaveDoc(d,'Word file exported ('+name+')');}catch(e){console.warn('word store',e);}}
   }catch(e){showToast('Word export failed: '+e.message,'error');}}
@@ -11495,8 +11496,9 @@ function crmQCard(){const c=opEl('crq-c2');const d=crmDoc;if(!c||!d)return;const
 async function crmDwgAdd(f){if(!f)return;const before=crmDoc.imgs.length;await crmImgAdd([f]);const im=crmDoc.imgs[crmDoc.imgs.length-1];if(crmDoc.imgs.length>before&&im){im.cap=im.cap||'Drawing extract.';im.kind='dwg';crmTouched();crmImgEdit(im.id);}}
 // Export PDF = the Word file made from the official template, drawn page by page (same engine as Form → PDF)
 async function crmExportPdf(){const d=crmDoc;if(!crmCfg.template){showToast('The official template has not been uploaded yet (CR Settings)','error');return;}
+  if(crmNeedsMySig(d)&&!window._crmMySig){crmSigPad(v=>{window._crmMySig=v;showToast('Signature saved — press Export PDF again','success');crmDraw();},'Your signature for the form');return;}
   const w=window.open('','_blank');if(!w){showToast('Allow pop-ups for this site to open the PDF','error');return;}w.document.write('<p style="font:16px Segoe UI,Arial;padding:30px;color:#475569">Preparing the PDF…</p>');
-  try{if(crmDirty&&crmCanEdit(d))await crmSave(true);const tpl=await crmTplLoad();const blob=await crmDocx(d,tpl);const out=await fpRender(await blob.arrayBuffer());crmFpPrint({name:crmFileName(d,'pdf').replace(/\.pdf$/,''),out},w);if(opCanEnter())crmLog(d,'PDF exported');}
+  try{if(crmDirty&&crmCanEdit(d))await crmSave(true);const tpl=await crmTplLoad();const blob=await crmDocx(crmDraftSigned(d),tpl);const out=await fpRender(await blob.arrayBuffer());crmFpPrint({name:crmFileName(d,'pdf').replace(/\.pdf$/,''),out},w);if(opCanEnter())crmLog(d,'PDF exported');}
   catch(e){w.document.body.innerHTML='<p style="font:16px Segoe UI,Arial;padding:30px;color:#B91C1C">Could not make the PDF: '+String(e.message).replace(/</g,'&lt;')+'</p>';}}
 
 function crmNextHint(d){const s=crmSt(d.status);const T=CRM_TEAM[s];if(!T)return '';const cls=s==='Not Accepted'?'no':T[0]==='SPV'?'spv':T[0]==='EPC'?'epc':'om';
@@ -11755,7 +11757,7 @@ async function crmSpSave(){const c=opEl('crm-spc');if(!c._ink){showToast('Sign f
   const g=c.getContext('2d'),D=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(D[(y*c.width+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   if(x1<=x0){showToast('Sign first','error');return;}const pad=8;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(c.width,x1+pad);y1=Math.min(c.height,y1+pad);
   const o=document.createElement('canvas');o.width=x1-x0;o.height=y1-y0;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);const blob=await new Promise(r=>o.toBlob(r,'image/png'));
-  opEl('crm-sp-st').textContent='Saving…';try{const ref=await sbUploadBlob(FILES_BUCKET,`crm/sig/${sbSafeName(String(currentUser.id))}_${sbNewName('png')}`,blob);const v={ref,at:crmNow(),name:currentUser.name};await pidPutSet('crm_sig:'+currentUser.id,v);
+  opEl('crm-sp-st').textContent='Saving…';try{const ref=await sbUploadBlob(FILES_BUCKET,`crm/sig/${sbSafeName(String(currentUser.id))}_${sbNewName('png')}`,blob);const v={ref,at:crmNow(),name:currentUser.name};await pidPutSet('crm_sig:'+currentUser.id,v);window._crmMySig=v;
     opEl('crm-sp').classList.remove('show');showToast('Signature saved','success');const f=window._crmSpDone;window._crmSpDone=null;if(f)f(v);else crmDraw();}catch(e){opEl('crm-sp-st').textContent='Could not save: '+e.message;}}
 async function crmMySig(){const v=await crmSigOf(currentUser.id);if(v)return v;return new Promise(res=>crmSigPad(res,'Add your signature first'));}
 async function crmSigShow(){const v=await crmSigOf(currentUser.id);const u=v?await sbFileUrl(v.ref):'';dsModal('crm-sv2','My signature',v?`<div class="crm-spw" style="padding:14px;text-align:center"><img src="${u}" style="max-height:110px;max-width:100%"></div><p class="opr-help">Saved ${crmE(new Date(v.at).toLocaleString('en-GB'))}.</p>`:'<p>No signature saved yet.</p>',
@@ -11794,6 +11796,13 @@ async function crmLeadChange(){const d=crmDoc;let U=[];try{U=((await sbFetch('qa
   `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmLeadChangeGo()">Send to this approver</button>`,520);}
 async function crmLeadChangeGo(){const d=crmDoc;const s=opEl('crm-lc-s');const o=s.selectedOptions[0];if(!o)return;const L={id:s.value,name:o.dataset.n};if(String(L.id)===String(currentUser.id)&&!isAdmin()){showToast('You cannot approve your own CR','error');return;}
   const prev=(d.lead||{}).name||'';d.lead=L;opEl('crm-lc').classList.remove('show');if(await crmSaveDoc(d,'Approver changed'+(prev?' from '+prev:'')+' to '+L.name)){crmNotifyLead(d);crmDraw();}}
+
+// a Draft exported by its originator carries his signature and today's date (the saved CR is signed for real when it is sent)
+function crmNeedsMySig(d){return !!d&&crmSt(d.status)==='Draft'&&opCanEnter()&&!d.del&&(!d.sign?.orig?.name||d.sign.orig.name===currentUser?.name||String(d.sign?.orig?.uid||'')===String(currentUser?.id||''));}
+async function crmSigReady(){const d=crmDoc;if(!crmNeedsMySig(d))return true;if(!window._crmMySig)window._crmMySig=await crmSigOf(currentUser.id);if(window._crmMySig)return true;
+  return new Promise(res=>{crmSigPad(v=>{window._crmMySig=v;res(true);},'Your signature for the form');const m=opEl('crm-sp');const obs=new MutationObserver(()=>{if(!m.classList.contains('show')){obs.disconnect();if(!window._crmMySig)res(true);}});obs.observe(m,{attributes:true,attributeFilter:['class']});});}
+function crmDraftSigned(d){if(!crmNeedsMySig(d)||!window._crmMySig)return d;const c=JSON.parse(JSON.stringify(d));c.sign=c.sign||{};c.sign.orig={name:currentUser.name,date:c.sign.orig?.date||crmToday(),sig:window._crmMySig.ref,uid:currentUser.id};return c;}
+if(typeof showApp==='function'){const _crmSA3=showApp;showApp=function(){const r=_crmSA3.apply(this,arguments);window._crmMySig=null;setTimeout(async()=>{try{if(currentUser)window._crmMySig=await crmSigOf(currentUser.id);}catch(e){}},1500);return r;};}
 
 // ── notifications: ask the Lead to check a CR (phone push when installed, plus in-CORE notice), and tell the originator the result
 async function crmPushCall(k,kind){try{await fetch(SB_URL+'/functions/v1/cr-push',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({cr:k,kind})});}catch(e){}}

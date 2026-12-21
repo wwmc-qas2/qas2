@@ -382,7 +382,7 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .op-done{font-size:12.5px;padding:4px 0;color:#1F2937}.op-done small{color:#6B7280}.op-warn-t{color:#B45309;font-weight:700}
 .op-up{display:flex;gap:10px;font-size:12.5px;padding:3px 0}.op-up span{min-width:90px;color:#4472C4;font-weight:700}
 .op-todo{display:flex;align-items:center;gap:10px;border:1px solid #E3E8EF;border-left:4px solid #F5A524;border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}.op-todo:hover{background:#F8FAFC}.op-todo.ok{border-left-color:#16A34A}
-.op-todo b{flex:none;color:#1F3864;font-size:13px}.op-todo span{flex:1;font-size:12.5px;color:#4B5563}.op-todo i{font-style:normal;color:#94A3B8}
+.op-todo{flex-wrap:wrap}.op-todo b{flex:0 1 auto;min-width:0;color:#1F3864;font-size:13px}.op-todo span{min-width:160px}@media (max-width:600px){.op-todo b{flex:1 1 100%}.op-todo span{min-width:0}}.op-todo span{flex:1;font-size:12.5px;color:#4B5563}.op-todo i{font-style:normal;color:#94A3B8}
 .op-ks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.op-k{border:1px solid #E3E8EF;border-radius:10px;padding:8px 10px}.op-k b{font-size:17px;color:#1F3864}.op-k span{font-size:11px;color:#64748B;margin-left:4px}.op-k small{display:block;font-size:11px;color:#6B7280;margin-top:2px}.op-k.na b{color:#CBD5E1}
 .op-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.op-bar select,.op-bar input[type=search]{padding:7px 10px;border:1px solid var(--border,#D6DCE5);border-radius:8px;font:inherit;font-size:13px}.op-bar input[type=search]{min-width:220px}
 .op-t{width:100%;border-collapse:collapse;font-size:13px;background:#fff}.op-t th{background:#1F3864!important;color:#fff!important;font-size:11.5px;padding:8px;text-align:left;white-space:nowrap}.op-t th small{display:block;font-weight:500;opacity:.75}
@@ -437,7 +437,7 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .dl-flt{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:-4px 0 12px}.dl-flt select,.dl-flt input[type=search]{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff}.dl-flt input[type=search]{min-width:240px}
 .dl-chip.due{background:#FEF3C7;color:#B45309}.dl-chip.bad{background:#FEE2E2;color:#B91C1C}.co-bar{position:static}.co-bar .evx-act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.co-bar .evx-act svg{width:15px;height:15px}.dl-flt input[type=month]{font:inherit;font-size:13.5px;padding:6px 10px;border:1px solid #CBD5E1;border-radius:8px;background:#fff}.is-sw button{padding:7px 14px;font-size:13px}.dl-nm .op-nrc{margin:0 0 0 8px;vertical-align:1px}.co-wh{margin-left:auto}.co-tip{margin:-4px 2px 12px}
 .op-cgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;padding:12px 14px}.op-cg{display:flex;flex-direction:column;gap:8px;border:1px solid #E2E8F0;border-radius:10px;padding:12px;background:#fff}.op-cg.today,.op-cg.late{border-color:#FCD34D;background:#FFFDF5}.op-cg.late{border-color:#FCA5A5;background:#FFF8F8}
-@media (max-width:760px){.dl-flt input[type=search]{min-width:0;flex:1}.co-wh{margin-left:0}.op-cgs{grid-template-columns:1fr;padding:10px}}
+@media (max-width:760px){.dl-flt input[type=search]{min-width:0;flex:1 1 100%}.co-wh{margin-left:0}.op-cgs{grid-template-columns:1fr;padding:10px}}
 .ds-top{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}.ds-out{width:100%;min-height:52vh;font:13px/1.55 Consolas,'Segoe UI',monospace;padding:12px 14px;border:1px solid #CBD5E1;border-radius:10px;background:#F0FDF4;resize:vertical;box-sizing:border-box}
 .ds-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .mrc{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #E2E8F0;border-left-width:4px;border-radius:9px;margin-top:6px;font-size:13px}.mrc i{width:8px;height:8px;border-radius:50%;flex:none}.mrc span{flex:1}
@@ -7020,7 +7020,7 @@ async function opTodayMore(t){
   try{const rs=await fetchReportsByDate(t);const me=currentUser?.username;const mine=(rs||[]).filter(r=>r.submitted_by_username===me);const el=opEl('op-st-dr');
     if(el){const ok=mine.length>0;el.className='op-step'+(ok?' ok':'');el.querySelector('.op-sn').textContent=ok?'✓':'4';el.querySelector('small').textContent=ok?`Submitted${mine[0].report_no?' · '+mine[0].report_no:''} — ${(rs||[]).length} report${(rs||[]).length===1?'':'s'} today from the team`:`Not submitted yet · ${(rs||[]).length} report${(rs||[]).length===1?'':'s'} from the team today`;el.querySelector('.op-pb i').style.width=ok?'100%':'0%';const b=el.querySelector('button');b.textContent=ok?'View':'Write';b.className='btn sm'+(ok?'':' primary');if(ok)el.onclick=()=>switchTab('dailyreport-register');}}catch(e){}
   const box=opEl('op-today-att');if(!box||isViewer())return;const rows=[];
-  if(isAdmin||isSupervisor){let lb='';try{lb=localStorage.getItem('qas2_last_full_backup')||'';}catch(e){}const age=lb?opDays(lb,t):null;
+  if(isAdmin()){let lb='';try{lb=localStorage.getItem('qas2_last_full_backup')||'';}catch(e){}const age=lb?opDays(lb,t):null;
     if(age==null||age>=7)rows.push(`<div class="op-todo" onclick="navPick('users','sm-panel')"><b>Full backup — ${age==null?'none from this computer yet':'last one '+age+' days ago'}</b><span>Download a copy of all data, photos and files every week — nothing is changed</span><i>→</i></div>`);}
   try{const tk=await fetchAllTickets();const op=(tk||[]).filter(x=>x.status==='OPEN');const a=op.filter(x=>x.priority==='A');
     if(op.length)rows.push(`<div class="op-todo ${a.length?'':'ok'}" onclick="switchTab('register')"><b>Punch list — ${op.length} open</b><span>${a.length?`<b class="pri-A">${a.length} category A</b> · `:''}tap to open the register</span><i>→</i></div>`);}catch(e){}
@@ -8900,7 +8900,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1600';
+const APP_BUILD='20261221-1630';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10829,7 +10829,7 @@ async function crmOpen(k){const B=opEl('crm-body');B.innerHTML='<div class="dl-c
   let loc=null;try{loc=JSON.parse(localStorage.getItem('crm_local_'+k)||'null');}catch(e){}
   if(loc&&loc.at>d.upd&&opCanEnter()&&confirm('There are unsaved changes for this CR on this device from '+new Date(loc.at).toLocaleString('en-GB')+'.\n\nOK = recover them\nCancel = discard them and open the saved version')){crmDoc=Object.assign(loc.d,{ver:d.ver});crmDirty=true;}else{try{localStorage.removeItem('crm_local_'+k);}catch(e){}crmDoc=d;crmDirty=false;}
   crmPage='ed';crmView='quick';crmEdTab=crmEdTab||'proj';crmDraw();}
-function crmBack(){if(crmDirty&&crmCanEdit(crmDoc)&&!confirm('You have changes that are not saved yet. Leave without saving? (A copy stays on this device and is offered next time.)'))return;clearTimeout(crmSaveT);crmPage='dash';crmDoc=null;crmDash();}
+function crmBack(){if(crmDirty&&crmCanEdit(crmDoc)&&!confirm('You have changes that are not saved yet. Leave without saving? (A copy stays on this device and is offered next time.)'))return;clearTimeout(crmSaveT);crmPage='dash';crmDoc=null;crmDash();if(typeof navPush==='function')navPush();}
 // ── editor
 const CRM_TABS=[['proj','1 Project'],['det','2 CR details'],['tech','3 Technical content'],['img','4 Images & drawings'],['ref','5 References'],['rev','6 Review & response'],['prev','7 Preview'],['hist','History']];
 function crmF(id,label,v,type,ce,o){o=o||{};const req=o.req?' <i class="crm-req">*</i>':'';const dis=ce?'':'disabled';const oi=`oninput="crmSet('${o.path||id}',this.value)" onchange="crmSet('${o.path||id}',this.value)"`;
@@ -11486,7 +11486,7 @@ function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;d.s
     ${crmCanDel(d)?`<div style="text-align:right;margin-top:10px"><button type="button" class="crq-del" onclick="crmDel()">Delete CR</button></div>`:''}
     ${nx.length?`<div class="crq-wf">${nx.map(a=>`<button type="button" class="dl-btn ${a.pri?'pri':''}" onclick="crmGo('${a.to}')">${a.l}</button>`).join('')}</div>`:''}
    </div></div>`;
-  crmQCard();crmImgThumbs();}
+  crmQCard();crmImgThumbs();if(typeof navPush==='function')navPush();}
 function crmQCard(){const c=opEl('crq-c2');const d=crmDoc;if(!c||!d)return;const P=crmCfg.projects[d.project]||{};const t=(d.sec.free||'').trim();const n=crmLiveImgs(d).length;
   c.innerHTML=`<div class="crq-c2m">${crmE(P.short||'')}${d.f.discipline?' · '+crmE(d.f.discipline):''}${d.no?' · '+crmE(d.no):''}</div><div class="crq-c2s">${crmE(d.f.subject||'CR Subject')}</div><div class="crq-c2t">${t?crmE(t.length>260?t.slice(0,260)+'…':t):'Technical content preview'}</div>${n?`<div class="crq-c2m">${n} picture${n>1?'s':''}</div>`:''}`;}
 async function crmDwgAdd(f){if(!f)return;const before=crmDoc.imgs.length;await crmImgAdd([f]);const im=crmDoc.imgs[crmDoc.imgs.length-1];if(crmDoc.imgs.length>before&&im){im.cap=im.cap||'Drawing extract.';im.kind='dwg';crmTouched();crmImgEdit(im.id);}}
@@ -11799,6 +11799,21 @@ async function crmVapidMake(){if(!isAdmin())return;if(crmCfg.vapid&&!confirm('Ma
   const C=(await pidGetSet('crm_cfg'))||{};C.vapid=pub;await pidPutSet('crm_cfg',Object.assign(C,{projects:C.projects||crmCfg.projects}));crmCfg.vapid=pub;
   dsModal('crm-vk','Notification keys',`<p>Put these two values in <b>Supabase → Edge Functions → Secrets</b>, then deploy the <b>cr-push</b> function (see <code>supabase/functions/cr-push/README.md</code>). The private key is shown only now — it is not stored in CORE.</p>
    <label class="opr-f w"><span>VAPID_PUBLIC_KEY</span><input readonly value="${crmE(pub)}" onclick="this.select()"></label><label class="opr-f w"><span>VAPID_PRIVATE_KEY</span><input readonly value="${crmE(priv)}" onclick="this.select()"></label>`,'',640);}
+
+// ══ phone / browser Back button: moves inside CORE (closes the open window, goes back to the previous page of the site) instead of leaving the site
+(function(){let navPop=false,navReady=false,lastExit=0;const cur=()=>({t:getActiveTabState()||'dashboard',ed:typeof crmPage!=='undefined'&&crmPage==='ed'&&getActiveTabState()==='cr'?1:0});
+  const same=(a,b)=>a&&b&&a.t===b.t&&!!a.ed===!!b.ed;
+  window.navPush=function(){if(navPop||!navReady||!currentUser)return;const s=cur();if(same(history.state,s))return;history.pushState(s,'');};
+  if(typeof switchTab==='function'){const _sw=switchTab;switchTab=function(){const r=_sw.apply(this,arguments);setTimeout(navPush,0);return r;};}
+  if(typeof showApp==='function'){const _sa=showApp;showApp=function(){const r=_sa.apply(this,arguments);if(!navReady){navReady=true;try{history.replaceState({root:1},'');history.pushState(cur(),'');}catch(e){}}return r;};}
+  window.addEventListener('popstate',e=>{if(!navReady||!currentUser)return;const st=e.state||{};
+    const open=[...document.querySelectorAll('.modal-bg.show')].filter(m=>m.offsetParent!==null||getComputedStyle(m).display!=='none');
+    const lb=document.querySelector('#lightbox.show,.lightbox.show');
+    if(open.length||lb){navPop=true;try{if(lb)lb.classList.remove('show');else{const m=open[open.length-1];if(m.id==='modal-bg'&&typeof closeModal==='function')closeModal();else m.classList.remove('show');}}finally{navPop=false;}history.pushState(cur(),'');return;}
+    if(st.root||!st.t){if(Date.now()-lastExit<2500){history.back();return;}lastExit=Date.now();showToast('Press Back again to leave CORE');history.pushState(cur(),'');return;}
+    navPop=true;try{if(st.t==='cr'&&getActiveTabState()==='cr'&&!st.ed&&typeof crmPage!=='undefined'&&crmPage==='ed'){if(crmDirty&&crmCanEdit(crmDoc)&&!confirm('Leave this CR without saving? (A copy stays on this device.)')){navPop=false;history.pushState(cur(),'');return;}crmPage='dash';crmDoc=null;crmDash();}
+      else if(st.t!==getActiveTabState())switchTab(st.t);}finally{navPop=false;}});
+})();
 
 (function(){const st=document.createElement('style');st.id='crm-pv-css';st.textContent=CRM_PV_CSS;document.head.appendChild(st);})();
 const NAV_SEC={cr:'cr',ops:'op',dashboard:'dash',new:'pl',register:'pl',approvals:'pl','dailyreport-new':'dr','dailyreport-register':'dr',docs:'lib',om:'lib',users:'adm',monthly:'mr'};

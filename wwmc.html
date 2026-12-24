@@ -8900,7 +8900,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261221-1920';
+const APP_BUILD='20261224-1200';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -11469,7 +11469,9 @@ function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;d.s
       <span class="crq-no">CR No <b id="crm-nov">${crmE(d.no||'—')}</b>${opCanEnter()&&!d.del&&(isAdmin()||crmCanEdit(d)&&crmSt(d.status)==='Draft')?`<button type="button" class="crq-lnk2" onclick="crmNoEdit()">✎ Change</button>`:''}<em>${d.no&&pc.prefix&&d.no===crmNextNo(d.project)?'auto':''}</em></span></div>
     ${!pc.prefix?`<p class="opr-help" style="margin:4px 0 0">${crmE(pc.short)} numbering is not set — type the number from document control.</p>`:''}
     <label class="crq-l" for="crm-subject">CR Subject</label>
-    <input class="crq-in" id="crm-subject" value="${crmE(d.f.subject)}" placeholder="Enter technical clarification subject" ${ce?'':'disabled'} oninput="crmSet('f.subject',this.value);crmQCard()">
+    <input class="crq-in" id="crm-subject" value="${crmE(d.f.subject)}" placeholder="Enter technical clarification subject" ${ce?'':'disabled'} oninput="crmSet('f.subject',this.value);crmQCard();const t=opEl('crm-title');if(t)t.placeholder=this.value||'Short title for the header'">
+    <label class="crq-l" for="crm-title">Title on the form header <span class="crq-opt">the “TITLE” box — empty = same as the subject</span></label>
+    <input class="crq-in sq" id="crm-title" value="${crmE(d.f.title||'')}" placeholder="${crmE(d.f.subject||'Short title for the header')}" ${ce?'':'disabled'} oninput="crmSet('f.title',this.value)">
     <label class="crq-l" for="crm-disc">Discipline</label>
     <select class="crq-in" id="crm-disc" ${ce?'':'disabled'} onchange="crmSet('f.discipline',this.value);crmQCard()"><option value="">Select discipline</option>${CRM_DISC.map(x=>`<option${x===d.f.discipline?' selected':''}>${crmE(x)}</option>`).join('')}</select>
     <div class="crq-l">Reference Specification</div>
@@ -11654,6 +11656,9 @@ async function crmDocx(d,tpl,onStep){const files=tpl.files.map(f=>({name:f.name,
   rels.data=relx;files.find(f=>f.name==='word/document.xml').data=xml;
   const ct=files.find(f=>f.name==='[Content_Types].xml');let ctx=td.decode(ct.data);['png','jpeg'].forEach(e=>{if(!new RegExp('Extension="'+e+'"','i').test(ctx))ctx=ctx.replace('<Default ',`<Default Extension="${e}" ContentType="image/${e}"/><Default `);});ct.data=ctx;
   files.filter(f=>/^word\/footer\d*\.xml$/.test(f.name)).forEach(f=>{f.data=td.decode(f.data).replace(/>(\s*)Rev\s*\d+(\s*)</,`>$1Rev${d.rev||0}$2<`);});
+  // the "TITLE" box of the page header gets the CR title (or the subject); long titles get a smaller font so they stay in the box
+  {const title=String(d.f.title||d.f.subject||'').trim();if(title){const sz=title.length<=28?0:title.length<=60?20:title.length<=110?16:14;
+    files.filter(f=>/^word\/header\d*\.xml$/.test(f.name)).forEach(f=>{let x=td.decode(f.data);x=x.replace(/<w:r>(<w:rPr>((?:(?!<\/w:rPr>)[\s\S])*)<\/w:rPr>)?<w:t(?: [^>]*)?>\s*TITLE\s*<\/w:t><\/w:r>/g,(m,a,rp)=>{let r=(rp||'').replace(/<w:sz w:val="\d+"\/>|<w:szCs w:val="\d+"\/>/g,'');if(sz)r+=`<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`;return `<w:r><w:rPr>${r}</w:rPr><w:t xml:space="preserve">${crmXe(title)}</w:t></w:r>`;});f.data=x;});}}
   const core=files.find(f=>f.name==='docProps/core.xml');if(core){core.data=td.decode(core.data).replace(/<dc:title>[\s\S]*?<\/dc:title>/,'').replace('</cp:coreProperties>',`<dc:title>${crmXe((d.no||'CR')+' — '+(d.f.subject||''))}</dc:title></cp:coreProperties>`).replace(/<cp:lastModifiedBy>[\s\S]*?<\/cp:lastModifiedBy>/,`<cp:lastModifiedBy>${crmXe(currentUser?.name||'CORE')}</cp:lastModifiedBy>`);}
   return crmZip(files.filter(f=>!(drop.includes(f.name)&&!keep.has(f.name))));}
 // ── import a filled form (.docx)

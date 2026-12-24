@@ -558,6 +558,7 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .crq-no b{font-size:14px;color:#0F1E36}.crq-no em{font-style:normal;font-size:11px;color:#94A3B8}.crq-lnk2{border:0;background:none;font:inherit;font-size:12.5px;color:#2563EB;cursor:pointer;padding:0 2px}
 .crq-del{border:0;background:none;font:inherit;font-size:13px;color:#B91C1C;cursor:pointer;text-decoration:underline}
 .crm-deld{margin-bottom:12px;background:#FFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px}.crm-deld summary{cursor:pointer;font-size:13px;color:#64748B}.crm-deld div{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #F1F5F9;font-size:13px}
+.crq-3{display:grid;grid-template-columns:1fr 1fr 0.7fr;gap:12px}@media (max-width:600px){.crq-3{grid-template-columns:1fr}}
 .opr-pad{padding:14px 16px}.opr-h{margin:0 0 10px;font-size:15px;color:#0F1E36}.opr-h small{font-weight:500;color:#64748B}.opr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}.opr-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569;font-weight:600}.opr-f.w{grid-column:1/-1}.opr-f em{font-weight:400;font-style:normal;color:#94A3B8}
 .opr-f input,.opr-f select,.opr-f textarea{font:inherit;font-size:13.5px;font-weight:400;color:#0F1E36;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box}.opr-f :disabled{background:#F8FAFC;color:#475569}
 .opr-sv{display:flex;justify-content:flex-end;margin-top:12px}.opr-m{border-collapse:collapse;width:100%;font-size:12.5px}.opr-m th,.opr-m td{border:1px solid #E2E8F0;padding:7px 8px;text-align:center}.opr-m thead th{background:#F8FAFC;font-size:11px;color:#475569}.opr-m tbody th{background:#F8FAFC;width:70px;color:#0F1E36;font-weight:700;font-size:12.5px}
@@ -8900,7 +8901,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261224-1300';
+const APP_BUILD='20261224-1315';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -11478,6 +11479,10 @@ function crmQuick(){const B=opEl('crm-body');const d=crmDoc;if(!B||!d)return;d.s
     <input class="crq-in sq" id="crm-title" value="${crmE(d.f.title||'')}" placeholder="${crmE(d.f.subject||'Short title for the header')}" ${ce?'':'disabled'} oninput="crmSet('f.title',this.value)">
     <label class="crq-l" for="crm-disc">Discipline</label>
     <select class="crq-in" id="crm-disc" ${ce?'':'disabled'} onchange="crmSet('f.discipline',this.value);crmQCard()"><option value="">Select discipline</option>${CRM_DISC.map(x=>`<option${x===d.f.discipline?' selected':''}>${crmE(x)}</option>`).join('')}</select>
+    ${(()=>{const ceM=crmCanEdit(d);return `<div class="crq-3"><div><label class="crq-l" for="crm-sys">System</label><input class="crq-in sq" id="crm-sys" list="crm-sys-l" value="${crmE(d.f.system||'')}" placeholder="e.g. Air Extraction ST 21" ${ceM?'':'disabled'} oninput="crmSet('f.system',this.value)"></div>
+      <div><label class="crq-l" for="crm-eq">Equipment</label><input class="crq-in sq" id="crm-eq" value="${crmE(d.f.equipment||'')}" placeholder="e.g. GUTOR UPS" ${ceM?'':'disabled'} oninput="crmSet('f.equipment',this.value)"></div>
+      <div><label class="crq-l" for="crm-kks">KKS <span class="crq-opt">optional</span></label><input class="crq-in sq" id="crm-kks" value="${crmE(d.f.kks||'')}" ${ceM?'':'disabled'} oninput="crmSet('f.kks',this.value)"></div></div>
+      <datalist id="crm-sys-l">${[...new Set((crmIdx||[]).map(r=>r.system).filter(Boolean))].sort().map(x=>`<option value="${crmE(x)}">`).join('')}</datalist>`;})()}
     <div class="crq-l">Reference Specification</div>
     <div class="crq-spec">${[['sfr','SFR'],['ppa','PPA'],['om','O&amp;M Contract']].map(([k,l])=>`<label><input type="checkbox" ${d.spec[k]?'checked':''} ${ce?'':'disabled'} onchange="crmDoc.spec.${k}=this.checked;crmTouched()"> ${l}</label>`).join('')}</div>
     <label class="crq-l" for="crm-dwg">Project DWG / Document No. &amp; Revision</label><input class="crq-in sq" id="crm-dwg" value="${crmE(d.dwg||'')}" placeholder="Drawing / document no. and revision" ${ce?'':'disabled'} oninput="crmSet('dwg',this.value)">

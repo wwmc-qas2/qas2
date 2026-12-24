@@ -559,6 +559,7 @@ button,.btn,.tab,a,select,summary,label{touch-action:manipulation;-webkit-tap-hi
 .crq-del{border:0;background:none;font:inherit;font-size:13px;color:#B91C1C;cursor:pointer;text-decoration:underline}
 .crm-deld{margin-bottom:12px;background:#FFF;border:1px solid #E2E8F0;border-radius:10px;padding:8px 12px}.crm-deld summary{cursor:pointer;font-size:13px;color:#64748B}.crm-deld div{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid #F1F5F9;font-size:13px}
 .crq-3{display:grid;grid-template-columns:1fr 1fr 0.7fr;gap:12px}@media (max-width:600px){.crq-3{grid-template-columns:1fr}}
+.crm-addsys{font:inherit;font-size:12px;color:#2563EB;background:#EFF6FF;border:1px dashed #93C5FD;border-radius:999px;padding:3px 10px;cursor:pointer}
 .opr-pad{padding:14px 16px}.opr-h{margin:0 0 10px;font-size:15px;color:#0F1E36}.opr-h small{font-weight:500;color:#64748B}.opr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}.opr-f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#475569;font-weight:600}.opr-f.w{grid-column:1/-1}.opr-f em{font-weight:400;font-style:normal;color:#94A3B8}
 .opr-f input,.opr-f select,.opr-f textarea{font:inherit;font-size:13.5px;font-weight:400;color:#0F1E36;padding:7px 9px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box}.opr-f :disabled{background:#F8FAFC;color:#475569}
 .opr-sv{display:flex;justify-content:flex-end;margin-top:12px}.opr-m{border-collapse:collapse;width:100%;font-size:12.5px}.opr-m th,.opr-m td{border:1px solid #E2E8F0;padding:7px 8px;text-align:center}.opr-m thead th{background:#F8FAFC;font-size:11px;color:#475569}.opr-m tbody th{background:#F8FAFC;width:70px;color:#0F1E36;font-weight:700;font-size:12.5px}
@@ -8901,7 +8902,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261224-1315';
+const APP_BUILD='20261224-1325';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10823,7 +10824,7 @@ function crmDash(){const B=opEl('crm-body');if(!B)return;const R=crmRows();const
     ${Object.values(crmFlt).some(Boolean)?`<button type="button" class="dl-btn" onclick="crmFlt={};crmDash()">Clear</button>`:''}</div>
   <div class="crm-tw"><table class="crm-t"><thead><tr>${th('no','CR No')}${th('rev','Rev')}${th('project','Project')}${th('date','Date')}${th('subject','Subject')}${th('discipline','Discipline')}${th('system','System / equipment')}${th('priority','Priority')}${th('status','Status')}${th('originator','Originator')}${th('due','Response due')}${th('submitted','Submitted')}${th('responded','Response')}${th('closed','Closed')}<th>Word</th></tr></thead>
   <tbody>${list.length?list.map(r=>`<tr class="${r.legacy?'lg':''}" onclick="${r.k?`crmOpen('${r.k}')`:`crmLegacy(${r.mr})`}"><td><b>${crmE(r.no||'(no number)')}</b></td><td>${r.rev===''?'':crmRevTxt(r.rev)}</td><td><span class="crm-pj ${r.project==='B'?'t':''}">${crmE((P[r.project]||{}).short||r.project)}</span></td><td>${crmE(crmFmtD(r.date))}</td>
-    <td class="s">${crmE(r.subject)}${r.legacy?'<small>Register only — no CR document in CORE</small>':''}</td><td>${crmE(r.discipline||'')}</td><td>${crmE([r.system,r.equipment,r.kks].filter(Boolean).join(' · '))}</td><td>${crmPri(r.priority)}</td><td>${crmPill(r.status)}${crmOverdue(r)?' <span class="crm-od">Overdue</span>':''}</td>
+    <td class="s">${crmE(r.subject)}${r.legacy?'<small>Register only — no CR document in CORE</small>':''}</td><td>${crmE(r.discipline||'')}</td><td>${[r.system,r.equipment,r.kks].some(Boolean)?crmE([r.system,r.equipment,r.kks].filter(Boolean).join(' · ')):(r.k&&opCanEnter()&&!['Closed','Not Accepted'].includes(r.status)?`<button type="button" class="crm-addsys" onclick="event.stopPropagation();crmSysEdit('${r.k}')">+ Add</button>`:'')}</td><td>${crmPri(r.priority)}</td><td>${crmPill(r.status)}${crmOverdue(r)?' <span class="crm-od">Overdue</span>':''}</td>
     <td>${crmE(r.originator||'')}</td><td>${crmE(crmFmtD(r.due))}</td><td>${crmE(crmFmtD(r.submitted))}</td><td>${crmE(crmFmtD(r.responded))}</td><td>${crmE(crmFmtD(r.closed))}</td><td>${r.word?'<span title="Word file stored">📄</span>':''}</td></tr>`).join(''):`<tr><td colspan="15" class="crm-empty">${R.length?'No CR matches the filters.':'No clarification requests yet.'}</td></tr>`}</tbody></table></div></div>`;}
 function crmSortBy(k){crmSort=crmSort.k===k?{k,d:-crmSort.d}:{k,d:1};crmDash();}
 function crmLegacy(id){const c=(crmMr||[]).find(x=>x.id===id);if(!c)return;dsModal('crm-lg','CR '+crmE(c.cr_no),`<p>This CR is in the Monthly Report register only (${crmE(c.status)}${c.issue_date?', issued '+crmE(crmFmtD(c.issue_date)):''}). There is no CR document for it in CORE.</p><p style="color:#475569">${crmE(c.subject||'')}</p><p class="opr-help">To bring the full document in, use <b>Import CR (.docx)</b> with the Word file — the register row is kept and linked by its number.</p>`,
@@ -10971,6 +10972,15 @@ function crmAiManual(action,k,src,notes){const c=crmAiCtx();const ctx=Object.ent
 async function crmAiCopy(){const t=crmAiM&&crmAiM.prompt;if(!t)return;try{await navigator.clipboard.writeText(t);}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}const o=opEl('crm-aim-ok');if(o)o.textContent='Copied ✓';}
 function crmAiManualGo(){const M=crmAiM;if(!M)return;let v=(opEl('crm-aim-t').value||'').trim().replace(/^```[a-z]*\n?|```$/g,'').replace(/^"""\n?|"""$/g,'').trim();if(!v){showToast('Paste Claude’s answer first','error');return;}
   v=v.replace(/^#+\s*/gm,'').replace(/\*\*(.+?)\*\*/g,'$1');crmAiReview(M.action,[[M.k,M.src,v]]);}
+
+// fill System / Equipment / KKS straight from the CR list
+async function crmSysEdit(k){const d=await pidGetSet('crm:'+k);if(!d){showToast('CR not found','error');return;}window._crmSysD=d;
+  dsModal('crm-se','System / Equipment — '+crmE(d.no||''),`<p class="opr-help" style="margin-top:0">${crmE(d.f.subject||'')}</p><div class="opr-g">
+    <label class="opr-f"><span>System</span><input id="crm-se-s" list="crm-se-l" value="${crmE(d.f.system||'')}"></label><label class="opr-f"><span>Equipment</span><input id="crm-se-e" value="${crmE(d.f.equipment||'')}"></label><label class="opr-f"><span>KKS (optional)</span><input id="crm-se-k" value="${crmE(d.f.kks||'')}"></label></div>
+    <datalist id="crm-se-l">${[...new Set((crmIdx||[]).map(r=>r.system).filter(Boolean))].sort().map(x=>`<option value="${crmE(x)}">`).join('')}</datalist>`,
+   `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmSysSave()">Save</button>`,640);setTimeout(()=>opEl('crm-se-s')?.focus(),50);}
+async function crmSysSave(){const d=window._crmSysD;if(!d)return;d.f.system=opEl('crm-se-s').value.trim();d.f.equipment=opEl('crm-se-e').value.trim();d.f.kks=opEl('crm-se-k').value.trim();
+  if(await crmSaveDoc(d,'System / equipment set from the CR list',{force:false})){opEl('crm-se').classList.remove('show');showToast('Saved','success');crmDash();}}
 
 // ── images & drawings
 const CRM_IMG_MAX=15e6;

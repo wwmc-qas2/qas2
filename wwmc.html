@@ -8900,7 +8900,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261224-1200';
+const APP_BUILD='20261224-1230';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10709,12 +10709,12 @@ async function crmTplLoad(force){await crmLoadCfg();const t=crmCfg.template;if(!
 const CRM_RB='<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:color w:val="000000"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr>';
 const CRM_RBB='<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:b/><w:color w:val="000000"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr>';
 function crmXe(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function crmRuns(t,bold){return String(t).split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x=>{const b=/^\*\*.*\*\*$/.test(x);const s=b?x.slice(2,-2):x;return `<w:r>${b||bold?CRM_RBB:CRM_RB}<w:t xml:space="preserve">${crmXe(s)}</w:t></w:r>`;}).join('');}
+function crmRuns(t,bold){return String(t).split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x=>{const b=/^\*\*.*\*\*$/.test(x);const s=b?x.slice(2,-2):x;const rp=b||bold?CRM_RBB:CRM_RB;return s.split('\n').map((ln,i)=>`<w:r>${rp}${i?'<w:br/>':''}<w:t xml:space="preserve">${crmXe(ln)}</w:t></w:r>`).join('');}).join('');}
 function crmP(inner,pp){return `<w:p><w:pPr>${pp||'<w:spacing w:after="160"/>'}</w:pPr>${inner}</w:p>`;}
 // text → blocks: blank line = new paragraph · "# " heading · "- " / "• " bullet · "1. " numbered · **bold**
-function crmBlocks(txt){const out=[];let buf=[];const flush=()=>{if(buf.length){out.push({t:'p',s:buf.join(' ')});buf=[];}};
+function crmBlocks(txt){const out=[];let buf=[];const flush=()=>{if(buf.length){out.push({t:'p',s:buf.join('\n')});buf=[];}};
   String(txt||'').replace(/\r/g,'').split('\n').forEach(l=>{const s=l.trim();if(!s){flush();return;}let m;
-    if((m=s.match(/^#{1,3}\s+(.*)$/))){flush();out.push({t:'h',s:m[1]});}else if((m=s.match(/^[-•*▪]\s+(.*)$/))){flush();out.push({t:'b',s:m[1]});}else if((m=s.match(/^(\d+[.)])\s+(.*)$/))){flush();out.push({t:'n',n:m[1],s:m[2]});}else buf.push(s);});
+    if((m=s.match(/^#{1,3}\s+(.*)$/))){flush();out.push({t:'h',s:m[1]});}else if((m=s.match(/^[-•*▪·○◦►➢✓–§]\s*(.*)$/))&&(s[0]!=='-'&&s[0]!=='–'||/^[-–]\s/.test(s))&&!/^\*\*/.test(s)){flush();out.push({t:'b',s:m[1]});}else if((m=s.match(/^(\(?(?:\d{1,2}(?:\.\d{1,2})*|[a-zA-Z]|[ivx]{1,4})[.)])\s+(.*)$/))){flush();out.push({t:'n',n:m[1],s:m[2]});}else buf.push(s);});
   flush();return out;}
 function crmBlocksXml(B){return B.map(b=>b.t==='h'?crmP(`<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:b/><w:color w:val="000000"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr><w:t xml:space="preserve">${crmXe(b.s)}</w:t></w:r>`,'<w:keepNext/><w:spacing w:before="60" w:after="80"/>')
   :b.t==='b'?crmP(`<w:r>${CRM_RB}<w:t xml:space="preserve">•</w:t></w:r><w:r>${CRM_RB}<w:tab/></w:r>${crmRuns(b.s)}`,'<w:tabs><w:tab w:val="left" w:pos="340"/></w:tabs><w:spacing w:after="80"/><w:ind w:left="340" w:hanging="340"/>')
@@ -10916,8 +10916,8 @@ async function crmTxtRead(f){if(!f)return;const R=opEl('crm-ti-r');if(f.size>25e
   R.innerHTML=`${window._crmTiNote?`<p class="opr-help" style="color:#1E5A7A">${crmE(window._crmTiNote)}</p>`:''}<p class="opr-help">Check and edit the text below. Nothing is added to the CR until you press Insert.</p>${NP?`<label class="crm-ck" style="margin-bottom:6px"><input type="checkbox" id="crm-ti-p" checked> Also add the ${NP} picture${NP>1?'s':''} from this file</label>`:''}<textarea id="crm-ti-t" rows="14" class="crm-ta">${crmE(t)}</textarea>
    <div class="crm-flt" style="margin-top:8px"><label>Put it in <select id="crm-ti-s">${CRM_SEC.map(([k,l])=>`<option value="${k}">${l||'Opening text'}</option>`).join('')}</select></label><label><input type="radio" name="crm-ti-m" value="a" checked> Add after the current text</label><label><input type="radio" name="crm-ti-m" value="r"> Replace the current text</label>
    <span style="flex:1"></span><button type="button" class="btn primary" onclick="crmTxtIns()">Insert</button></div>`;}
-async function crmDocxText(buf){const files=await crmUnzip(buf);const x=files.find(f=>f.name==='word/document.xml');if(!x)throw new Error('Not a Word document');const doc=new DOMParser().parseFromString(new TextDecoder().decode(x.data),'application/xml');
-  return [...doc.getElementsByTagNameNS(CRM_W,'p')].map(p=>{let s='';p.querySelectorAll('*').forEach(n=>{if(n.namespaceURI!==CRM_W)return;if(n.localName==='t')s+=n.textContent;else if(n.localName==='tab')s+=' ';else if(n.localName==='br')s+='\n';});return s;}).join('\n\n');}
+async function crmDocxText(buf){const files=await crmUnzip(buf);const x=files.find(f=>f.name==='word/document.xml');if(!x)throw new Error('Not a Word document');const doc=new DOMParser().parseFromString(new TextDecoder().decode(x.data),'application/xml');const num=crmNumMap(files);
+  return [...doc.getElementsByTagNameNS(CRM_W,'p')].map(p=>{let s=num(p);p.querySelectorAll('*').forEach(n=>{if(n.namespaceURI!==CRM_W)return;if(n.localName==='t')s+=n.textContent;else if(n.localName==='tab')s+=' ';else if(n.localName==='br')s+='\n';});return s;}).join('\n\n');}
 async function crmTxtIns(){const t=opEl('crm-ti-t').value.trim();const wantP=opEl('crm-ti-p')?.checked;const k=opEl('crm-ti-s').value;const m=document.querySelector('input[name=crm-ti-m]:checked').value;const cur=crmDoc.sec[k]||'';
   if(m==='r'&&cur&&!confirm('Replace the current text of this section?'))return;crmDoc.sec[k]=m==='r'||!cur?t:cur.trimEnd()+'\n\n'+t;crmLog(crmDoc,'Text inserted from a file into '+((CRM_SEC.find(s=>s[0]===k)||[])[1]||'opening text'));crmTouched();if(wantP&&(window._crmTiPics||[]).length){const n=await crmPicsAdd(window._crmTiPics);showToast(n+' picture'+(n>1?'s':'')+' added','success');}opEl('crm-ti').classList.remove('show');crmEdTab='tech';crmDraw();}
 // ── AI (Supabase Edge Function cr-ai; key kept on the server)
@@ -11670,14 +11670,14 @@ async function crmParseCR(buf){const files=await crmUnzip(buf);const F=crmForm(f
   d.no=after(F.req,/^\s*Request\s*No\s*:?/i);d.f.date=pd(txt(F.issue));const rs=txt(F.spec);d.spec={sfr:/√\s*SFR/i.test(rs),ppa:/√\s*PPA/i.test(rs),om:/√\s*O&M/i.test(rs)};
   d.clause=lines(F.clause).join('\n').replace(/^\s*Clause\s*\/\s*Article\s*:?\s*/i,'').trim();d.dwg=lines(F.dwg).join('\n').replace(/^\s*Project\s*DWG[^:]*:\s*/i,'').trim();d.f.subject=after(F.subj,/^\s*Subject\s*:?/i);
   const rel={};[...td.decode(files.find(f=>f.name==='word/_rels/document.xml.rels').data).matchAll(/<Relationship [^>]*Id="([^"]+)"[^>]*Target="([^"]+)"[^>]*\/>/g)].forEach(m=>rel[m[1]]=m[2]);
-  const out=[];const pics=[];let pendingImg=null;
+  const out=[];const pics=[];let pendingImg=null;const num=crmNumMap(files);
   [...F.clar.tc.childNodes].forEach(el=>{if(el.namespaceURI!==CRM_W)return;const ps=el.localName==='p'?[el]:el.localName==='tbl'?[...el.getElementsByTagNameNS(CRM_W,'p')]:[];
     ps.forEach(p=>{const bls=[...p.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/main','blip'),...p.getElementsByTagNameNS('urn:schemas-microsoft-com:vml','imagedata')].filter((x,i,a)=>!(x.localName==='imagedata'&&a.some(y=>y.localName==='blip')));const t=crmTx(p).trim();
       if(bls.length){const exs=[...p.getElementsByTagNameNS('http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing','extent')];bls.forEach((bl,i)=>{const RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships';const rid=bl.getAttributeNS(RN,'embed')||bl.getAttributeNS(RN,'id');const f=rid&&rel[rid]&&/\.(png|jpe?g|gif|bmp)$/i.test(rel[rid])&&files.find(x=>x.name==='word/'+rel[rid].replace(/^\.\.\//,''));
           if(f){pendingImg={data:f.data,name:rel[rid].split('/').pop(),cap:'',cx:exs[i]?+exs[i].getAttribute('cx'):0,row:bls.length};pics.push(pendingImg);}});if(!t)return;}
       if(!t)return;if(/^O&M\s*Clarification\s*:?\s*$/i.test(t))return;
       const sz=p.getElementsByTagNameNS(CRM_W,'sz')[0];if(pendingImg&&!pendingImg.cap&&sz&&+(sz.getAttribute('w:val'))<=18){pendingImg.cap=t;pendingImg=null;return;}pendingImg=null;
-      out.push(t.replace(/^O&M\s*Clarification\s*:\s*/i,''));});});
+      out.push(num(p)+t.replace(/^O&M\s*Clarification\s*:\s*/i,''));});});
   const pli=out.findIndex(t=>/^Related punch items\s*:/i.test(t));if(pli>=0){d.pl=out[pli].replace(/^Related punch items\s*:\s*/i,'').split(/[,;]\s*/).map(s=>s.trim()).filter(Boolean).map(no=>({no}));out.splice(pli,1);}
   d.sec.free=out.join('\n\n');
   d.sign.orig={name:after(F.orig,/^\s*Originator\s*:?/i),date:pd(txt(F.origD))};d.sign.sup={name:after(F.sup,/^\s*Supervisor\s*:?/i),date:pd(txt(F.supD))};d.sign.spv={name:after(F.spv,/^\s*SPV\s*Reviewer\s*:?/i),date:pd(txt(F.spvD))};
@@ -11891,6 +11891,18 @@ async function crmImpGo(){const I=crmImpP;if(!I)return;const R=opEl('crm-imp-r')
     const name=sbSafeName(I.f.name);const ref=await sbUploadBlob(FILES_BUCKET,`crm/${d.k}/word/${sbNewName('')}/${name}`,new Blob([I.buf],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));d.files=d.files||{};const F=d.files[d.rev]=d.files[d.rev]||{list:[]};F.list=(F.list||[]).concat([{ref,name:I.f.name,at:crmNow(),by:currentUser?.name||'',status:'original Word file'}]);
     crmLog(d,'Opened from Word file '+I.f.name+(fileNo&&fileNo!==d.no?' (file number '+fileNo+')':''));if(!await crmSaveDoc(d,'',{force:mode==='into',linkMr:mode!=='draft'}))return;
     opEl('crm-imp').classList.remove('show');showToast((d.no||'CR')+' opened — edit it and send','success');crmPage='ed';crmView='quick';crmDirty=false;crmDraw();}catch(e){const s=opEl('crm-imp-st');if(s)s.textContent='Could not open it: '+e.message;}}
+
+// Word lists: give each list paragraph its bullet or number as text, so it is not lost when the file is read
+function crmNumMap(files){const f=files.find(x=>x.name==='word/numbering.xml');const fmt={};if(!f)return ()=>'';const d=new DOMParser().parseFromString(new TextDecoder().decode(f.data),'application/xml');const abs={};
+  [...d.getElementsByTagNameNS(CRM_W,'abstractNum')].forEach(a=>{const id=a.getAttributeNS(CRM_W,'abstractNumId')||a.getAttribute('w:abstractNumId');abs[id]={};[...a.getElementsByTagNameNS(CRM_W,'lvl')].forEach(l=>{const il=l.getAttributeNS(CRM_W,'ilvl')||l.getAttribute('w:ilvl');const nf=l.getElementsByTagNameNS(CRM_W,'numFmt')[0];const lt=l.getElementsByTagNameNS(CRM_W,'lvlText')[0];abs[id][il]={f:nf?(nf.getAttributeNS(CRM_W,'val')||nf.getAttribute('w:val')):'bullet',t:lt?(lt.getAttributeNS(CRM_W,'val')||lt.getAttribute('w:val')):''};});});
+  [...d.getElementsByTagNameNS(CRM_W,'num')].forEach(n=>{const id=n.getAttributeNS(CRM_W,'numId')||n.getAttribute('w:numId');const a=n.getElementsByTagNameNS(CRM_W,'abstractNumId')[0];fmt[id]=abs[a&&(a.getAttributeNS(CRM_W,'val')||a.getAttribute('w:val'))]||{};});
+  const cnt={};const roman=n=>{const v=[[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']];let s='';for(const [k,r] of v)while(n>=k){s+=r;n-=k;}return s;};
+  const sty={};const sf=files.find(x=>x.name==='word/styles.xml');if(sf){const sd=new DOMParser().parseFromString(new TextDecoder().decode(sf.data),'application/xml');const raw={};[...sd.getElementsByTagNameNS(CRM_W,'style')].forEach(st=>{const id=st.getAttributeNS(CRM_W,'styleId')||st.getAttribute('w:styleId');const np=st.getElementsByTagNameNS(CRM_W,'numPr')[0];const b=st.getElementsByTagNameNS(CRM_W,'basedOn')[0];raw[id]={np,b:b&&(b.getAttributeNS(CRM_W,'val')||b.getAttribute('w:val'))};});
+    Object.keys(raw).forEach(id=>{let k=id,g=0;while(k&&raw[k]&&!raw[k].np&&g++<10)k=raw[k].b;if(k&&raw[k]&&raw[k].np)sty[id]=raw[k].np;});}
+  return p=>{let np=p.getElementsByTagNameNS(CRM_W,'numPr')[0];if(!np){const ps=p.getElementsByTagNameNS(CRM_W,'pStyle')[0];const sid=ps&&(ps.getAttributeNS(CRM_W,'val')||ps.getAttribute('w:val'));np=sid&&sty[sid];}if(!np)return '';const ni=np.getElementsByTagNameNS(CRM_W,'numId')[0],il=np.getElementsByTagNameNS(CRM_W,'ilvl')[0];const id=ni&&(ni.getAttributeNS(CRM_W,'val')||ni.getAttribute('w:val'));const lv=il?(il.getAttributeNS(CRM_W,'val')||il.getAttribute('w:val')):'0';
+    if(!id||id==='0')return '';const L=(fmt[id]||{})[lv]||{f:'bullet'};const key=id+':'+lv;Object.keys(cnt).forEach(k=>{if(k.startsWith(id+':')&&+k.split(':')[1]>+lv)delete cnt[k];});
+    if(L.f==='bullet'||L.f==='none')return '• ';cnt[key]=(cnt[key]||0)+1;const n=cnt[key];const v=L.f==='lowerLetter'?String.fromCharCode(96+n):L.f==='upperLetter'?String.fromCharCode(64+n):L.f==='lowerRoman'?roman(n):L.f==='upperRoman'?roman(n).toUpperCase():String(n);
+    const tpl=L.t||'%1.';return tpl.replace(/%\d/g,v).trim()+' ';};}
 
 // ══ phone / browser Back button: moves inside CORE (closes the open window, goes back to the previous page of the site) instead of leaving the site
 (function(){let navPop=false,navReady=false,lastExit=0;const cur=()=>({t:getActiveTabState()||'dashboard',ed:typeof crmPage!=='undefined'&&crmPage==='ed'&&getActiveTabState()==='cr'?1:0});

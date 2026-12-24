@@ -8902,7 +8902,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261224-1325';
+const APP_BUILD='20261224-1335';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10664,7 +10664,7 @@ function crmNewDoc(project){return {k:'D-'+crmUid(),no:'',project:project||'Q2',
   f:{date:crmToday(),subject:'',discipline:'',system:'',equipment:'',kks:'',location:'',originator:currentUser?.name||'',dept:'Operations',contractor:'',oem:'',priority:'Medium',due:'',refdoc:'',refdwg:'',refrev:''},
   spec:{sfr:false,ppa:false,om:false},clause:'',dwg:'',sec:{},heads:true,listRefs:true,imgs:[],refs:[],sign:{orig:{name:currentUser?.name||'',date:''},sup:{name:'',date:''},spv:{name:'',date:''}},
   resp:{epc:'',epcName:'',epcDate:'',oem:'',evalTxt:'',dec:'',remarks:'',omName:'',omDate:'',follow:'',closeTxt:'',closeDate:''},dates:{},revs:[],files:{},log:[]};}
-function crmIdxRow(d){return {k:d.k,no:d.no,project:d.project,subject:d.f.subject,discipline:d.f.discipline,system:d.f.system,equipment:d.f.equipment,kks:d.f.kks,priority:d.f.priority,originator:d.f.originator,status:d.status,rev:d.rev,date:d.f.date,due:d.f.due,submitted:d.dates.submitted||'',responded:d.dates.responded||'',closed:d.dates.closed||'',resp:d.resp.omName||d.f.dept||'',pl:(d.pl||[]).map(x=>x.no),lead:d.lead?d.lead.id:'',upd:d.upd,word:!!(d.files&&d.files[d.rev]&&d.files[d.rev].docx),del:d.del||null};}
+function crmIdxRow(d){return {k:d.k,no:d.no,project:d.project,subject:d.f.subject,discipline:d.f.discipline,system:d.f.system,equipment:d.f.equipment,kks:d.f.kks,priority:d.f.priority,originator:d.f.originator,status:d.status,rev:d.rev,date:d.f.date,due:d.f.due,submitted:d.dates.submitted||'',responded:d.dates.responded||'',closed:d.dates.closed||'',resp:d.resp.omName||d.f.dept||'',title:d.f.title||'',pl:(d.pl||[]).map(x=>x.no),lead:d.lead?d.lead.id:'',upd:d.upd,word:!!(d.files&&d.files[d.rev]&&d.files[d.rev].docx),del:d.del||null};}
 function crmLog(d,what){d.log=(d.log||[]).concat([{at:crmNow(),by:currentUser?.name||'',what}]).slice(-500);}
 // duplicate numbers: the CR index and the monthly-report register together
 function crmNoTaken(no,selfK,linkMr){const k=crmKey(no);if(!k)return false;return (crmIdx||[]).some(r=>!r.del&&r.k!==selfK&&crmKey(r.no)===k)||!linkMr&&(crmMr||[]).some(c=>crmKey(c.cr_no)===k&&!(crmIdx||[]).some(r=>r.k===selfK&&crmKey(r.no)===k));}
@@ -10824,7 +10824,7 @@ function crmDash(){const B=opEl('crm-body');if(!B)return;const R=crmRows();const
     ${Object.values(crmFlt).some(Boolean)?`<button type="button" class="dl-btn" onclick="crmFlt={};crmDash()">Clear</button>`:''}</div>
   <div class="crm-tw"><table class="crm-t"><thead><tr>${th('no','CR No')}${th('rev','Rev')}${th('project','Project')}${th('date','Date')}${th('subject','Subject')}${th('discipline','Discipline')}${th('system','System / equipment')}${th('priority','Priority')}${th('status','Status')}${th('originator','Originator')}${th('due','Response due')}${th('submitted','Submitted')}${th('responded','Response')}${th('closed','Closed')}<th>Word</th></tr></thead>
   <tbody>${list.length?list.map(r=>`<tr class="${r.legacy?'lg':''}" onclick="${r.k?`crmOpen('${r.k}')`:`crmLegacy(${r.mr})`}"><td><b>${crmE(r.no||'(no number)')}</b></td><td>${r.rev===''?'':crmRevTxt(r.rev)}</td><td><span class="crm-pj ${r.project==='B'?'t':''}">${crmE((P[r.project]||{}).short||r.project)}</span></td><td>${crmE(crmFmtD(r.date))}</td>
-    <td class="s">${crmE(r.subject)}${r.legacy?'<small>Register only — no CR document in CORE</small>':''}</td><td>${crmE(r.discipline||'')}</td><td>${[r.system,r.equipment,r.kks].some(Boolean)?crmE([r.system,r.equipment,r.kks].filter(Boolean).join(' · ')):(r.k&&opCanEnter()&&!['Closed','Not Accepted'].includes(r.status)?`<button type="button" class="crm-addsys" onclick="event.stopPropagation();crmSysEdit('${r.k}')">+ Add</button>`:'')}</td><td>${crmPri(r.priority)}</td><td>${crmPill(r.status)}${crmOverdue(r)?' <span class="crm-od">Overdue</span>':''}</td>
+    <td class="s">${crmE(r.subject)}${r.legacy?'<small>Register only — no CR document in CORE</small>':''}</td><td>${crmE(r.discipline||'')}</td><td>${crmE(crmSysTxt(r))}</td><td>${crmPri(r.priority)}</td><td>${crmPill(r.status)}${crmOverdue(r)?' <span class="crm-od">Overdue</span>':''}</td>
     <td>${crmE(r.originator||'')}</td><td>${crmE(crmFmtD(r.due))}</td><td>${crmE(crmFmtD(r.submitted))}</td><td>${crmE(crmFmtD(r.responded))}</td><td>${crmE(crmFmtD(r.closed))}</td><td>${r.word?'<span title="Word file stored">📄</span>':''}</td></tr>`).join(''):`<tr><td colspan="15" class="crm-empty">${R.length?'No CR matches the filters.':'No clarification requests yet.'}</td></tr>`}</tbody></table></div></div>`;}
 function crmSortBy(k){crmSort=crmSort.k===k?{k,d:-crmSort.d}:{k,d:1};crmDash();}
 function crmLegacy(id){const c=(crmMr||[]).find(x=>x.id===id);if(!c)return;dsModal('crm-lg','CR '+crmE(c.cr_no),`<p>This CR is in the Monthly Report register only (${crmE(c.status)}${c.issue_date?', issued '+crmE(crmFmtD(c.issue_date)):''}). There is no CR document for it in CORE.</p><p style="color:#475569">${crmE(c.subject||'')}</p><p class="opr-help">To bring the full document in, use <b>Import CR (.docx)</b> with the Word file — the register row is kept and linked by its number.</p>`,
@@ -10981,6 +10981,10 @@ async function crmSysEdit(k){const d=await pidGetSet('crm:'+k);if(!d){showToast(
    `<span style="flex:1"></span><button class="btn primary" type="button" onclick="crmSysSave()">Save</button>`,640);setTimeout(()=>opEl('crm-se-s')?.focus(),50);}
 async function crmSysSave(){const d=window._crmSysD;if(!d)return;d.f.system=opEl('crm-se-s').value.trim();d.f.equipment=opEl('crm-se-e').value.trim();d.f.kks=opEl('crm-se-k').value.trim();
   if(await crmSaveDoc(d,'System / equipment set from the CR list',{force:false})){opEl('crm-se').classList.remove('show');showToast('Saved','success');crmDash();}}
+
+// System / Equipment column: what was typed; if nothing was typed, the CR title (or the subject's first part) is shown automatically
+function crmSysAuto(r){const t=String(r.title||r.subject||'').trim();if(!t)return '';return t.split(/\s[–—\-:\/]\s|\s\/|\/\s|\.\s*$/)[0].trim().slice(0,70);}
+function crmSysTxt(r){const v=[r.system,r.equipment,r.kks].filter(Boolean).join(' · ');return v||crmSysAuto(r);}
 
 // ── images & drawings
 const CRM_IMG_MAX=15e6;
@@ -11251,7 +11255,7 @@ async function crmAiTest(){const s=opEl('crm-ai-st');s.textContent='Testing…';
 async function crmXlsx(){let EX;try{EX=await loadLib('excel');}catch(e){showToast('Excel library could not be loaded','error');return;}const R=crmFiltered();const P=crmCfg.projects;
   const wb=new EX.Workbook();const ws=wb.addWorksheet('CR Register',{views:[{state:'frozen',ySplit:1}]});
   ws.columns=[['CR No',18],['Rev',7],['Project',16],['Date',12],['Subject',50],['Discipline',18],['System',18],['Equipment',22],['KKS',16],['Priority',10],['Status',20],['Originator',20],['Responsible',18],['Response due',13],['Submitted',12],['Response',12],['Closed',12],['Word file',10],['Source',14]].map(([h,w])=>({header:h,width:w}));
-  R.forEach(r=>ws.addRow([r.no,r.rev===''?'':crmRevTxt(r.rev),(P[r.project]||{}).short||r.project,crmFmtD(r.date),r.subject,r.discipline||'',r.system||'',r.equipment||'',r.kks||'',r.priority||'',r.status,r.originator||'',r.resp||'',crmFmtD(r.due),crmFmtD(r.submitted),crmFmtD(r.responded),crmFmtD(r.closed),r.word?'Yes':'',r.legacy?'Register only':'CORE']));
+  R.forEach(r=>ws.addRow([r.no,r.rev===''?'':crmRevTxt(r.rev),(P[r.project]||{}).short||r.project,crmFmtD(r.date),r.subject,r.discipline||'',r.system||(r.equipment?'':crmSysAuto(r)),r.equipment||'',r.kks||'',r.priority||'',r.status,r.originator||'',r.resp||'',crmFmtD(r.due),crmFmtD(r.submitted),crmFmtD(r.responded),crmFmtD(r.closed),r.word?'Yes':'',r.legacy?'Register only':'CORE']));
   ws.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'}};ws.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F3864'}};ws.autoFilter={from:'A1',to:'S1'};ws.eachRow(r=>r.eachCell(c=>{c.font=Object.assign({name:'Arial',size:10},c.font||{});c.alignment={vertical:'top',wrapText:true};}));
   const buf=await wb.xlsx.writeBuffer();crmDl(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'CR_Register_'+crmToday()+'.xlsx');}
 

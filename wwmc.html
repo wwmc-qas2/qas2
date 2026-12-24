@@ -8900,7 +8900,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261224-1230';
+const APP_BUILD='20261224-1300';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -10710,7 +10710,11 @@ const CRM_RB='<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri
 const CRM_RBB='<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:b/><w:color w:val="000000"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr>';
 function crmXe(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function crmRuns(t,bold){return String(t).split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(x=>{const b=/^\*\*.*\*\*$/.test(x);const s=b?x.slice(2,-2):x;const rp=b||bold?CRM_RBB:CRM_RB;return s.split('\n').map((ln,i)=>`<w:r>${rp}${i?'<w:br/>':''}<w:t xml:space="preserve">${crmXe(ln)}</w:t></w:r>`).join('');}).join('');}
-function crmP(inner,pp){return `<w:p><w:pPr>${pp||'<w:spacing w:after="160"/>'}</w:pPr>${inner}</w:p>`;}
+// CRM_PAD: inner space (twips) added left and right of the text when the form's table cells have no margin, so text never touches the borders
+let CRM_PAD=0;
+function crmPadPP(pp){if(!CRM_PAD)return pp;pp=pp.replace(/w:pos="(\d+)"/g,(m,v)=>`w:pos="${+v+CRM_PAD}"`);if(/<w:ind /.test(pp))return pp.replace(/<w:ind ([^>]*)\/>/,(m,a)=>{let b=a;b=/w:left="/.test(b)?b.replace(/w:left="(-?\d+)"/,(x,v)=>`w:left="${Math.max(CRM_PAD,+v+CRM_PAD)}"`):b+` w:left="${CRM_PAD}"`;b=/w:right="/.test(b)?b.replace(/w:right="(-?\d+)"/,(x,v)=>`w:right="${Math.max(CRM_PAD,+v+CRM_PAD)}"`):b+` w:right="${CRM_PAD}"`;return `<w:ind ${b}/>`;});
+  const ind=`<w:ind w:left="${CRM_PAD}" w:right="${CRM_PAD}"/>`;return /<w:jc /.test(pp)?pp.replace(/<w:jc /,ind+'<w:jc '):pp+ind;}
+function crmP(inner,pp){return `<w:p><w:pPr>${crmPadPP(pp||'<w:spacing w:after="160"/>')}</w:pPr>${inner}</w:p>`;}
 // text → blocks: blank line = new paragraph · "# " heading · "- " / "• " bullet · "1. " numbered · **bold**
 function crmBlocks(txt){const out=[];let buf=[];const flush=()=>{if(buf.length){out.push({t:'p',s:buf.join('\n')});buf=[];}};
   String(txt||'').replace(/\r/g,'').split('\n').forEach(l=>{const s=l.trim();if(!s){flush();return;}let m;
@@ -10724,7 +10728,7 @@ function crmSecHead(t){return crmP(`<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hA
 const CRM_EMU_IN=914400,CRM_FULL=6.3*CRM_EMU_IN,CRM_MAXH=7.2*CRM_EMU_IN;
 function crmFit(w,h,maxW,maxH){let cx=maxW,cy=Math.round(maxW*h/w);if(cy>maxH){cy=maxH;cx=Math.round(maxH*w/h);}return [Math.round(cx),Math.round(cy)];}
 function crmDrawing(rid,id,cx,cy){return `<w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${id}" name="CR Picture ${id}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="CR Picture ${id}"/><pic:cNvPicPr><a:picLocks noChangeAspect="1"/></pic:cNvPicPr></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`;}
-function crmCap(im){const lab=crmFigLab(im);return `<w:p><w:pPr><w:spacing w:after="160"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">${crmXe([lab,im.cap].filter(Boolean).join(' ')+(im.dref?' Drawing ref.: '+im.dref+'.':''))}</w:t></w:r></w:p>`;}
+function crmCap(im){const lab=crmFigLab(im);return `<w:p><w:pPr>${crmPadPP('<w:spacing w:after="160"/>')}</w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">${crmXe([lab,im.cap].filter(Boolean).join(' ')+(im.dref?' Drawing ref.: '+im.dref+'.':''))}</w:t></w:r></w:p>`;}
 function crmFigLab(im){return im.figLab||(im._n?`Figure ${im._n}.`:'');}
 // groups of images that share a row in the document
 function crmImgRows(L){const rows=[];let i=0;while(i<L.length){const im=L[i];const n=im.layout==='third'?3:['half','ba','ep'].includes(im.layout)?2:1;const g=[im];let j=i+1;while(g.length<n&&j<L.length&&L[j].layout===im.layout){g.push(L[j]);j++;}rows.push(g);i=j;}return rows;}
@@ -11649,6 +11653,14 @@ async function crmDocx(d,tpl,onStep){const files=tpl.files.map(f=>({name:f.name,
       const p=cell.tc.getElementsByTagNameNS(CRM_W,'p')[0];const sp=p&&p.getElementsByTagNameNS(CRM_W,'spacing')[0];if(sp&&sp.parentNode.localName==='pPr'&&/exact|atLeast/.test(sp.getAttributeNS(CRM_W,'lineRule')||sp.getAttribute('w:lineRule')||'')){sp.setAttributeNS(CRM_W,'w:lineRule','auto');sp.setAttributeNS(CRM_W,'w:line','240');}if(p)crmFrag(doc,`<w:r>${crmDrawing(rid,2900+k,cx,cy)}</w:r>`).forEach(x=>p.appendChild(x));crmRowGrow(F.rows[cell.r]);}catch(e){console.warn('signature',e);}}
   for(const im of L){n++;onStep&&onStep('Adding picture '+n+' of '+L.length);try{const b=await crmImgBytes(im.ann||im.ref);const name=`media/crm_${n}.${b.ext}`;files.push({name:'word/'+name,data:b.u8});const rid='rIdCrm'+n;
       relx=relx.replace('</Relationships>',`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${name}"/></Relationships>`);emb[im.id]={rid,id:3000+n,w:b.w,h:b.h};}catch(e){console.warn('image',im.id,e);}}
+  // the form's cells have zero inner margin: give every text paragraph in the main tables a small inner space, and a little room at the top of each box
+  const mar0=tc=>{const t=tc.parentNode&&tc.parentNode.parentNode;const tm=tc.getElementsByTagNameNS(CRM_W,'tcMar')[0];const lm=x=>{const l=x&&(x.getElementsByTagNameNS(CRM_W,'left')[0]||x.getElementsByTagNameNS(CRM_W,'start')[0]);return l?+(l.getAttributeNS(CRM_W,'w')||l.getAttribute('w:w')||0):null;};
+    let v=lm(tm);if(v===null&&t){const tp=crmKids(t,'tblPr')[0];v=lm(tp&&tp.getElementsByTagNameNS(CRM_W,'tblCellMar')[0]);}return v===null?108:v;};
+  const PAD=108;CRM_PAD=mar0(F.clar.tc)<60?PAD:0;
+  F.cells.forEach(row=>row.forEach(tc=>{if(mar0(tc)>=60)return;crmKids(tc,'p').forEach((p,i)=>{if(crmTx(p)==='§CRMBODY§')return;let pp=crmKids(p,'pPr')[0];if(!pp){pp=doc.createElementNS(CRM_W,'w:pPr');p.insertBefore(pp,p.firstChild);}
+    const AFT=['contextualSpacing','mirrorIndents','suppressOverlap','jc','textDirection','textAlignment','textboxTightWrap','outlineLvl','divId','cnfStyle','rPr','sectPr','pPrChange'];let ind=crmKids(pp,'ind')[0];if(!ind){ind=doc.createElementNS(CRM_W,'w:ind');pp.insertBefore(ind,[...pp.childNodes].find(c=>AFT.includes(c.localName))||null);}
+    ['left','right'].forEach(k=>{const v=+(ind.getAttributeNS(CRM_W,k)||ind.getAttribute('w:'+k)||0);if(v<PAD)ind.setAttributeNS(CRM_W,'w:'+k,String(PAD));});
+    if(i===0){let sp=crmKids(pp,'spacing')[0];if(!sp){sp=doc.createElementNS(CRM_W,'w:spacing');pp.insertBefore(sp,ind);}if(!(sp.getAttributeNS(CRM_W,'before')||sp.getAttribute('w:before')))sp.setAttributeNS(CRM_W,'w:before','40');}});}));
   let xml=new XMLSerializer().serializeToString(doc);xml=xml.replace(/<w:p(?: [^>]*)?><w:r><w:t>§CRMBODY§<\/w:t><\/w:r><\/w:p>/,crmBodyXml(d,emb));
   const used=new Set([...xml.matchAll(/r:(?:embed|id|link)="([^"]+)"/g)].map(m=>m[1]));const drop=[];
   relx=relx.replace(/<Relationship [^>]*Id="([^"]+)"[^>]*\/>/g,(m,id)=>{if(/relationships\/image"/.test(m)&&!used.has(id)&&!/TargetMode="External"/.test(m)){const t=(m.match(/Target="([^"]+)"/)||[])[1];if(t)drop.push('word/'+t);return '';}return m;});
@@ -11660,7 +11672,7 @@ async function crmDocx(d,tpl,onStep){const files=tpl.files.map(f=>({name:f.name,
   {const title=String(d.f.title||d.f.subject||'').trim();if(title){const sz=title.length<=28?0:title.length<=60?20:title.length<=110?16:14;
     files.filter(f=>/^word\/header\d*\.xml$/.test(f.name)).forEach(f=>{let x=td.decode(f.data);x=x.replace(/<w:r>(<w:rPr>((?:(?!<\/w:rPr>)[\s\S])*)<\/w:rPr>)?<w:t(?: [^>]*)?>\s*TITLE\s*<\/w:t><\/w:r>/g,(m,a,rp)=>{let r=(rp||'').replace(/<w:sz w:val="\d+"\/>|<w:szCs w:val="\d+"\/>/g,'');if(sz)r+=`<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`;return `<w:r><w:rPr>${r}</w:rPr><w:t xml:space="preserve">${crmXe(title)}</w:t></w:r>`;});f.data=x;});}}
   const core=files.find(f=>f.name==='docProps/core.xml');if(core){core.data=td.decode(core.data).replace(/<dc:title>[\s\S]*?<\/dc:title>/,'').replace('</cp:coreProperties>',`<dc:title>${crmXe((d.no||'CR')+' — '+(d.f.subject||''))}</dc:title></cp:coreProperties>`).replace(/<cp:lastModifiedBy>[\s\S]*?<\/cp:lastModifiedBy>/,`<cp:lastModifiedBy>${crmXe(currentUser?.name||'CORE')}</cp:lastModifiedBy>`);}
-  return crmZip(files.filter(f=>!(drop.includes(f.name)&&!keep.has(f.name))));}
+  CRM_PAD=0;return crmZip(files.filter(f=>!(drop.includes(f.name)&&!keep.has(f.name))));}
 // ── import a filled form (.docx)
 async function crmParseCR(buf){const files=await crmUnzip(buf);const F=crmForm(files);if(F.probs.length)throw new Error('This file does not follow the CR form: '+F.probs.join('; '));const td=new TextDecoder();
   const txt=x=>x?crmTx(x.tc):'';const after=(x,re)=>crmNorm(txt(x).replace(re,''));const lines=x=>x?crmKids(x.tc,'p').map(crmTx):[];const tick=c=>!!c&&/[√✓✔]/.test(crmTx(c));

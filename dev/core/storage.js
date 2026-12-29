@@ -117,7 +117,7 @@ async function smDownload(){
       'mr_staff','mr_monthly','mr_annex','mr_annex_files','mr_cr_cases'
     ].map(n=>'qas2_'+n)]);
     const schema={};
-    const headers={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};
+    const headers={apikey:SB_KEY,Authorization:coreBearer()};
     try{
       const response=await fetch(SB_URL+'/rest/v1/',{headers:{...headers,Accept:'application/openapi+json'}});
       if(!response.ok)throw Error();

@@ -18,7 +18,7 @@ const ctx=vm.createContext({
     if(q.startsWith('qas2_op_events?'))return [{equipment:'<img>',kind:'Trip'}]
     return []
   },
-  JSZip,window:{JSZip},crypto,TextEncoder,APP_BUILD:'test',SB_KEY:'mock',SB_URL:'https://example.invalid',
+  JSZip,window:{JSZip},crypto,TextEncoder,APP_BUILD:'test',coreBearer:()=> 'Bearer mock',SB_KEY:'mock',SB_URL:'https://example.invalid',
   SB_REF:'sbs:',OM_BUCKET:'qas2-om-manuals',isSbRef:v=>typeof v==='string'&&v.startsWith('sbs:'),
   sbFileUrl:async r=>'mock://'+r.slice(4),sbSafeName:n=>n,drToday:()=> '2026-01-01',
   setTimeout:noop,showToast:noop,localStorage:{setItem(){mark=true}},
@@ -59,6 +59,16 @@ vm.runInContext(helpers.join('\n')+'\n'+scripts.slice(scripts.indexOf('function 
       assert.equal(trial.status,0,trial.stderr.toString())
       console.log(trial.stdout.toString().trim())
       const damaged=await JSZip.loadAsync(await archive.arrayBuffer())
+      const entry=JSON.parse(await damaged.file('manifest.json').async('string')).objects[0]
+      const goodBytes=await damaged.file(entry.name).async('nodebuffer')
+      for(const action of ['missing','corrupt']){
+        if(action==='missing')damaged.remove(entry.name)
+        else damaged.file(entry.name,'FAIL')
+        const probe=await runRestore(await damaged.generateAsync({type:'nodebuffer'}))
+        assert.notEqual(probe.status,0)
+      }
+      damaged.file(entry.name,goodBytes)
+      console.log('PASS: missing attachment and same-length corruption rejected')
       damaged.file('data/qas2_tickets.json','[]')
       assert.notEqual((await runRestore(await damaged.generateAsync({type:'nodebuffer'}))).status,0)
     }
@@ -74,23 +84,4 @@ vm.runInContext(helpers.join('\n')+'\n'+scripts.slice(scripts.indexOf('function 
   console.log('PASS: bundle, readings, partial metrics, role isolation, text escaping, pagination, ZIP readback, file hashes, failure flags')
 })().catch(e=>{console.error(e);process.exitCode=1})
 
-;(async()=>{
-  const memory=new Map()
-  const db={setItem:(k,v)=>memory.set(k,v),getItem:k=>memory.get(k)}
-  const test=vm.createContext({localStorage:db,sessionStorage:db,SB_URL:'https://example.invalid',SB_KEY:'mock',
-    fetch:async(url,opts)=>{
-      assert.equal(url,'https://example.invalid/rest/v1/rpc/core_verify_v1')
-      assert.equal(opts.method,'POST')
-      assert.equal(opts.cache,'no-store')
-      assert.equal(JSON.parse(opts.body).account_secret,'dummy-only')
-      return Response.json([{id:'1',role:'user',password:'dummy-only'}])
-    }})
-  vm.runInContext(src('session.js'),test)
-  const [profile]=await test.coreVerify('demo','dummy-only')
-  assert(!('password' in profile))
-  memory.set('qas2_session',JSON.stringify({id:'123',role:'user',password:'dummy-only'}))
-  assert.equal(test.loadSession().role,'user')
-  assert(!memory.get('qas2_session').includes('dummy-only'))
-  assert(!app.includes('password=eq.'))
-  console.log('PASS: credentials excluded from URLs and persisted profiles')
-})().catch(e=>{console.error(e);process.exitCode=1})
+require('./auth-tests.cjs')

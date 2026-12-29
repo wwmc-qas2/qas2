@@ -75,7 +75,7 @@ async function sbUpsert(table,rows,onConflict){
   // the database refuses a batch whose rows have different columns ("All object keys must match") — send each shape on its own
   if(Array.isArray(rows)&&rows.length>1){const sig=o=>Object.keys(o).sort().join(',');const g=new Map();rows.forEach(o=>{const k=sig(o);if(!g.has(k))g.set(k,[]);g.get(k).push(o);});
     if(g.size>1){let out=[];for(const part of g.values()){const t=await sbUpsert(table,part,onConflict);if(Array.isArray(t))out=out.concat(t);}return out;}}
-  const r=await fetch(SB_URL+'/rest/v1/'+table+'?on_conflict='+encodeURIComponent(onConflict),{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(rows)});
+  const r=await fetch(SB_URL+'/rest/v1/'+table+'?on_conflict='+encodeURIComponent(onConflict),{method:'POST',headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(rows)});
   if(!r.ok)throw new Error(await r.text());
   const t=r.status===204?null:await r.json();
   try{auditFromFetch(table,'PATCH',Array.isArray(rows)?rows[0]:rows,t);}catch(e){}

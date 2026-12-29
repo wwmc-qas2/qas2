@@ -2252,15 +2252,16 @@ const plantSummary = (() => {
   return {show,clear};
 })();
 // END CORE overview.js
-const SB_URL='https://fbuvnbehzqheqhfqzocy.supabase.co';
-const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZidXZuYmVoenFoZXFoZnF6b2N5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MTYzMTEsImV4cCI6MjA5MTQ5MjMxMX0.G_9i6zlxPOpdaYQFB8uva4CnTmH7CUQmA87P0_V4mEw';
+const SB_URL='https://offline.invalid';
+const SB_KEY='development-only';
 
 // CORE data.js
 // ── Supabase API helper ──
 async function sbFetch(path, method='GET', body=null){
   const accountWrite=method!=='GET' && path.split('?')[0]==='qas2_users';
+  if(accountWrite)throw Error('Account changes are disabled in this isolated development environment.');
   const prefer=accountWrite?'return=minimal':(method==='POST'||method==='PATCH')?'return=representation':'';
-  const opts={method,headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json',...(prefer&&{'Prefer':prefer})}};
+  const opts={method,headers:{'apikey':SB_KEY,'Authorization':coreBearer(),'Content-Type':'application/json',...(prefer&&{'Prefer':prefer})}};
   if(body) opts.body=JSON.stringify(body);
   const r=await fetch(SB_URL+'/rest/v1/'+path,opts);
   if(!r.ok){const e=await r.text();if(accountWrite)throw Error(e.includes('must_change_password')?'must_change_password unsupported':'Account update failed');throw new Error(e);}
@@ -2319,7 +2320,7 @@ function auditAction(table,method,body){
 function auditWrite(entry){
   if(auditOff||!currentUser)return;
   const row={username:currentUser.username||'',user_name:currentUser.name||'',role:currentUser.role||'',...entry};
-  fetch(SB_URL+'/rest/v1/qas2_audit_log',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)})
+  fetch(SB_URL+'/rest/v1/qas2_audit_log',{method:'POST',headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)})
     .then(r=>{if(r.status===404||r.status===400){auditOff=true;console.warn('Activity log table not set up yet');}}).catch(()=>{});
 }
 function auditFromFetch(path,method,body,result){
@@ -2401,13 +2402,12 @@ async function pwSave(){
   const btn=document.getElementById('pw-save');btn.disabled=true;btn.textContent='Saving…';
   try{
     const cur=pwForced?pwOldKnown:document.getElementById('pw-cur').value;
-    const ok=await coreVerify(currentUser.username,cur);
-    if(!ok.length||!ok[0].active||String(ok[0].id)!==String(currentUser.id)){showToast('Current password is not correct.','error');return;}
-    const upd={password:document.getElementById('pw-new').value};if(pwHasCol)upd.must_change_password=false;
-    try{await sbFetch('qas2_users?id=eq.'+encodeURIComponent(currentUser.id),'PATCH',upd);}
-    catch(e){if(/must_change_password/.test(e.message)){pwHasCol=false;delete upd.must_change_password;await sbFetch('qas2_users?id=eq.'+encodeURIComponent(currentUser.id),'PATCH',upd);}else throw e;}
-    currentUser.must_change_password=false;saveSession(currentUser);
-    pwForced=false;pwOldKnown='';['pw-cur','pw-new','pw-new2'].forEach(id=>document.getElementById(id).value='');document.getElementById('pw-modal-bg').classList.remove('show');showToast('Password changed ✓');
+    const next=document.getElementById('pw-new').value;
+    const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',cache:'no-store',redirect:'error',
+      headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json'},
+      body:JSON.stringify({current_password:cur,password:next})});
+    if(!r.ok)throw Error('Password update unavailable. Confirm the current password and try again.');
+    await coreEnd('Password changed. Sign in again.');
   }catch(e){showToast('Error: '+e.message,'error');}
   finally{btn.textContent='Save new password';pwCheck();}
 }
@@ -2431,7 +2431,7 @@ function sbUploadBlob(bucket,path,blob,onProgress){
   return new Promise((res,rej)=>{
     const x=new XMLHttpRequest();
     x.open('POST',SB_URL+'/storage/v1/object/'+bucket+'/'+sbEncPath(path));
-    x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('Authorization','Bearer '+SB_KEY);
+    x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('Authorization',coreBearer());
     x.setRequestHeader('Content-Type',blob.type||'application/octet-stream');x.setRequestHeader('x-upsert','false');x.setRequestHeader('cache-control','max-age=31536000');
     if(onProgress&&x.upload)x.upload.onprogress=e=>{if(e.lengthComputable)onProgress(e.loaded/e.total);};
     x.onload=()=>x.status>=200&&x.status<300?res(SB_REF+bucket+'/'+path):rej(new Error('Storage upload failed ('+x.status+'): '+(x.responseText||'').slice(0,160)));
@@ -2462,7 +2462,7 @@ async function sbSignRefs(refs){
   const byB={};need.forEach(r=>{const {bucket,path}=sbRefSplit(r);(byB[bucket]=byB[bucket]||[]).push(path);});
   await Promise.all(Object.entries(byB).map(async([bucket,paths])=>{
     for(let i=0;i<paths.length;i+=100){const part=paths.slice(i,i+100);
-      try{const r=await fetch(SB_URL+'/storage/v1/object/sign/'+bucket,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:SB_URL_TTL,paths:part})});
+      try{const r=await fetch(SB_URL+'/storage/v1/object/sign/'+bucket,{method:'POST',headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json'},body:JSON.stringify({expiresIn:SB_URL_TTL,paths:part})});
         const j=await r.json();(Array.isArray(j)?j:[]).forEach(o=>{if(!o||!o.signedURL)return;const s=o.signedURL;const url=/^https?:/.test(s)?s:SB_URL+'/storage/v1'+(s.startsWith('/')?s:'/'+s);
           sbUrlCache.set(SB_REF+bucket+'/'+o.path,{url,exp:Date.now()+SB_URL_TTL*1000});});}catch(e){console.warn('sign failed',e);}}
   }));
@@ -2541,70 +2541,95 @@ function canEditDocs(){return !!currentUser && (currentUser.role==='admin' || cu
 function canDeleteDocs(){return !!currentUser && currentUser.role==='admin';}
 function canViewDashboard(){return !!currentUser;}
 // CORE session.js
+// Development uses Supabase Auth's password and token endpoints with synthetic users.
+// The host supplies the profile for the verified identity. No browser-authored role is trusted.
 const SESSION_KEY='qas2_session';
-async function coreProfiles(filter){
-  const path='qas2_users?select=id,name,username,role,active,created_at';
-  try{return await sbFetch(path+',must_change_password&'+filter)||[];}
-  catch(e){if(!/must_change_password/.test(e.message))throw e;return await sbFetch(path+'&'+filter)||[];}
+let coreAccess='',coreRefresh='',coreUntil=0,coreTimer=0,coreEpoch=0,corePending=false;
+function clearSession(){
+  ++coreEpoch; clearTimeout(coreTimer);
+  coreAccess='';coreRefresh='';coreUntil=0;
+  try{localStorage.removeItem(SESSION_KEY)}catch{}
+  try{sessionStorage.removeItem(SESSION_KEY)}catch{}
+}
+function coreBearer(){
+  if(!coreAccess||Date.now()>=coreUntil)throw Error('Session expired. Sign in again.');
+  return 'Bearer '+coreAccess;
 }
 function cleanProfile(u){
   const {id,name,username,role,active,must_change_password}=u;
   return {id,name,username,role,active,must_change_password};
 }
-async function coreVerify(username,secret){
-  const response=await fetch(SB_URL+'/rest/v1/rpc/core_verify_v1',{
-    method:'POST',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',
-    headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({account_name:username,account_secret:secret})});
-  if(!response.ok)throw Error('Sign-in service unavailable');
-  const rows=await response.json();
-  return Array.isArray(rows)&&rows.length===1?[cleanProfile(rows[0])]:[];
+async function coreProfiles(filter){
+  const path='qas2_users?select=id,name,username,role,active,created_at';
+  try{return await sbFetch(path+',must_change_password&'+filter)||[];}
+  catch(e){if(!/must_change_password/.test(e.message))throw e;return await sbFetch(path+'&'+filter)||[];}
 }
-function saveSession(user){
-  user=cleanProfile(user);
-  try{ localStorage.setItem(SESSION_KEY, JSON.stringify(user)); }catch(e){}
-  try{ sessionStorage.setItem(SESSION_KEY, JSON.stringify(user)); }catch(e){}
+async function coreIdentity(grant,fields,epoch){
+  const request={method:'POST',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+    headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(fields)};
+  const r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,request);
+  if(!r.ok)throw Error('Sign-in failed');
+  const token=await r.json();
+  if(!token.access_token||!token.refresh_token||!token.user?.id||!(token.expires_in>0))throw Error('Incomplete session');
+  const res=await fetch(SB_URL+'/rest/v1/rpc/core_current_profile',{
+    ...request,headers:{...request.headers,Authorization:'Bearer '+token.access_token},body:'{}'});
+  if(!res.ok)throw Error('Profile unavailable');
+  const profiles=await res.json();
+  const u=Array.isArray(profiles)&&profiles.length===1?profiles[0]:null;
+  if(!u?.id||u.active!==true||u.auth_user_id!==token.user.id||!roleRank(u.role))throw Error('Inactive or unlinked account');
+  if(epoch!==coreEpoch)throw Error('Session changed');
+  if(grant==='refresh_token'&&(!currentUser||u.id!==currentUser.id||u.role!==currentUser.role))throw Error('Profile changed');
+  const seconds=Number(token.expires_in);
+  if(!Number.isFinite(seconds)||seconds<10)throw Error('Invalid lifetime');
+  coreAccess=token.access_token;coreRefresh=token.refresh_token;coreUntil=Date.now()+seconds*1000;
+  clearTimeout(coreTimer);
+  coreTimer=setTimeout(async()=>{
+    if(epoch!==coreEpoch)return;
+    try{
+      const next=await coreIdentity('refresh_token',{refresh_token:coreRefresh},epoch);
+      if(epoch===coreEpoch)currentUser=next;
+    }catch{if(epoch===coreEpoch)await coreEnd('Session ended. Sign in again.');}
+  },Math.max(5000,Math.floor(seconds*800)));
+  return cleanProfile(u);
 }
-function clearSession(){
-  try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
-  try{ sessionStorage.removeItem(SESSION_KEY); }catch(e){}
-}
-function loadSession(){
-  let raw=null;
-  try{ raw=localStorage.getItem(SESSION_KEY)||sessionStorage.getItem(SESSION_KEY); }catch(e){}
-  if(!raw) return null;
-  try{ const u=cleanProfile(JSON.parse(raw)); saveSession(u); return u; }catch(e){ clearSession(); return null; }
-}
-function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
-// END CORE session.js
-// ── AUTH ──
-async function doLogin(){
-  const uname=document.getElementById('login-user').value.trim();
-  const pass=document.getElementById('login-pass').value;
-  if(!uname||!pass){document.getElementById('login-error').textContent='Enter username and password.';return;}
-  try{
-    const users=await coreVerify(uname,pass);
-    document.getElementById('login-pass').value='';
-    if(!users||!users.length){document.getElementById('login-error').textContent='Incorrect username or password.';document.getElementById('login-pass').value='';setTimeout(()=>document.getElementById('login-error').textContent='',2500);return;}
-    if(users[0].active===false){document.getElementById('login-error').textContent='This account is disabled. Please contact the admin.';document.getElementById('login-pass').value='';return;}
-    currentUser=users[0];
-    saveSession(currentUser);
-    auditWrite({area:'Account',action:'Signed in'});
-    showApp();
-    if(currentUser.must_change_password===true)pwOpen(true,pass);
-  }catch(e){document.getElementById('login-error').textContent='Connection error. Check internet.';}
-}
-
-function doLogout(){
-  if(!confirm('Logout?'))return;
-  plantSummary.clear();
-  pwOldKnown='';
-  currentUser=null;clearSession();DC.clear();ticketsCache=[];allReportsCache=[];
+async function coreEnd(message=''){
+  const token=coreAccess;
+  clearSession();currentUser=null;pwOldKnown='';pwForced=false;
+  plantSummary.clear();sbUrlCache.clear();ticketsCache=[];allReportsCache=[];
   document.getElementById('main-app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
-  document.getElementById('login-user').value='';document.getElementById('login-pass').value='';
+  document.getElementById('login-error').textContent=message;
+  for(const id of ['login-user','login-pass','pw-cur','pw-new','pw-new2'])document.getElementById(id).value='';
+  try{await DC.clear();}catch{}
+  if(token)try{await fetch(SB_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(3500)});}catch{}
+  location.reload();
 }
-
+async function doLogin(){
+  if(corePending||currentUser)return;
+  const input=document.getElementById('login-pass'),button=document.getElementById('login-submit-btn');
+  const uname=document.getElementById('login-user').value.trim(),password=input.value;
+  const status=document.getElementById('login-error');
+  if(!uname||!password){status.textContent='Enter your sign-in details.';return;}
+  corePending=true;button.disabled=true;status.textContent='';input.value='';
+  clearSession();const epoch=coreEpoch;
+  try{
+    const email=uname.includes('@')?uname:uname.toLowerCase()+'@demo.invalid';
+    const profile=await coreIdentity('password',{email,password},epoch);
+    if(epoch!==coreEpoch)return;
+    currentUser=profile;
+    showApp();auditWrite({area:'Account',action:'Signed in'});
+    if(profile.must_change_password)pwOpen(true,password);
+  }catch{
+    if(epoch===coreEpoch){
+      currentUser=null;clearSession();status.textContent='Sign-in failed. Check your details or contact your administrator.';
+      document.getElementById('main-app').style.display='none';
+      document.getElementById('login-screen').style.display='flex';
+    }
+  }finally{button.disabled=false;corePending=false;}
+}
+function doLogout(){if(confirm('Logout?'))coreEnd();}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+// END CORE session.js
 function showApp(){
   plantSummary.clear();
   const loginScreen=document.getElementById('login-screen');
@@ -2763,8 +2788,8 @@ function warmCoreCaches(){
 // ── device cache: the last data seen on this device is shown instantly, then refreshed in the background
 const DC={db:null,ok:true,
   open(){if(this.db||!this.ok)return Promise.resolve(this.db);return new Promise(res=>{try{const r=indexedDB.open('qas2-cache',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res(this.db);};r.onerror=()=>{this.ok=false;res(null);};r.onblocked=()=>res(null);}catch(e){this.ok=false;res(null);}});},
-  async get(k){const db=await this.open();if(!db)return null;return new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(e){res(null);}});},
-  set(k,v){clearTimeout(this['_t'+k]);this['_t'+k]=setTimeout(()=>requestIdleTask(async()=>{if(!currentUser)return;const db=await this.open();if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').put({at:Date.now(),v},k);}catch(e){}},2000),300);},
+  async get(k){if(!currentUser)return null;k=currentUser.id+":"+k;const db=await this.open();if(!db)return null;return new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);}catch(e){res(null);}});},
+  set(k,v){if(!currentUser)return;const owner=currentUser.id;k=owner+':'+k;clearTimeout(this['_t'+k]);this['_t'+k]=setTimeout(()=>requestIdleTask(async()=>{if(currentUser?.id!==owner)return;const db=await this.open();if(!db||currentUser?.id!==owner)return;try{db.transaction('kv','readwrite').objectStore('kv').put({at:Date.now(),v},k);}catch(e){}},2000),300);},
   async clear(){const db=await this.open();if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').clear();}catch(e){}}};
 const DC_MAX_AGE=7*864e5;
 async function dcPrime(){
@@ -2773,32 +2798,8 @@ async function dcPrime(){
     if(r&&Array.isArray(r.v)&&Date.now()-r.at<DC_MAX_AGE&&!(allReportsCache&&allReportsCache.length)){allReportsCache=r.v;reportsCacheDate='ALL';reportsLoadedAt=1;}
   }catch(e){}
 }
-async function restoreSessionIfAny(){
-  if(loadSession())await Promise.race([dcPrime(),new Promise(z=>setTimeout(z,600))]);
-  _restoreSession();
-}
-function _restoreSession(){
-  const saved=loadSession();
-  if(saved?.must_change_password){clearSession();return;}
-  if(saved){
-    currentUser=saved;
-    if(currentUser){showApp();
-      coreProfiles('id=eq.'+encodeURIComponent(currentUser.id)).then(rows=>{
-        if(!currentUser||currentUser!==saved)return;
-        const u=(rows||[])[0];
-        if(!u||u.active===false){currentUser=null;clearSession();document.getElementById('main-app').style.display='none';document.getElementById('login-screen').style.display='flex';
-          document.getElementById('login-error').textContent=u?'This account is disabled. Please contact the admin.':'This account no longer exists.';return;}
-        if(u.role!==currentUser.role||u.name!==currentUser.name){currentUser=u;saveSession(u);showApp();}
-        if(u.must_change_password===true){clearSession();location.reload();}
-      }).catch(()=>{});}
-  }
-}
-if(document.readyState === 'loading'){
-  window.addEventListener('DOMContentLoaded', restoreSessionIfAny, {once:true});
-}else{
-  restoreSessionIfAny();
-}
-
+// Never reopen the app using a cached user object.
+clearSession();
 const TICKETS_CACHE_MS=60000;
 const REPORTS_CACHE_MS=60000;
 const DASHBOARD_CACHE_MS=60000;
@@ -6034,7 +6035,7 @@ function omStorageUpload(path,file,onProgress){
   return new Promise((resolve,reject)=>{
     const x=new XMLHttpRequest();
     x.open('POST',SB_URL+'/storage/v1/object/'+OM_BUCKET+'/'+omEncPath(path));
-    x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('Authorization','Bearer '+SB_KEY);
+    x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('Authorization',coreBearer());
     x.setRequestHeader('Content-Type',file.type||'application/octet-stream');x.setRequestHeader('x-upsert','false');
     x.upload.onprogress=e=>{if(e.lengthComputable&&onProgress)onProgress(e.loaded/e.total);};
     x.onload=()=>x.status>=200&&x.status<300?resolve():reject(new Error(omStorageError(x.status,x.responseText)));
@@ -6050,7 +6051,7 @@ function omStorageError(status,text){
   return m||('HTTP '+status);
 }
 async function omSignedUrl(path){
-  const r=await fetch(SB_URL+'/storage/v1/object/sign/'+OM_BUCKET+'/'+omEncPath(path),{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});
+  const r=await fetch(SB_URL+'/storage/v1/object/sign/'+OM_BUCKET+'/'+omEncPath(path),{method:'POST',headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});
   const t=await r.text();if(!r.ok)throw new Error(omStorageError(r.status,t));
   const j=JSON.parse(t);const s=j.signedURL||j.signedUrl;if(!s)throw new Error('No link returned');
   return /^https?:/.test(s)?s:SB_URL+'/storage/v1'+(s.startsWith('/')?s:'/'+s);
@@ -6133,7 +6134,7 @@ async function omDeleteFile(fid,btn){
   const n=omFilesNode;const f=omFilesOf(n.id).find(x=>x.id===fid);if(!f)return;
   try{
     await sbFetch('qas2_om_files?id=eq.'+fid,'DELETE');
-    if(f.kind==='file'&&f.storage_path){fetch(SB_URL+'/storage/v1/object/'+OM_BUCKET+'/'+omEncPath(f.storage_path),{method:'DELETE',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).catch(()=>{});}
+    if(f.kind==='file'&&f.storage_path){fetch(SB_URL+'/storage/v1/object/'+OM_BUCKET+'/'+omEncPath(f.storage_path),{method:'DELETE',headers:{apikey:SB_KEY,Authorization:coreBearer()}}).catch(()=>{});}
     omFilesByNode.set(n.id,omFilesOf(n.id).filter(x=>x.id!==fid));
     await omLog('update',n,{attachment:f.title||f.file_name||f.url},{attachment:'removed'});
     showToast('Attachment removed','success');omRenderFilesList();omRender();
@@ -6915,7 +6916,7 @@ async function smDownload(){
       'mr_staff','mr_monthly','mr_annex','mr_annex_files','mr_cr_cases'
     ].map(n=>'qas2_'+n)]);
     const schema={};
-    const headers={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};
+    const headers={apikey:SB_KEY,Authorization:coreBearer()};
     try{
       const response=await fetch(SB_URL+'/rest/v1/',{headers:{...headers,Accept:'application/openapi+json'}});
       if(!response.ok)throw Error();
@@ -9128,7 +9129,7 @@ async function opMeterSave(code,btn){
 }
 // END CORE daily-log.js
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261229-0810';
+const APP_BUILD='20261229-0900';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});
@@ -9648,7 +9649,7 @@ async function sbUpsert(table,rows,onConflict){
   // the database refuses a batch whose rows have different columns ("All object keys must match") — send each shape on its own
   if(Array.isArray(rows)&&rows.length>1){const sig=o=>Object.keys(o).sort().join(',');const g=new Map();rows.forEach(o=>{const k=sig(o);if(!g.has(k))g.set(k,[]);g.get(k).push(o);});
     if(g.size>1){let out=[];for(const part of g.values()){const t=await sbUpsert(table,part,onConflict);if(Array.isArray(t))out=out.concat(t);}return out;}}
-  const r=await fetch(SB_URL+'/rest/v1/'+table+'?on_conflict='+encodeURIComponent(onConflict),{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(rows)});
+  const r=await fetch(SB_URL+'/rest/v1/'+table+'?on_conflict='+encodeURIComponent(onConflict),{method:'POST',headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(rows)});
   if(!r.ok)throw new Error(await r.text());
   const t=r.status===204?null:await r.json();
   try{auditFromFetch(table,'PATCH',Array.isArray(rows)?rows[0]:rows,t);}catch(e){}
@@ -11159,7 +11160,7 @@ async function crmTxtIns(){const t=opEl('crm-ti-t').value.trim();const wantP=opE
   if(m==='r'&&cur&&!confirm('Replace the current text of this section?'))return;crmDoc.sec[k]=m==='r'||!cur?t:cur.trimEnd()+'\n\n'+t;crmLog(crmDoc,'Text inserted from a file into '+((CRM_SEC.find(s=>s[0]===k)||[])[1]||'opening text'));crmTouched();if(wantP&&(window._crmTiPics||[]).length){const n=await crmPicsAdd(window._crmTiPics);showToast(n+' picture'+(n>1?'s':'')+' added','success');}opEl('crm-ti').classList.remove('show');crmEdTab='tech';crmDraw();}
 // ── AI (Supabase Edge Function cr-ai; key kept on the server)
 function crmAiCtx(){const d=crmDoc,f=d.f;return {project:(crmCfg.projects[d.project]||{}).name,cr_no:d.no,subject:f.subject,discipline:f.discipline,system:f.system,equipment:f.equipment,kks:f.kks,location:f.location,reference_spec:Object.entries(d.spec||{}).filter(([k,v])=>v).map(([k])=>k.toUpperCase()).join(', '),clause:d.clause,documents:d.dwg,references:(d.refs||[]).filter(r=>!r.del).map(crmRefLine)};}
-async function crmAiCall(body){if(crmCfg.aiMode==='manual')throw Object.assign(new Error('AI_OFF'),{off:1});let r;try{r=await fetch(SB_URL+'/functions/v1/cr-ai',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({user:currentUser?.name||''},body))});}catch(e){throw Object.assign(new Error('AI_OFF'),{off:1});}
+async function crmAiCall(body){if(crmCfg.aiMode==='manual')throw Object.assign(new Error('AI_OFF'),{off:1});let r;try{r=await fetch(SB_URL+'/functions/v1/cr-ai',{method:'POST',headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json'},body:JSON.stringify(Object.assign({user:currentUser?.name||''},body))});}catch(e){throw Object.assign(new Error('AI_OFF'),{off:1});}
   if(r.status===404||r.status===401&&!r.headers.get('content-type'))throw Object.assign(new Error('AI_OFF'),{off:1});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('AI service error '+r.status));return j;}
 async function crmAi(action,k){const src=(crmDoc.sec[k]||'').trim();if(!src){showToast('Type some text in this section first','error');return;}
   dsModal('crm-ai','✨ '+action,`<p class="opr-help">Working on it…</p>`,'',900);try{const j=await crmAiCall({action,text:src,context:crmAiCtx()});crmAiReview(action,[[k,src,j.text||'']],j.notes);}catch(e){if(e.off)return crmAiManual(action,k,src);dsModal('crm-ai','✨ '+action,`<p class="opr-imp-w">${crmE(e.message)}</p>`,'',700);}}
@@ -12079,7 +12080,7 @@ function crmDraftSigned(d){if(!crmNeedsMySig(d)||!window._crmMySig)return d;cons
 if(typeof showApp==='function'){const _crmSA3=showApp;showApp=function(){const r=_crmSA3.apply(this,arguments);window._crmMySig=null;setTimeout(async()=>{try{if(currentUser)window._crmMySig=await crmSigOf(currentUser.id);}catch(e){}},1500);return r;};}
 
 // ── notifications: ask the Lead to check a CR (phone push when installed, plus in-CORE notice), and tell the originator the result
-async function crmPushCall(k,kind){try{await fetch(SB_URL+'/functions/v1/cr-push',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({cr:k,kind})});}catch(e){}}
+async function crmPushCall(k,kind){try{await fetch(SB_URL+'/functions/v1/cr-push',{method:'POST',headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json'},body:JSON.stringify({cr:k,kind})});}catch(e){}}
 function crmB64u(u8){let s='';u8=new Uint8Array(u8);for(let i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function crmB64uDec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
 async function crmPushOn(){if(!('Notification' in window)){dsModal('crm-pn','Notifications','<p>This browser cannot show notifications. On iPhone, add CORE to the Home Screen first (Share → Add to Home Screen), open it from there, then press this button again.</p>','',520);return;}

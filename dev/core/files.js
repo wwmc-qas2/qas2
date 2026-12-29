@@ -16,7 +16,7 @@ function sbUploadBlob(bucket,path,blob,onProgress){
   return new Promise((res,rej)=>{
     const x=new XMLHttpRequest();
     x.open('POST',SB_URL+'/storage/v1/object/'+bucket+'/'+sbEncPath(path));
-    x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('Authorization','Bearer '+SB_KEY);
+    x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('Authorization',coreBearer());
     x.setRequestHeader('Content-Type',blob.type||'application/octet-stream');x.setRequestHeader('x-upsert','false');x.setRequestHeader('cache-control','max-age=31536000');
     if(onProgress&&x.upload)x.upload.onprogress=e=>{if(e.lengthComputable)onProgress(e.loaded/e.total);};
     x.onload=()=>x.status>=200&&x.status<300?res(SB_REF+bucket+'/'+path):rej(new Error('Storage upload failed ('+x.status+'): '+(x.responseText||'').slice(0,160)));
@@ -47,7 +47,7 @@ async function sbSignRefs(refs){
   const byB={};need.forEach(r=>{const {bucket,path}=sbRefSplit(r);(byB[bucket]=byB[bucket]||[]).push(path);});
   await Promise.all(Object.entries(byB).map(async([bucket,paths])=>{
     for(let i=0;i<paths.length;i+=100){const part=paths.slice(i,i+100);
-      try{const r=await fetch(SB_URL+'/storage/v1/object/sign/'+bucket,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:SB_URL_TTL,paths:part})});
+      try{const r=await fetch(SB_URL+'/storage/v1/object/sign/'+bucket,{method:'POST',headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json'},body:JSON.stringify({expiresIn:SB_URL_TTL,paths:part})});
         const j=await r.json();(Array.isArray(j)?j:[]).forEach(o=>{if(!o||!o.signedURL)return;const s=o.signedURL;const url=/^https?:/.test(s)?s:SB_URL+'/storage/v1'+(s.startsWith('/')?s:'/'+s);
           sbUrlCache.set(SB_REF+bucket+'/'+o.path,{url,exp:Date.now()+SB_URL_TTL*1000});});}catch(e){console.warn('sign failed',e);}}
   }));

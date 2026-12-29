@@ -1,19 +1,25 @@
-# CORE review build
+# CORE development environment
 
-Work on the feature branch. Run python dev/core/build.py after editing overview.css, overview.js or storage.js and after the CR splice. Commit the sources and wwmc.html together. The inline build keeps single-file operation. Changes elsewhere in the page are retained.
+Only synthetic accounts and test records are used here. The development bundle points to offline.invalid and cannot be merged as a live build. Do not replace the project URL or embed production keys. No database, role definition or live account is modified by these tests.
 
-- Run python dev/core/build.py --check and node dev/core/check.cjs with Node 22+ and JSZip 3.
-- Run python dev/core/preview.py preview.html for a standalone simulation. Only synthetic data is used. The preview has no live integration.
-- Legacy ST document labels remain searchable. Confirm equipment identity before any migration.
-- Before release, compare main with the starting revision. Test the complete UI in an isolated project, verify database and object access, and rehearse restoration in a separate database. Check each manifest and reconcile record counts against the source. Do not commit exports or private data.
-- A branch alone does not isolate Supabase. Never use the full application against production for test writes.
+## Build and verification
 
-## Release gate
+Run these commands from the repository root with Python 3, Node 22 and JSZip 3.
 
-This branch uses core_verify_v1 via POST. It deliberately has no fallback to credentials in URL filters. Do not release it against an unprepared database. review-login.sql is for an isolated test database. An invoker function is a transport change only. Server-issued identity, full database and file policy enforcement, rate limiting and a tested account transition must be verified before production. Preserve the existing employee role matrix.
+    python3 dev/core/build.py --check
+    node dev/core/check.cjs
+    python3 dev/core/training.py preview.html
 
-Each JavaScript source in this folder has one matching marker pair in wwmc.html. Keep the existing CR splice outside these blocks. Use build.py --check before and after bringing in changes from another checkout. Reconcile inline edits into the corresponding sources before building.
+The training build uses a local response fixture and disallows network connections. Choose Admin, Supervisor, User or Viewer. Sign out or reload to return to the selector. Remote changes, external libraries, and account updates are unavailable. Never enter real credentials. For separate automated browser checks, install Playwright for Python with Chrome or Chromium and run python3 dev/core/browser_test.py.
 
-Use python dev/core/restore_check.py EXPORT.zip on a private machine to restore a checked archive in memory. The rehearsal validates row counts, attachment references, sizes and checksums. Partial archives fail the check. It does not recreate PostgreSQL policies, server jobs, authentication or storage buckets. Passwords are omitted from browser exports.
+Each JavaScript module is inlined into its marked block by build.py. Keep the CR splice outside these blocks. Reconcile upstream changes in the corresponding source before rebuilding. Run build.py and commit wwmc.html with its sources.
 
-For browser tests install Playwright for Python with Chromium or use Google Chrome. Run python dev/core/browser_test.py. External traffic is intercepted. The generated preview and tests must never use production credentials.
+## Identity boundary
+
+The development client uses password and refresh-token calls and expects a unique active server profile tied to the returned Auth ID. Access tokens stay in memory. No old local profile can restore a session. This development profile uses synthetic email aliases. It does not provision, migrate or reset employee credentials.
+
+review-login.sql is a rollback-only profile and sample-read test for an empty Supabase sandbox. It refuses a populated CORE schema. It is not a migration for business tables. Real identity enrollment, storage and application policy verification, account administration and an independently tested rollback are separate release requirements. Preserve the employee permissions matrix. Never connect this fixture to live systems.
+
+## Recovery
+
+Run python3 dev/core/restore_check.py EXPORT.zip privately. It restores visible rows and referenced files to memory and checks integrity, counts, and references. Partial exports, corrupt bytes and missing files fail. It does not recreate server jobs, storage buckets, authentication or database policies. Browser exports exclude account passwords. Never commit exported records.

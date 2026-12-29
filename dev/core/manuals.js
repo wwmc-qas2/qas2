@@ -417,7 +417,7 @@ function omStorageUpload(path,file,onProgress){
   return new Promise((resolve,reject)=>{
     const x=new XMLHttpRequest();
     x.open('POST',SB_URL+'/storage/v1/object/'+OM_BUCKET+'/'+omEncPath(path));
-    x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('Authorization','Bearer '+SB_KEY);
+    x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('Authorization',coreBearer());
     x.setRequestHeader('Content-Type',file.type||'application/octet-stream');x.setRequestHeader('x-upsert','false');
     x.upload.onprogress=e=>{if(e.lengthComputable&&onProgress)onProgress(e.loaded/e.total);};
     x.onload=()=>x.status>=200&&x.status<300?resolve():reject(new Error(omStorageError(x.status,x.responseText)));
@@ -433,7 +433,7 @@ function omStorageError(status,text){
   return m||('HTTP '+status);
 }
 async function omSignedUrl(path){
-  const r=await fetch(SB_URL+'/storage/v1/object/sign/'+OM_BUCKET+'/'+omEncPath(path),{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});
+  const r=await fetch(SB_URL+'/storage/v1/object/sign/'+OM_BUCKET+'/'+omEncPath(path),{method:'POST',headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});
   const t=await r.text();if(!r.ok)throw new Error(omStorageError(r.status,t));
   const j=JSON.parse(t);const s=j.signedURL||j.signedUrl;if(!s)throw new Error('No link returned');
   return /^https?:/.test(s)?s:SB_URL+'/storage/v1'+(s.startsWith('/')?s:'/'+s);
@@ -516,7 +516,7 @@ async function omDeleteFile(fid,btn){
   const n=omFilesNode;const f=omFilesOf(n.id).find(x=>x.id===fid);if(!f)return;
   try{
     await sbFetch('qas2_om_files?id=eq.'+fid,'DELETE');
-    if(f.kind==='file'&&f.storage_path){fetch(SB_URL+'/storage/v1/object/'+OM_BUCKET+'/'+omEncPath(f.storage_path),{method:'DELETE',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}}).catch(()=>{});}
+    if(f.kind==='file'&&f.storage_path){fetch(SB_URL+'/storage/v1/object/'+OM_BUCKET+'/'+omEncPath(f.storage_path),{method:'DELETE',headers:{apikey:SB_KEY,Authorization:coreBearer()}}).catch(()=>{});}
     omFilesByNode.set(n.id,omFilesOf(n.id).filter(x=>x.id!==fid));
     await omLog('update',n,{attachment:f.title||f.file_name||f.url},{attachment:'removed'});
     showToast('Attachment removed','success');omRenderFilesList();omRender();

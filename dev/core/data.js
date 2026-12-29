@@ -1,8 +1,9 @@
 // ── Supabase API helper ──
 async function sbFetch(path, method='GET', body=null){
   const accountWrite=method!=='GET' && path.split('?')[0]==='qas2_users';
+  if(accountWrite)throw Error('Account changes are disabled in this isolated development environment.');
   const prefer=accountWrite?'return=minimal':(method==='POST'||method==='PATCH')?'return=representation':'';
-  const opts={method,headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json',...(prefer&&{'Prefer':prefer})}};
+  const opts={method,headers:{'apikey':SB_KEY,'Authorization':coreBearer(),'Content-Type':'application/json',...(prefer&&{'Prefer':prefer})}};
   if(body) opts.body=JSON.stringify(body);
   const r=await fetch(SB_URL+'/rest/v1/'+path,opts);
   if(!r.ok){const e=await r.text();if(accountWrite)throw Error(e.includes('must_change_password')?'must_change_password unsupported':'Account update failed');throw new Error(e);}
@@ -61,7 +62,7 @@ function auditAction(table,method,body){
 function auditWrite(entry){
   if(auditOff||!currentUser)return;
   const row={username:currentUser.username||'',user_name:currentUser.name||'',role:currentUser.role||'',...entry};
-  fetch(SB_URL+'/rest/v1/qas2_audit_log',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)})
+  fetch(SB_URL+'/rest/v1/qas2_audit_log',{method:'POST',headers:{apikey:SB_KEY,Authorization:coreBearer(),'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)})
     .then(r=>{if(r.status===404||r.status===400){auditOff=true;console.warn('Activity log table not set up yet');}}).catch(()=>{});
 }
 function auditFromFetch(path,method,body,result){

@@ -15,19 +15,21 @@ def session(browser,role,interactive=False):
         name=url.path.split('/')[-1]
         q=parse_qs(url.query)
         if url.hostname=='localhost' and name=='wwmc.html':
-            return r.fulfill(content_type='text/html',body=html.replace('<body>','<body><aside style="position:fixed;right:0;bottom:0;z-index:999999;background:#ffe6b4;color:#493101;padding:5px">TEST DATA · LOCAL ONLY</aside>'))
-        if not url.path.startswith('/rest/v1/'):return r.abort()
+            return r.fulfill(content_type='text/html',body=html.replace('<body>','<body><aside style="position:fixed;right:0;bottom:0;z-index:999999;background:#ffe6b4;color:#493101;padding:5px">TEST DATA · LOCAL ONLY</aside>',1))
+        if not url.path.startswith(('/rest/v1/','/auth/v1/')):return r.abort()
         headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
         if r.request.method=='OPTIONS':return r.fulfill(headers=headers,status=204)
-        if r.request.method!='GET' and name!='core_verify_v1':return r.fulfill(headers=headers,status=403,json=[])
+        if name=='token':return r.fulfill(headers=headers,json={'access_token':'sample','refresh_token':'rotate','expires_in':3600,'user':{'id':'fixture'}})
+        if r.request.headers.get('authorization')!='Bearer sample':return r.fulfill(headers=headers,status=401,json=[])
+        if r.request.method!='GET' and name!='core_current_profile':return r.fulfill(headers=headers,status=403,json=[])
         day=q.get('reading_date',['lte.2026-12-29'])[-1].split('.')[-1]
-        data={'qas2_users':[dict(id=1,username='demo',name='Local preview',role=role,active=True)],
+        data={'qas2_users':[dict(id=1,auth_user_id='fixture',username='demo',name='Local preview',role=role,active=True)],
             'qas2_op_meters':[dict(code=k,kind='power',mode='daily',unit='MWh',active=True) for k in ['PG-GT11','PG-GT12','PG-NET']],
             'qas2_op_meter_readings':[dict(meter_code=k,value=v,reading_date=day) for k,v in [('PG-GT11',100),('PG-GT12',0),('PG-NET',93)] if not(day=='2025-01-01' and k=='PG-GT12')],
             'qas2_op_events':[dict(kind='Trip',equipment='GT11')],
             'qas2_documents':[dict(id=1,system_name='ST-11',title='Mock document')],
             'qas2_issues':[dict(status='Open')]}
-        if name=='core_verify_v1':return r.fulfill(headers=headers,json=data['qas2_users'])
+        if name=='core_current_profile':return r.fulfill(headers=headers,json=data['qas2_users'])
         if name=='qas2_mr_cr_cases':return r.fulfill(headers=headers,status=503,json=[])
         return r.fulfill(headers=headers,json=data.get(name,[]))
     ctx.route('**/*',route)
@@ -36,6 +38,7 @@ def session(browser,role,interactive=False):
     page.fill('#login-user','demo')
     page.fill('#login-pass','demo')
     page.click('#login-submit-btn')
+    page.wait_for_selector('#main-app')
     page.click('#tab-dash')
     if role=='admin':
         page.wait_for_selector('.ps-item')

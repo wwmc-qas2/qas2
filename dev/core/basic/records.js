@@ -10,9 +10,9 @@ const CoreRecords=(()=>{
    const raw=t==='cr'?L.rows.qas2_op_settings?.find(r=>r.key==='crm_index')?.value:L.rows['qas2_'+t]
    const items=(raw||[]).filter(x=>!x.deleted_at&&!x.del).map((x,i)=>{
      const id=x.id??x.k??i
-     const equipment=[x.unit,x.system_name,x.equipment,x.kks,x.equip_code,x.meter_code,x.system_worked,x.system,x.new_duty].flat().filter(Boolean)
+     const equipment=[...new Set([x.unit,x.system_name,x.equipment,x.kks,x.equip_code,x.meter_code,x.system_worked,x.system,x.new_duty,x.started,x.stopped].flat().filter(Boolean))]
      const label=x.no||x.report_no||x.doc_no||x.kind||x.meter_code||x.equip_code||x.grp||x.title||id
-     const detail=[x.title,x.description,x.subject,x.cause,x.revision,x.content,x.hours!=null?x.hours+' h':x.value].filter(v=>v!=null&&v!=='').join(' · ')
+     const detail=[x.title,x.description,x.subject,x.cause,x.revision,x.remarks,Array.isArray(x.started)&&x.started.length?'Started '+x.started.join(', '):'',Array.isArray(x.stopped)&&x.stopped.length?'Stopped '+x.stopped.join(', '):'',x.content,x.hours!=null?x.hours+' h':x.value].filter(v=>v!=null&&v!=='').join(' · ')
      const date=R.dateOf(x.date||x.reading_date||x.report_date||x.event_at||x.done_date||x.upload_date||x.created_at||x.due)
      const text=R.norm([label,...equipment,detail,x.responsible,x.category,x.status,x.priority,x.pid,x.area].join(' '))
      return {t,id,label,detail,date,equipment,text,x}

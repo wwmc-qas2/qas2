@@ -35,6 +35,9 @@ def run(browser,fixture):
         p=login('demo03')
         p.evaluate("CoreNav.go('o.hours')")
         p.wait_for_selector('#op-body input.op-in')
+        p.click('.qa-guide summary')
+        assert 'Riyadh' in p.inner_text('.qa-guide')
+        p.click('.qa-guide summary')
         assert p.evaluate("opHoursOnDay('GT11',CoreRules.add(CoreRules.day(),-1)).h")==22
         p.locator('#op-body input[data-code=GT11]').first.fill('137')
         p.evaluate("opSaveHours(document.createElement('button'))")
@@ -152,6 +155,20 @@ def run(browser,fixture):
         p.click('#qh [data-q=profile]');p.click('#qm [data-q=logout]')
         p.wait_for_selector('#login-user')
     @exercise
+    def two_writers(ctx,login):
+        a,b=login(),login()
+        for page in [a,b]:
+            page.evaluate("""()=>{const c=new BroadcastChannel('demo-race')
+             window.finished=null
+             window.race=c
+             c.onmessage=async e=>{
+               try{await sbFetch('qas2_op_events?id=eq.1','PATCH',{cause:'edit '+e.data});window.finished='saved'}
+               catch(err){window.finished='conflict'}
+             }}""")
+        a.evaluate("()=>{const trigger=new BroadcastChannel('demo-race');trigger.postMessage('same revision');trigger.close()}")
+        for page in [a,b]:page.wait_for_timeout(350)
+        assert sorted([page.evaluate('window.finished') for page in [a,b]])==['conflict','saved']
+    @exercise
     def scale(ctx,login):
         p=login()
         p.evaluate("""()=>{const a=CoreLocal.rows.qas2_op_events
@@ -195,7 +212,8 @@ def run(browser,fixture):
                   const fn=(x.getAttribute(a)||'').trim().match(/^(?:return )?([\w$]+)\(/)?.[1]
                   if(fn&&!['if','for','switch'].includes(fn)&&typeof window[fn]!=='function')missing.push(fn)
                 }
-                result.push([k,controls.length,controls.filter(x=>x.disabled).length,missing])
+                const inactive=controls.filter(x=>x.disabled).map(x=>x.id||x.title||x.getAttribute('aria-label')||x.textContent.trim().slice(0,42)||x.tagName)
+                result.push([k,controls.length,inactive.length,missing,inactive])
               }catch(err){result.push([k,0,0,[err.message]])}
               finally{for(const d of all('dialog[open]'))d.close();snClose();pliClose()}
             }
@@ -203,6 +221,8 @@ def run(browser,fixture):
           return result
         }""")
         print('SHIFT sweep',len(routes),'cards',sum(a[1] for a in routes),'visible controls',sum(a[2] for a in routes),'disabled instances',flush=True)
+        for row in routes:
+            if row[2]:print('INACTIVE',row[0],row[4],flush=True)
         bad=[r for r in routes if r[3]]
         assert not bad,bad
         assert len(routes)==len(set(x[0] for x in routes))>=60
@@ -247,5 +267,7 @@ def run(browser,fixture):
         p.fill('#op-co-rem','Training changeover')
         p.evaluate("opCOSave(document.createElement('button'))")
         assert p.evaluate("CoreLocal.rows.qas2_op_changeovers.some(x=>x.remarks==='Training changeover')"),p.inner_text('#toast')
+        assert p.evaluate("CoreRecords.related('GT12').some(r=>r.t==='op_changeovers'&&r.x.new_duty.includes('GT12'))")
+        assert p.evaluate("CoreRecords.related('GT11').some(r=>r.t==='op_changeovers'&&r.x.remarks==='Training changeover')")
         assert p.evaluate("opDue(opGroups.find(g=>g.grp==='QA'),CoreRules.day()).due>CoreRules.day()")
     if results:raise AssertionError(results)

@@ -20,7 +20,7 @@ const CoreCatalog=(()=>{
    each('tickets',x=>add(x.date||x.date_raised,'Punch',[x.system_name,x.unit,x.kks],x.no,x.description,x.status,clean([!x.system_name?'Missing system':'',!x.deadline&&!/^closed$/i.test(x.status)?'Missing target':'',x.deadline&&x.deadline<(x.date||x.date_raised)?'Target before raised date':''])))
    each('issues',x=>add(x.created_at,'Issue',x.equipment,x.no,[x.title,x.description],x.status))
    each('op_events',x=>add(x.event_at,'Event',x.equipment,x.id,[x.kind,x.cause,x.event_at],x.back_at?'Returned':'',!R.dateOf(x.event_at)||x.back_at&&(!R.dateOf(x.back_at)||Date.parse(x.back_at)<Date.parse(x.event_at))?'Check event times':!x.equipment?'Missing equipment':''))
-   each('op_changeovers',x=>add(x.done_date,'Changeover',x.new_duty,x.id,[x.grp,x.notes]))
+   each('op_changeovers',x=>add(x.done_date,'Changeover',[...new Set([x.new_duty,x.started,x.stopped].flat().filter(Boolean))],x.id,[x.grp,x.notes||x.remarks]))
    each('documents',x=>add(x.upload_date||x.date,'Document',[x.system_name,x.kks],clean([x.doc_no,x.revision]),[x.title,x.file_name],x.category,!x.revision?'Missing revision':''))
    each('daily_reports',x=>add(x.report_date,'Daily report',[x.system_worked,...(Array.isArray(x.items)?x.items.map(i=>[i.sys,i.kks]).flat():[])],x.report_no,[x.title,x.content,...(Array.isArray(x.items)?x.items.map(i=>i.act):[])],x.status,!x.report_date?'Missing date':''))
    each('mr_monthly',x=>add(x.month_date||x.date,'Monthly report',x.system_name,x.id,[x.title,x.month,x.year,x.report_month],x.status))

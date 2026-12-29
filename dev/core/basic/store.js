@@ -172,6 +172,10 @@ const CoreLocal=(()=>{
          existing={id:rows.concat(draft.bin.filter(x=>x.table===table)).reduce((n,x)=>Math.max(n,+x.id||0),0)+1,created_at:stamp()}
          rows.push(existing)
        }
+       if(table==='qas2_op_changeovers'&&!row.new_duty){
+         const group=opGroups.find(g=>g.grp===row.grp)
+         if(group)row.new_duty=[...new Set([...opDuty(group).filter(k=>!row.stopped?.includes(k)),...row.started||[]])]
+       }
        Object.assign(existing,row);result.push(existing);CoreJournal.record(draft,table,before,existing,session)
      }
    }else if(method==='PATCH'||method==='DELETE'){

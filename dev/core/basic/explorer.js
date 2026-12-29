@@ -86,6 +86,7 @@
    $('table').scrollTop=0
  }
  btn.onclick=()=>open(0)
+ window.CoreExplore=open
  box.oninput=e=>{
    if(e.target.id==='cx-title')return
    clearTimeout(timer);page=0

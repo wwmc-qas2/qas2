@@ -1,0 +1,140 @@
+;(()=>{
+ const $=id=>document.getElementById(id),L=CoreLocal,E=v=>escapeHtml(String(v??'')),A=$('main-app'),el=(tag,id)=>Object.assign(document.createElement(tag),{id})
+ const nav=el('aside','qn'),head=el('header','qh'),bottom=el('nav','qb'),path=el('div','qp'),pop=el('dialog','qm'),shade=el('button','qs')
+ for(const x of [nav,head,bottom,path,pop,shade])x.className='no-print'
+ A.prepend(nav,head,bottom,shade,pop);A.querySelector('.content').before(path)
+ shade.setAttribute('aria-label','Close navigation')
+ const icons={
+ menu:'M3 6h18M3 12h18M3 18h18',home:'M3 10l9-7 9 7v11h-7v-7h-4v7H3Z',ops:'M2 12h5l3-8 4 16 3-8h5',punch:'M8 3h8v4H8ZM8 5H4v16h16V5h-4M8 14l3 3 5-6',reports:'M4 21V3h11l5 5v13ZM8 16v-4m4 4V8m4 8v-6',cr:'M3 4h18v13H9l-6 4ZM7 9h10M7 13h6',lib:'M3 5h7l3 3h8v12H3Z',gear:'M4 4h6v6H4ZM14 4h6v6h-6ZM4 14h6v6H4ZM14 14h6v6h-6Z',sys:'M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-6 0v6',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',plus:'M12 4v16M4 12h16',star:'M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',bell:'M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3ZM10 20h4',profile:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0'}
+ const icon=k=>icons[k]?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>':''
+ const B=(k,t,i='',label=t)=>'<button type="button" data-q="'+E(k)+'" title="'+E(label)+'" aria-label="'+E(label)+'">'+icon(i)+'<span>'+E(t)+'</span></button>'
+ const storage=k=>'qa.shell.'+currentUser.username+'.'+k
+ const read=(k,d=[])=>{try{return JSON.parse(localStorage.getItem(storage(k)))??d}catch{return d}}
+ const write=(k,v)=>{try{localStorage.setItem(storage(k),JSON.stringify(v))}catch{showToast('Preference could not be stored.','error')}}
+ let routes={},user='',last='',tabs=[],positions={},locked=false
+ function build(){
+   const s=isSupervisor(),admin=isAdmin(),edit=opCanEnter()
+   const groups=[
+     ['home','Overview',[['dashboard','Plant dashboard'],['alerts','Pending actions']]],
+     ['ops','Operations',OP_PAGES.filter(([k])=>k!=='setup'||opCanSetup()).map(([k,n])=>['o.'+k,n])],
+     ['punch','Punch List',isViewer()?[]:[['register','Register & KPIs'],['new','New punch'],s&&['approvals','Approvals'],s&&['import','Import Excel'],s&&['names','System names']]],
+     ['reports','Reports',[edit&&['dailyreport-new','New daily report'],edit&&['dailyreport-register','Daily archive'],s&&['m.report','Monthly report'],...(s?[...MR_GROUPS.slice(1),['ops','Operations log'],['staff','Staff register'],['cr','CR cases'],['equip','Equipment hours'],['annex','Annexures']].map(([k,n])=>['m.'+k,n]):[]),admin&&['x.4','Report builder']]],
+     ['cr','Clarifications',[['cr','CR register'],edit&&['createcr','New CR'],['c.pending','My approvals'],...['Draft','With EPC','EPC Response','Overdue','Closed'].map(k=>['c.'+k,k])]],
+     ['lib','Library',[['docs','Documents'],['om','O&M library'],...['SOP','WI','Drawings','History','Starred','Recent'].map(k=>['l.'+k,k])]],
+     ['gear','Equipment',[['lookup','Equipment search'],admin&&['x.1','Equipment history'],['o.hours','Running hours'],['o.issues','Related issues'],['o.pid','P&ID search']]],
+     ['sys','System',[admin&&['users','Manage users'],admin&&['activity','Activity log'],admin&&['backups','Storage & backups'],...(admin?[['x.2','Smart alerts'],['x.3','Data validation'],['x.5','Audit trail'],['x.6','Recycle bin'],['x.7','System health']]:[]),['profile','My profile']]]
+   ]
+   routes={}
+   nav.innerHTML='<div class="qbrand"><b>CORE</b><small>QASSIM 2 &nbsp; / &nbsp; DEV</small></div><p>WORKSPACE</p>'+groups.map(([i,title,items])=>{
+     const links=items.filter(Boolean).map(([k,n])=>{routes[k]??={title,n};return B(k,n)}).join('')
+     return links?'<details><summary title="'+title+'">'+icon(i)+'<span>'+title+'</span></summary>'+links+'</details>':''
+   }).join('')+'<p>QUICK ACCESS</p>'+B('favorites','Favorites','star')+B('recent','Recent','clock')
+   head.innerHTML=B('menu','','menu','Toggle navigation')+B('search','Search CORE','search')+B('quick','Create','plus')+B('favorites','','star','Favorites')+B('recent','','clock','Recent')+B('alerts','','bell','Notifications')+B('profile',currentUser.username,'profile')
+   bottom.innerHTML=B('dashboard','Home','home')+B('o.today','Operations','ops')+(edit?B('quick','Create','plus'):B('search','Search','search'))+B('alerts','Alerts','bell')+B('menu','More','menu')
+   if(!edit)head.querySelector('[data-q=quick]').remove()
+   A.classList.toggle('qcompact',!!read('compact',false))
+ }
+ const key=()=>{let t=getActiveTabState();return t==='ops'?'o.'+opPage:t==='monthly'?'m.'+(mrPage==='sections'?mrOpenGrp:mrPage==='registers'?mrReg:mrPage):t==='dailyreport'?'dailyreport-'+getDRViewModeState():t}
+ function alerts(){
+   const d=CoreRules.day(),list=[]
+   const add=(k,n,v)=>{if(n)list.push([k,n+' · '+v])}
+   if(!isViewer())add('register',(L.rows.qas2_tickets||[]).filter(x=>x.deadline&&x.deadline<d&&!/^closed$/i.test(x.status)).length,'Overdue punches')
+   add('c.Overdue',(L.rows.qas2_op_settings?.find(x=>x.key==='crm_index')?.value||[]).filter(x=>!x.del&&crmOverdue(x)).length,'Overdue clarifications')
+   add('o.co',opGroups.filter(g=>['late','today'].includes(opDue(g,d).state)).length,'Changeovers due')
+   add('o.issues',(L.rows.qas2_issues||[]).filter(x=>!x.deleted_at&&!/resolved|closed/i.test(x.status)).length,'Open major issues')
+   add('c.pending',crmMine().length,'Waiting for your approval')
+   if(isSupervisor())add('approvals',Number($('pl-approval-count').textContent),'Punch approvals')
+   return list
+ }
+ function sync(){
+   if(!currentUser||L.session!==currentUser.username){user='';if(pop.open)pop.close();return}
+   if(user!==L.session){user=L.session;last='';tabs=[];positions={};build()}
+   const k=key(),r=routes[k]||{title:'CORE',n:getActiveTabState()}
+   if(k!==last){
+     last=k
+     if(routes[k]){
+       write('recent',[k,...read('recent').filter(a=>a!==k)].slice(0,12))
+       if(!tabs.includes(k))tabs=[...tabs,k].slice(-6)
+     }
+     nav.querySelectorAll('details').forEach(g=>g.open=false)
+     let found=false
+     nav.querySelectorAll('[data-q]').forEach(b=>{const on=!found&&b.dataset.q===k;b.classList.toggle('on',on);if(on){found=true;b.parentElement.open=true}})
+   }
+   const fav=read('favorites').includes(k)
+   path.innerHTML='<div>'+E(r.title)+' &nbsp; / &nbsp; <strong>'+E(r.n)+'</strong>'+B('pin',fav?'★':'☆','',fav?'Remove favorite':'Save favorite')+'</div><div class="qtabs">'+tabs.map(x=>'<div class="'+(x===k?'qon':'')+'">'+B(x,routes[x].n)+B('drop.'+x,'×','','Close shortcut')+'</div>').join('')+'</div>'
+   const total=alerts().reduce((n,x)=>n+parseInt(x[1]),0)
+   for(const b of [head,bottom])b.querySelector('[data-q=alerts]').dataset.count=total||''
+ }
+ function dialog(title,body){
+   pop.innerHTML='<header><strong>'+E(title)+'</strong>'+B('close','×','','Close')+'</header><section>'+body+'</section>'
+   if(!pop.open)pop.showModal()
+ }
+ function close(){A.classList.remove('qopen');if(pop.open)pop.close()}
+ nav.addEventListener('click',e=>{
+   if(e.target.closest('summary')&&A.classList.contains('qcompact')&&!matchMedia('(max-width: 980px)').matches){
+     A.classList.remove('qcompact');write('compact',false)
+   }
+ })
+ const event=()=>{if(opCanEnter()&&getActiveTabState()==='ops'&&opPage==='events')evEdit()}
+ async function go(k){
+   if(!currentUser||locked)return
+   if(k==='menu'){
+     if(matchMedia('(max-width: 980px)').matches)A.classList.toggle('qopen')
+     else write('compact',A.classList.toggle('qcompact'))
+     return
+   }
+   close()
+   if(k==='close')return
+   if(k==='pin'){const list=read('favorites');write('favorites',list.includes(last)?list.filter(x=>x!==last):[...list,last]);return sync()}
+   if(k.startsWith('drop.')){tabs=tabs.filter(x=>x!==k.slice(5));return sync()}
+   if(['recent','favorites'].includes(k))return dialog(k==='favorites'?'Favorites':'Recent pages',read(k).filter(x=>routes[x]).map(x=>B(x,routes[x].title+' / '+routes[x].n)).join('')||'Use the star beside a page title to save it.')
+   if(k==='quick'&&opCanEnter())return dialog('Quick create',B('new','New punch')+B('addevent','Log event')+B('dailyreport-new','Daily report')+B('createcr','New clarification'))
+   if(k==='profile')return dialog(currentUser.name,E(currentUser.username+' · '+currentUser.role)+B('theme','Switch day / night')+B('larger','Larger text')+B('smaller','Smaller text')+B('password','Change my password')+B('logout','Sign out'))
+   if(k==='password')return pwOpen(false)
+   if(k==='logout')return doLogout()
+   if(k==='theme')return document.querySelector('[data-core=theme]').click()
+   if(k==='larger'||k==='smaller')return uxSetZoom(k==='larger'?1:-1)
+   if(k==='alerts')return dialog('Pending actions',alerts().map(([x,t])=>B(x,t)).join('')||'Nothing pending in loaded data.')
+   if(k==='lookup'||k==='search')return isAdmin()?CoreExplore(k==='lookup'?1:0):gsOpen()
+   if(k.startsWith('x.')&&routes[k]&&isAdmin())return CoreExplore(+k.slice(2))
+   if(k==='import'&&isSupervisor())return pliOpen()
+   if(k==='names'&&isSupervisor())return snOpen()
+   if(k==='addevent'&&opCanEnter()){await go('o.events');return event()}
+   if(k.startsWith('project.')&&opCanEnter()&&getActiveTabState()==='cr')return crmNew(k.slice(8))
+   if(k.startsWith('case.')&&getActiveTabState()==='cr')return crmOpen(k.slice(5))
+   if(!routes[k])return
+   const old=key(),p=k.slice(2),target=k.startsWith('o.')?'ops':k.startsWith('m.')?'monthly':k.startsWith('c.')||k==='createcr'?'cr':k.startsWith('l.')?'docs':['backups','activity'].includes(k)?'users':k
+   positions[old]=scrollY
+   if(target==='monthly'&&old.startsWith('m.')&&(mrDirty||anxDirty.size)&&old!==k&&!confirm('Leave unsaved monthly changes?'))return
+   if(old!==k&&!(target==='ops'&&old.startsWith('o.'))&&!(target==='monthly'&&old.startsWith('m.')))switchTab(target)
+   if(getActiveTabState()!==target.split('-')[0]||target.startsWith('dailyreport-')&&key()!==target)return
+   if(target==='ops'){if(opPage!==p)opGo(p);if(opPage!==p)return}
+   if(target==='monthly'&&old!==k)mrGo(p)
+   if(target==='cr'){
+     if(crmPage==='ed'){crmBack();if(crmPage==='ed')return}
+     locked=true
+     try{
+       await crmRender()
+       if(getActiveTabState()!=='cr')return
+       if(k==='createcr')return dialog('Select project',Object.keys(crmCfg.projects).map(x=>B('project.'+x,x)).join(''))
+       if(p==='pending')return dialog('My approvals',crmMine().map(x=>B('case.'+x.k,x.no+' · '+x.subject)).join('')||'No requests waiting for you.')
+       crmFlt={cnt:k==='cr'?'':p};crmDash()
+     }finally{locked=false;sync()}
+   }
+   if(target==='docs')CorePages.library(k==='docs'?'All':p)
+   sync()
+   const anchor=k==='activity'?'al-body':k==='backups'?'sm-panel':''
+   const next=key()
+   setTimeout(()=>{if(key()===next){if(anchor)$(anchor)?.scrollIntoView({block:'center'});else window.scrollTo(0,positions[next]||0)}},220)
+ }
+ for(const area of [head,nav,bottom,pop,path])area.onclick=e=>{const b=e.target.closest('[data-q]');if(b)go(b.dataset.q).catch(err=>showToast(err.message,'error'))}
+ shade.onclick=close
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if((e.ctrlKey||e.metaKey)&&e.key==='k'&&currentUser){e.preventDefault();go('search')}})
+ let task
+ const draw=()=>{clearTimeout(task);task=setTimeout(sync,70)}
+ const observer=new MutationObserver(draw)
+ for(const view of document.querySelectorAll('.view'))observer.observe(view,{attributes:true,attributeFilter:['class']})
+ for(const id of ['op-pages','mr-body','topbar-username','dr-entry-pane','pl-approval-count','crm-body'])if($(id))observer.observe($(id),{childList:true,attributes:true,attributeFilter:['style']})
+ for(const type of ['core-sync','core-saved'])window.addEventListener(type,draw)
+ window.CoreNav={go,sync,dialog}
+})()

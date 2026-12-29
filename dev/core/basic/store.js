@@ -9,7 +9,7 @@ const CoreLocal=(()=>{
  Object.assign(seeds.qas2_documents[0],{doc_no:'QA-01',revision:'Rev.1',category:'Checklist',upload_date:t,file_data:'data:text/plain;base64,UVNBMg=='})
  seeds.qas2_documents.push({...seeds.qas2_documents[0],revision:'Rev.0',id:2,upload_date:y})
  Object.assign(seeds.qas2_daily_reports[0],{report_no:'DAR-QA-01',prepared_by:'Training',system_worked:'GT11',content:'Inspection recorded',items:[{sys:'GT11',act:'Inspection recorded',st:'Completed'}]})
- Object.assign(seeds.qas2_tickets[0],{id:101,date:y,deadline:y,kks:'00PGC01AP001',created_at:y+'T08:00:00+03:00'})
+ Object.assign(seeds.qas2_tickets[0],{id:101,unit:'GT11',area:'Cooling',responsible:'Demo team',date:y,deadline:y,kks:'00PGC01AP001',created_at:y+'T08:00:00+03:00'})
  Object.assign(seeds.qas2_issues[0],{created_at:R.add(t,-9)+'T08:00:00+03:00',equipment:['GT13'],title:'Training issue · feedback pending'})
  seeds.qas2_mr_equipment=['GT11','GT12','GT13'].map((code,i)=>({code,name:code,active:true,in_report:true,sort_order:i}))
  seeds.qas2_op_events.push({id:2,equipment:'GT11',kind:'Start-up',event_at:y+'T00:00:00+03:00'},{id:3,equipment:'GT11',kind:'Trip',event_at:y+'T06:00:00+03:00',back_at:y+'T08:00:00+03:00',cause:'Training only'})
@@ -17,7 +17,7 @@ const CoreLocal=(()=>{
  seeds.qas2_op_meter_readings.push(...seeds.qas2_op_meter_readings.map(r=>({...r,reading_date:y,value:Math.round(r.value*.94*100)/100})))
  seeds.qas2_op_cogroups=[{grp:'QA',name:'Training pair',members:['GT11','GT12'],active:true,weekday:new Date(y+'T12:00:00Z').getUTCDay(),interval_days:7}]
  seeds.qas2_op_changeovers=[{id:1,grp:'QA',done_date:R.add(y,-7),done_at:R.add(y,-7)+'T08:00:00+03:00',new_duty:['GT11']}]
- seeds.qas2_tickets.push({...seeds.qas2_tickets[0],id:102,no:'TEST-002',system_name:'GT12',description:'Training example · target date pending',kks:'GT12',deadline:null})
+ seeds.qas2_tickets.push({...seeds.qas2_tickets[0],id:102,unit:'GT12',area:'Turbine hall',no:'TEST-002',system_name:'GT12',description:'Training example · target date pending',kks:'GT12',deadline:null})
  const issue=seeds.qas2_op_settings[0].value[0]
  issue.due=y
  seeds.qas2_op_settings.push({key:'crm:demo',value:{...crmNewDoc('Q2'),...issue,f:{...crmNewDoc('Q2').f,subject:issue.subject,due:y},log:[{at:y+'T09:00:00+03:00',what:'Submitted to EPC',by:'Training'}]}})
@@ -113,6 +113,22 @@ const CoreLocal=(()=>{
    }
    return navigator.locks?navigator.locks.request(key(),run):run()
  }
+ async function priorities(changes){
+   const expected=session
+   const apply=()=>{
+     if(!canManageTickets()||!currentUser||currentUser.username!==session||expected!==session)throw Error('Unavailable.')
+     if((JSON.parse(localStorage.getItem(key())||'null')?.version||0)!==state.version)throw Error('Reload to review recent changes.')
+     const draft=structuredClone(state)
+     for(const {id,from,to} of changes){
+       const row=draft.tables.qas2_tickets.find(r=>r.id===id)
+       if(!row||row.priority!==from||!['A','B','C'].includes(to))throw Error('Review the latest priority. No changes saved.')
+       const before={...row};row.priority=to
+       CoreJournal.record(draft,'qas2_tickets',before,row,session)
+     }
+     commit(draft)
+   }
+   return navigator.locks?navigator.locks.request(key(),apply):apply()
+ }
  function modify(table,method,q,body){
    if(!writable.has(table)||!opCanEnter())throw Error('Read-only in training.')
    if(table==='qas2_documents'&&!canEditDocs()||table==='qas2_mr_monthly'&&!isSupervisor())throw Error('Not available for this account.')
@@ -171,5 +187,5 @@ const CoreLocal=(()=>{
    map.set(id,task)
    try{return await task}finally{if(map.get(id)===task)map.delete(id)}
  }
- return {restore,sync,pause(v){paused=v;sync()},get health(){return {failure,pending,paused,version:state.version,bytes:new Blob([localStorage.getItem(key())||'']).size}},get audit(){return isAdmin()?state.audit||[]:[]},get bin(){return isAdmin()?state.bin||[]:[]},init,backup,verify,pack,unpack,select,get rows(){return state?.tables||seeds},get last(){return state?.saved||lastRead},get saved(){return state?.saved},get session(){return session}}
+ return {priorities,restore,sync,pause(v){paused=v;sync()},get health(){return {failure,pending,paused,version:state.version,bytes:new Blob([localStorage.getItem(key())||'']).size}},get audit(){return isAdmin()?state.audit||[]:[]},get bin(){return isAdmin()?state.bin||[]:[]},init,backup,verify,pack,unpack,select,get rows(){return state?.tables||seeds},get last(){return state?.saved||lastRead},get saved(){return state?.saved},get session(){return session}}
 })()

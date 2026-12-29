@@ -102,6 +102,12 @@ def layout(browser):
         page.fill('#login-pass','demo-only')
         page.click('#login-submit-btn')
         page.set_default_timeout(9000)
+        def wait_state(expression):
+            # Poll from Playwright without requiring unsafe-eval in the page.
+            for _ in range(90):
+                if page.evaluate(expression):return
+                page.wait_for_timeout(100)
+            raise AssertionError('Timed out waiting for '+expression)
         page.wait_for_selector('#main-app')
         assert not page.locator('#wc-open,#work-center').count()
         page.click('#tab-dash')
@@ -110,7 +116,7 @@ def layout(browser):
         assert page.locator('html.core-night').count()
         page.click('[data-core=theme]')
         page.click('[data-core=restore]')
-        page.wait_for_function("document.querySelector('#core-state output').textContent.includes('Restore verified')")
+        wait_state("document.querySelector('#core-state output').textContent.includes('Restore verified')")
         with page.expect_download() as download:
             page.click('.view.active [data-core=excel]')
         import zipfile
@@ -136,7 +142,7 @@ def layout(browser):
         page.evaluate("opGo('hours')")
         page.wait_for_selector('#op-body .op-in')
         page.evaluate("opSetDate(CoreRules.add(CoreRules.day(),-1))")
-        page.wait_for_function("document.querySelector('#view-ops .core-panel').textContent.includes('Consistent')")
+        wait_state("document.querySelector('#view-ops .core-panel').textContent.includes('Consistent')")
         visit('dailyreport-new')
         page.click('[data-core=insert]')
         page.click('[data-core=insert]')
@@ -145,10 +151,10 @@ def layout(browser):
         page.evaluate("switchTab('docs')")
         assert page.locator('#view-dailyreport.active').count()
         page.click('#dr-submit-btn')
-        page.wait_for_function("CoreLocal.rows.qas2_daily_reports.length===2")
+        wait_state("CoreLocal.rows.qas2_daily_reports.length===2")
         page.wait_for_function("document.getElementById('dr-submit-btn').disabled===false")
         visit('monthly')
-        page.wait_for_function("document.querySelector('#view-monthly .core-panel').textContent.includes('2 reports')")
+        wait_state("document.querySelector('#view-monthly .core-panel').textContent.includes('2 reports')")
         print('PASS: base workflow, backup verification, reports, print data, drawing tag, night mode and navigation guard')
         page.goto('http://localhost/')
         page.wait_for_function("document.querySelector('#results').textContent.startsWith('Running')===false",timeout=90000)

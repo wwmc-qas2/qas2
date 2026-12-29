@@ -1,0 +1,50 @@
+@media screen{
+#fast-core,#fast-actions,.fast-draft{font:14px/1.45 system-ui,sans-serif;color:#17364e;box-sizing:border-box}
+#fast-core{width:min(820px,96vw);max-width:96vw;max-height:92dvh;padding:0;border:none;border-radius:18px;background:white;box-shadow:0 18px 90px #071c3552}
+#fast-core[open]{display:flex;flex-direction:column}
+#fast-core::backdrop{background:#07243e99}
+#fast-core :is(header,footer,nav),.fast-tools,.fast-draft{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 18px}
+#fast-core header,#fast-core footer{justify-content:space-between;background:#10344d;color:white}
+#fast-core header{font-size:17px}
+#fast-core nav{background:#f1f6f8}
+#fast-core :is(nav,#fast-jump),#fast-actions{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:thin}
+#fast-core :is(nav,#fast-jump) button,#fast-actions button{white-space:nowrap}
+#fast-core main{min-height:80px;overflow:auto;padding:0 18px 14px;overscroll-behavior:contain}
+#fast-jump:empty,.section-open #fast-actions,#fast-actions[hidden],.fast-draft[hidden]{display:none}
+#fast-actions{padding:0 2vw 12px}
+#fast-core button,#fast-actions button,.fast-draft button{font:600 13px/1.4 system-ui;min-height:36px;border:1px solid #cfdee4;border-radius:9px;background:#fff;color:#105969;padding:7px 11px;cursor:pointer;overflow-wrap:anywhere}
+#fast-core button:hover,#fast-actions button:hover,.fast-draft button:hover{background:#e4f6f4}
+#fast-core button:disabled{opacity:.5;cursor:default}
+#fast-actions button:first-child{background:#006d62;color:white}
+#fast-core :is(input[type=search],select){padding:10px;border-radius:9px;border:1px solid #9db6c2;background:#fff;color:#163a52;font-size:15px;min-width:0;max-width:100%}
+#fast-query{flex:1 1 220px}
+#fast-core article{padding:10px 0;border-top:1px solid #e1eaee}
+#fast-core article>button{display:grid;width:100%;text-align:left;font-weight:400;gap:4px;border:0;color:#153b54;padding:8px}
+#fast-core article b{font-size:15px}
+#fast-core article small{color:#516c80;font-size:12px}
+#fast-core article em{color:#955513;font-style:normal;font-weight:600}
+#fast-core article div{display:flex;gap:6px;flex-wrap:wrap}
+.fast-draft{background:#ecf7f4;border-radius:10px;margin-bottom:10px;padding:9px 12px;font-size:13px}
+.fast-draft output{flex:1 1 200px}
+:is(#ev-bg,#is-bg,#modal-bg,#edit-modal-bg,#doc-view-modal-bg,#mr-cnt-bg,#mr-staff-bg) .modal,#qm,#cd,#core-explorer{border-radius:16px;box-shadow:0 18px 78px #102d4940;max-width:96vw}
+:is(#ev-bg,#is-bg,#modal-bg,#edit-modal-bg,#doc-view-modal-bg,#mr-cnt-bg,#mr-staff-bg) .modal-head{background:#11364e;color:white;padding:15px 18px}
+:is(#ev-bg,#is-bg,#modal-bg,#edit-modal-bg,#doc-view-modal-bg,#mr-cnt-bg,#mr-staff-bg) .modal-head h3{font-size:16px;color:white;letter-spacing:0}
+:is(#ev-bg,#is-bg,#modal-bg,#edit-modal-bg,#doc-view-modal-bg,#view-docs,#view-new,#view-ops,#view-om,#view-cr,#view-approvals,#view-monthly,#view-dashboard,#view-dailyreport) .btn{border-radius:9px;font-family:inherit}
+:is(#ev-body,#is-body,#doc-upload-form,#view-new,#edit-modal-bg) :is(input:not([type=checkbox],[type=file],[type=radio]),select,textarea){border-radius:8px;max-width:100%;box-sizing:border-box}
+:is(#fast-core,#fast-actions,.fast-draft,#ev-body,#is-body,#doc-upload-form) :focus-visible{outline:3px solid #1da093;outline-offset:2px}
+#toast[data-kind]{border-radius:12px;line-height:1.45;max-width:min(460px,92vw);overflow-wrap:anywhere;white-space:normal}
+#toast[data-kind=error]{border-left:5px solid #fecaca}
+#toast[data-kind=success]{border-left:5px solid #a7f3d0}
+html.core-night #fast-core,html.core-night #fast-actions{filter:invert(.91) hue-rotate(180deg)}
+@media(max-width:760px){
+#fast-core{width:98vw;max-height:94dvh}
+#fast-core :is(header,footer,nav),.fast-tools{padding:7px 10px}
+#fast-core main{padding:0 10px 10px}
+#fast-core button,#fast-actions button,.fast-draft button,:is(#ev-bg,#is-bg,#edit-modal-bg,#doc-upload-form,#view-new) .btn{min-height:44px}
+#fast-core :is(input[type=search],select),:is(#ev-body,#is-body,#doc-upload-form,#view-new,#edit-modal-bg) :is(input,select,textarea){font-size:16px}
+#ev-body .ev-f,#is-body .op-row2,#doc-upload-form>div:nth-child(2){grid-template-columns:minmax(0,1fr)!important}
+#ev-foot,#is-foot{flex-wrap:wrap;gap:6px}
+#fast-core nav,#fast-jump,#fast-actions{flex-shrink:0}
+}
+}
+@media print{#fast-core,#fast-actions,.fast-draft{display:none!important}}

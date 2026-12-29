@@ -268,5 +268,9 @@ const CoreDesk=(()=>{
    if(chart){metric=t;show('home')}
    else{panels[0]=fresh(t);split=false;show('find')}
  }
- return {show,edit,profile,unread,openList}
+ function inspect(t,id){
+   if(!ready()||!D.types().includes(t)||!item(t,id))return
+   activeRecord=[t,id];show('record')
+ }
+ return {show,edit,profile,unread,openList,inspect}
 })()

@@ -108,6 +108,9 @@ def layout(browser):
             page.press('#login-pass','Enter')
             page.wait_for_selector('#main-app')
             check_cards(role)
+            page.click('#qh [data-q=search]')
+            assert (page.locator('#fast-type option[value=tickets]').count()>0)==(role!='viewer')
+            page.click('#fast-core [data-fast=close]')
             assert page.text_content('#topbar-username')=='Training · '+role
             assert page.locator('#login-pass').input_value()==''
             page.reload()
@@ -357,6 +360,68 @@ def layout(browser):
                 assert page.locator('#cd').evaluate('x=>x.offsetWidth<=innerWidth&&x.scrollWidth<=x.clientWidth+2'),(width,name)
             page.click('#cd [data-d=close]')
         print('PASS: 8 tool dialogs at five viewport widths')
+        # Local-only phase four checks, all records and attachments are synthetic.
+        failures=[]
+        page.on('pageerror',lambda e:failures.append(str(e)))
+        page.evaluate("CoreNav.go('register')")
+        page.wait_for_selector('#fast-actions [data-fast=pin]')
+        page.click('#fast-actions [data-fast=pin]')
+        assert 'Unpin' in page.inner_text('#fast-actions')
+        page.click('#qh [data-q=search]')
+        page.fill('#fast-query','00-PGC01 AP001')
+        wait_state("document.querySelector('#fast-core main').innerText.includes('QA-01') && document.querySelector('#fast-core main').innerText.includes('TEST-001')")
+        page.locator('#fast-core article>button').first.click()
+        page.wait_for_selector('#cd dl')
+        page.click('#cd [data-d=close]')
+        page.click('#fast-actions [data-fast=quality]')
+        assert 'Missing target' in page.inner_text('#fast-core main')
+        for width in [360,390,430,768,1366]:
+            page.set_viewport_size({'width':width,'height':800})
+            assert page.locator('#fast-core').evaluate('x=>x.offsetWidth<=innerWidth&&x.scrollWidth<=x.clientWidth+2'),width
+        page.click('#fast-core [data-fast=close]')
+        page.evaluate("CoreNav.go('o.events')")
+        page.wait_for_selector('#q-unit')
+        page.evaluate('evEdit()')
+        page.fill('#ev-c','Draft trip reason')
+        assert page.locator('#ev-body [capture=environment]').count()==1
+        page.evaluate('evClose();evEdit()')
+        page.once('dialog',lambda d:d.accept())
+        page.click('#ev-body [data-fast=recover]')
+        assert page.input_value('#ev-c')=='Draft trip reason'
+        page.evaluate("""()=>{const x=CoreLocal.rows.qas2_op_events[0];document.querySelector('#ev-q').value=x.equipment;document.querySelector('#ev-k').value=x.kind;document.querySelector('#ev-a').value=evLocal(x.event_at)}""")
+        prompts=[]
+        page.once('dialog',lambda d:(prompts.append(d.message),d.dismiss()))
+        page.evaluate("evSave(null,document.createElement('button'))")
+        assert prompts and 'Possible duplicate' in prompts[0],prompts
+        page.evaluate("evClose();isEdit()")
+        page.fill('#ie-t','Sample issue')
+        page.evaluate('isClose();isEdit()')
+        page.once('dialog',lambda d:d.accept())
+        page.click('#is-body [data-fast=recover]')
+        assert page.input_value('#ie-t')=='Sample issue'
+        page.evaluate("isClose();CoreNav.go('docs')")
+        page.click('#doc-upload-btn')
+        page.fill('#doc-title','Test file')
+        page.evaluate('cancelDocForm();showUploadDoc()')
+        page.once('dialog',lambda d:d.accept())
+        page.click('#doc-upload-form [data-fast=recover]')
+        assert page.input_value('#doc-title')=='Test file'
+        page.evaluate('cancelDocForm()')
+        page.evaluate("CoreNav.go('o.hours')")
+        page.wait_for_selector('#op-body input.op-in')
+        page.locator('#op-body input.op-in').first.fill('133')
+        page.evaluate('opRenderHours()')
+        page.once('dialog',lambda d:d.accept())
+        page.click('#op-body [data-fast=recover]')
+        assert page.locator('#op-body input.op-in').first.input_value()=='133'
+        page.once('dialog',lambda d:d.accept())
+        page.reload()
+        page.fill('#login-user','demo01')
+        page.fill('#login-pass','demo-only')
+        page.click('#login-submit-btn')
+        page.wait_for_selector('#qn .hs-nav button')
+        assert not failures,failures[:2]
+        print('PASS: cross-section search, review, responsive dialog, shortcut, event/issue/document/counter drafts and duplicate warning')
         page.evaluate("CoreNav.go('new')")
         page.fill('#f-desc','Draft recovery exercise')
         page.wait_for_selector('#cd-recover button')

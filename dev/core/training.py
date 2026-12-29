@@ -60,8 +60,8 @@ assert 'trainingStart' not in s and 'demo01' in s and 'حسابات التدري
 assert 'supabase.co' not in s and 'eyJhbG' not in s and 'fbuvnbehzqheqhfqzocy' not in s
 # The default development build includes the original sections only.
 base=root/'dev/core/basic'
-styles=(base/'style.css').read_text()+'\n'+(base/'explorer.css').read_text()+(base/'shell.css').read_text()+(base/'desk.css').read_text()+(base/'sections.css').read_text()+(base/'phase3.css').read_text()
-scripts='\n'.join((base/n).read_text() for n in ('rules.js','journal.js','store.js','catalog.js','exports.js','ui.js','guards.js','explorer.js','sections.js','navigation.js','register.js','pages.js','office.js','records.js','desk.js','forms.js','phase3.js'))
+styles=(base/'style.css').read_text()+'\n'+(base/'explorer.css').read_text()+(base/'shell.css').read_text()+(base/'desk.css').read_text()+(base/'sections.css').read_text()+(base/'phase3.css').read_text()+(base/'phase4.css').read_text()
+scripts='\n'.join((base/n).read_text() for n in ('rules.js','journal.js','store.js','catalog.js','exports.js','ui.js','guards.js','explorer.js','sections.js','navigation.js','register.js','pages.js','office.js','records.js','desk.js','forms.js','phase3.js','phase4.js'))
 assert '</script' not in scripts and 'offline.invalid' in scripts
 s=s.replace('CORE · Testing','CORE · Qassim 2 | Development').replace('position:fixed;bottom:6px;left:6px;z-index:2147483647','display:none')
 s=s.replace('<option>SOP</option>','<option>SOP</option><option>WI</option><option>Drawings</option>',1)

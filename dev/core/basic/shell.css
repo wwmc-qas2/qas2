@@ -119,3 +119,7 @@ html.core-night #main-app #qp{background:white}
 #main-app #q-punch td:first-child{min-width:135px}
 #main-app .qbox input[hidden]{display:none}
 }
+#qm #q-find{width:100%;border:1px solid #b6cbd9;border-radius:8px;font:15px system-ui;padding:12px}
+#q-matches{display:grid;gap:5px;min-width:0}
+#q-matches h4{margin:10px 0 2px}
+#q-matches button{overflow-wrap:anywhere;min-width:0}

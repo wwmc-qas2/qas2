@@ -6,7 +6,7 @@ const CoreLocal=(()=>{
  const writable=new Set('tickets photos ticket_updates daily_reports documents counters op_hours op_meter_readings op_events op_changeovers op_settings mr_ops_daily mr_monthly issues issue_updates'.split(' ').map(k=>'qas2_'+k))
  const seeds=structuredClone(previewData)
  delete seeds.qas2_users
- Object.assign(seeds.qas2_documents[0],{doc_no:'QA-01',revision:'Rev.1',category:'Checklist',upload_date:t,file_data:'data:text/plain;base64,UVNBMg=='})
+ Object.assign(seeds.qas2_documents[0],{doc_no:'QA-01',kks:'00PGC01AP001',revision:'Rev.1',category:'Checklist',upload_date:t,file_data:'data:text/plain;base64,UUFTMg=='})
  seeds.qas2_documents.push({...seeds.qas2_documents[0],revision:'Rev.0',id:2,upload_date:y})
  Object.assign(seeds.qas2_daily_reports[0],{report_no:'DAR-QA-01',prepared_by:'Training',system_worked:'GT11',content:'Inspection recorded',items:[{sys:'GT11',act:'Inspection recorded',st:'Completed'}]})
  Object.assign(seeds.qas2_tickets[0],{id:101,unit:'GT11',area:'Cooling',responsible:'Demo team',date:y,deadline:y,kks:'00PGC01AP001',created_at:y+'T08:00:00+03:00'})
@@ -130,7 +130,8 @@ const CoreLocal=(()=>{
    return navigator.locks?navigator.locks.request(key(),apply):apply()
  }
  function modify(table,method,q,body){
-   if(!writable.has(table)||!opCanEnter())throw Error('Read-only in training.')
+   const setup=['qas2_mr_equipment','qas2_op_cogroups','qas2_op_meters'].includes(table)
+   if(!(setup?opCanSetup():writable.has(table))||!opCanEnter())throw Error('Read-only in training.')
    if(table==='qas2_documents'&&!canEditDocs()||table==='qas2_mr_monthly'&&!isSupervisor())throw Error('Not available for this account.')
    if(method==='DELETE'&&!isAdmin())throw Error('Deletion disabled in this training account.')
    if((JSON.parse(localStorage.getItem(key())||'null')?.version||0)!==state.version)throw Error('A different tab saved changes. Reload before editing.')

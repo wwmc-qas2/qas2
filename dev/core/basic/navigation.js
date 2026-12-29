@@ -19,7 +19,7 @@
      ['ops','Operations',OP_PAGES.filter(([k])=>k!=='setup'||opCanSetup()).map(([k,n])=>['o.'+k,n])],
      ['punch','Punch List',isViewer()?[]:[['register','Register & KPIs'],['new','New punch'],s&&['approvals','Approvals'],s&&['import','Import Excel'],s&&['names','System names']]],
      ['reports','Reports',[edit&&['dailyreport-new','New daily report'],edit&&['dailyreport-register','Daily archive'],s&&['m.report','Monthly report'],...(s?[...MR_GROUPS.slice(1),['ops','Operations log'],['staff','Staff register'],['cr','CR cases'],['equip','Equipment hours'],['annex','Annexures']].map(([k,n])=>['m.'+k,n]):[]),admin&&['x.4','Report builder']]],
-     ['cr','Clarifications',[['cr','CR register'],edit&&['createcr','New CR'],['c.pending','My approvals'],...['Draft','With EPC','EPC Response','Overdue','Closed'].map(k=>['c.'+k,k])]],
+     ['cr','Clarifications',[['cr','CR register'],edit&&['createcr','New CR'],['c.pending','My approvals'],['c.review','Pending review'],...['Draft','With EPC','EPC Response','Overdue','Closed'].map(k=>['c.'+k,k])]],
      ['lib','Library',[['docs','Documents'],['om','O&M library'],...['SOP','WI','Drawings','History','Starred','Recent'].map(k=>['l.'+k,k])]],
      ['gear','Equipment',[['lookup','Equipment search'],admin&&['x.1','Equipment history'],['o.hours','Running hours'],['o.issues','Related issues'],['o.pid','P&ID search']]],
      ['sys','System',[admin&&['users','Manage users'],admin&&['activity','Activity log'],admin&&['backups','Storage & backups'],...(admin?[['x.2','Smart alerts'],['x.3','Data validation'],['x.5','Audit trail'],['x.6','Recycle bin'],['x.7','System health']]:[]),['profile','My profile']]]
@@ -34,7 +34,7 @@
    if(!edit)head.querySelector('[data-q=quick]').remove()
    A.classList.toggle('qcompact',!!read('compact',false))
  }
- const key=()=>{let t=getActiveTabState();return t==='ops'?'o.'+opPage:t==='monthly'?'m.'+(mrPage==='sections'?mrOpenGrp:mrPage==='registers'?mrReg:mrPage):t==='dailyreport'?'dailyreport-'+getDRViewModeState():t}
+ const key=()=>{let t=getActiveTabState();if(t==='cr'&&crmPage!=='ed'&&routes['c.'+crmFlt.cnt])return 'c.'+crmFlt.cnt;if(t==='docs'&&routes['l.'+window.CorePages?.category])return 'l.'+CorePages.category;return t==='ops'?'o.'+opPage:t==='monthly'?'m.'+(mrPage==='sections'?mrOpenGrp:mrPage==='registers'?mrReg:mrPage):t==='dailyreport'?'dailyreport-'+getDRViewModeState():t}
  function alerts(){
    const d=CoreRules.day(),list=[]
    const add=(k,n,v)=>{if(n)list.push([k,n+' · '+v])}
@@ -95,7 +95,8 @@
    if(k==='theme')return document.querySelector('[data-core=theme]').click()
    if(k==='larger'||k==='smaller')return uxSetZoom(k==='larger'?1:-1)
    if(k==='alerts')return dialog('Pending actions',alerts().map(([x,t])=>B(x,t)).join('')||'Nothing pending in loaded data.')
-   if(k==='lookup'||k==='search')return isAdmin()?CoreExplore(k==='lookup'?1:0):gsOpen()
+   if(k==='lookup')return CorePages.equipment()
+   if(k==='search')return isAdmin()?CoreExplore(0):gsOpen()
    if(k.startsWith('x.')&&routes[k]&&isAdmin())return CoreExplore(+k.slice(2))
    if(k==='import'&&isSupervisor())return pliOpen()
    if(k==='names'&&isSupervisor())return snOpen()
@@ -116,7 +117,8 @@
      try{
        await crmRender()
        if(getActiveTabState()!=='cr')return
-       if(k==='createcr')return dialog('Select project',Object.keys(crmCfg.projects).map(x=>B('project.'+x,x)).join(''))
+       if(k==='createcr')return dialog('Select project',Object.entries(crmCfg.projects).map(([x,v])=>B('project.'+x,v.name||v.short||x)).join(''))
+       if(p==='review')return dialog('Pending review',crmRows().filter(x=>['O&M Lead Review','SPV Review'].includes(x.status)).map(x=>B('case.'+x.k,x.no+' · '+x.status+' · '+x.subject)).join('')||'No requests under review.')
        if(p==='pending')return dialog('My approvals',crmMine().map(x=>B('case.'+x.k,x.no+' · '+x.subject)).join('')||'No requests waiting for you.')
        crmFlt={cnt:k==='cr'?'':p};crmDash()
      }finally{locked=false;sync()}

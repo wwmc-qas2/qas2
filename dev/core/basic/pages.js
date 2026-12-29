@@ -11,7 +11,7 @@
  let category='All',system='',unit='',week=0,month='',mode='grid',query='',session='',timer
  const docs=()=>L.rows.qas2_documents.filter(x=>!x.deleted_at)
  const daily=()=>L.rows.qas2_daily_reports.filter(x=>!x.deleted_at)
- function library(k){category=k;system=query='';render()}
+ function library(k){category=k;system=query='';render();N.sync()}
  function files(){
    const all=docs(),fav=get('Starred'),recent=get('Recent'),latest=new Map()
    for(const d of all){
@@ -30,7 +30,7 @@
    })
    if(category==='Recent')list.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id))
    const info=x=>'<b>'+E(x.title)+'</b><small>'+E([x.doc_no,x.system_name,x.revision].filter(Boolean).join(' · '))+'</small>'
-   const actions=x=>B('file:'+x.id,'Preview')+B('star:'+x.id,fav.includes(x.id)?'★ Saved':'☆ Save')
+   const actions=x=>B('file:'+x.id,'Preview')+(x.system_name?B('equipment:'+x.system_name,'Related records'):'')+B('star:'+x.id,fav.includes(x.id)?'★ Saved':'☆ Save')
    return '<h3>Library / '+E(category)+'</h3>'+row([...new Set(categories)].map(k=>B('cat:'+k,k)).join(''))+
    row('<input aria-label="Find file" id="q-dsearch" placeholder="Title, number or KKS" value="'+E(query)+'">'+select('q-system',all.map(x=>x.system_name),system,'All systems')+B('layout',mode==='grid'?'Table':'Cards')+list.length+' files')+
    (mode==='grid'?cards(list,x=>info(x)+row(actions(x))):'<div class="qscroll"><table><thead><tr><th>File</th><th>Actions</th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+info(x)+'</td><td>'+actions(x)+'</td></tr>').join('')+'</tbody></table></div>')
@@ -65,6 +65,13 @@
      return '<b>'+v+'</b>'+a.selected.length+' submitted reports · '+a.dateCount+' days covered<br>'+L.rows.qas2_op_events.filter(x=>!x.deleted_at&&R.dateOf(x.event_at).startsWith(v)).length+' events'
    })+row(MR_STEPS.map(([k,n])=>B('step:'+k,n)).join(''))
  }
+ function clarification(){
+   if(crmPage!=='ed'||!crmDoc)return ''
+   const d=crmDoc
+   const history=(d.log||[]).slice().reverse()
+   return '<h3>'+E(d.no||'Draft')+' · '+E(d.status)+'</h3>'+row(B('jump:subject','Request')+B('jump:images','Attachments · '+crmLiveImgs(d).length)+B('jump:reply','Response')+(d.f?.kks||d.f?.equipment?B('equipment:'+(d.f.kks||d.f.equipment),'Equipment records'):''))+
+      '<details><summary>Correspondence & history · '+history.length+'</summary>'+line('EPC response',d.resp?.epc||'No response recorded')+line('O&M evaluation',d.resp?.evalTxt||'No evaluation recorded')+history.map(v=>line((v.at||'').slice(0,16).replace('T',' ')+' · '+(v.by||''),v.what)).join('')+'</details>'
+ }
  function reports(){
    if(getDRViewModeState()==='new')return '<h3>Prepare daily report</h3>'+row(['1 · Details','2 · Activities','3 · Achievements','4 · Issues','5 · Plans','6 · Decisions','7 · Photos'].map((n,i)=>B('section:'+i,n)).join('')+B('review','Review draft'))
    const dates=daily().map(x=>x.report_date?.slice(0,7))
@@ -75,7 +82,7 @@
    if(session!==L.session){category='All';system=query=unit=month='';week=0;session=L.session}
    const id=getActiveTabState(),host=$('view-'+id)
    if(!host)return
-   const html=id==='ops'?ops():id==='monthly'&&isSupervisor()?monthly():id==='dailyreport'&&!isViewer()?reports():id==='docs'?files():''
+   const html=id==='cr'?clarification():id==='ops'?ops():id==='monthly'&&isSupervisor()?monthly():id==='dailyreport'&&!isViewer()?reports():id==='docs'?files():''
    let box=host.querySelector('.qextra')
    if(!html){box?.remove();return}
    if(!box){box=document.createElement('section');box.className='qbox qextra no-print';host.prepend(box)}
@@ -103,10 +110,21 @@
  document.addEventListener('click',e=>{
    const b=e.target.closest('[data-page]');if(!b||!currentUser)return
    const [a,k]=b.dataset.page.split(/:(.*)/)
+   if(a==='jump'){
+     const sel={subject:'#crm-subject',images:'.crq-imgs, .crq-btns',reply:'.crq-resp, .crm-resp, [id^=crm-resp]'}[k]
+     const node=sel&&document.querySelector('#crm-body '+sel)
+     if(node)node.scrollIntoView({behavior:'smooth',block:'center'})
+     else if(k==='reply'){const info=$('view-cr').querySelector('.qextra details');if(info)info.open=true}
+     else showToast('No attachments for this request.')
+     return
+   }
+   if(a==='equipment')return equipment(k)
+   if(a==='ticket'&&!isViewer()){$('qm').close();return showDetail(+k)}
+   if(a==='related'){$('qm').close();return isLoad().then(()=>isOpen(+k))}
    if(a==='go')return N.go(k)
    if(a==='week')week=+k?week+Number(k):0
    if(a==='log'&&opCanEnter())return evEdit()
-   if(a==='issue')return isOpen(+k)
+   if(a==='issue')return isLoad().then(()=>isOpen(+k))
    if(a==='missing'){const x=inputs().find(i=>!i.value.trim());if(x)x.focus();else showToast('No empty editable readings.');return}
    if(a==='section')return $('dr-entry-pane').querySelectorAll('.dr-form-section')[+k]?.scrollIntoView({behavior:'smooth'})
    if(a==='step'&&isSupervisor()){
@@ -128,11 +146,25 @@
      else{
        put('Recent',[x.id,...get('Recent').filter(id=>id!==x.id)].slice(0,20))
        if(/^data:text\/plain;base64,/.test(x.file_data))return N.dialog(x.title,line(x.doc_no,x.revision)+'<pre>'+E(new TextDecoder().decode(Uint8Array.from(atob(x.file_data.split(',')[1]),s=>s.charCodeAt(0))))+'</pre>')
+       if(/^data:application\/pdf;base64,/.test(x.file_data)){
+         const raw=atob(x.file_data.split(',')[1])
+         if(!raw.startsWith('%PDF-'))return showToast('Unreadable PDF.','error')
+         const blob=URL.createObjectURL(new Blob([Uint8Array.from(raw,v=>v.charCodeAt(0))],{type:'application/pdf'}))
+         N.dialog(x.title,'<iframe title="Local PDF preview" style="width:100%;height:68vh;border:none"></iframe><a download="document.pdf">Save PDF</a>')
+         $('qm').querySelector('iframe').src=blob
+         $('qm').querySelector('a').href=blob
+         $('qm').addEventListener('close',()=>URL.revokeObjectURL(blob),{once:true})
+         return
+       }
+       if($('qm').open)$('qm').close()
        return viewDoc(x.id)
      }
    }
    render()
  })
+ const renderCr=crmDraw,renderList=crmDash
+ crmDraw=function(){const r=renderCr.apply(this,arguments);schedule();return r}
+ crmDash=function(){const r=renderList.apply(this,arguments);schedule();return r}
  const schedule=()=>{clearTimeout(timer);timer=setTimeout(render,100)}
  const watch=new MutationObserver(schedule)
  document.querySelectorAll('.view').forEach(x=>watch.observe(x,{attributes:true,attributeFilter:['class']}))
@@ -157,5 +189,22 @@
    const btn=document.createElement('button');btn.type='button';btn.className='btn sm';btn.textContent='Use camera';btn.onclick=()=>camera.click()
    ref.closest('.photo-area')?.after(btn,camera)
  }
- window.CorePages={library}
+ function equipment(code=''){
+   N.dialog('Equipment records','<input type="search" id="q-find" placeholder="Equipment, system or KKS" aria-label="Equipment, system or KKS"><div id="q-matches"></div>')
+   const x=$('q-find'),area=$('q-matches');x.value=code
+   const show=()=>{
+     const q=R.norm(x.value),match=(...v)=>v.some(t=>R.norm(t).includes(q))
+     const group=(name,items)=>items.length?'<h4>'+E(name)+' · '+items.length+'</h4>'+items.slice(0,20).join(''):''
+     const list=(k)=>L.rows['qas2_'+k]?.filter(v=>!v.deleted_at)||[]
+     area.innerHTML=group('Equipment',list('mr_equipment').filter(t=>match(t.code,t.name,t.kks)).map(t=>B('equipment:'+t.code,t.code+' · '+(t.name||t.system||''))))+
+       group('Documents',docs().filter(t=>match(t.system_name,t.kks)).map(t=>B('file:'+t.id,t.doc_no+' · '+t.title+' · '+t.revision)))+
+       (isViewer()?'':group('Punches',list('tickets').filter(t=>match(t.system_name,t.unit,t.kks)).map(t=>B('ticket:'+t.id,t.no+' · '+t.description))))+
+       group('Major issues',list('issues').filter(t=>match(t.equipment,t.kks)).map(t=>B('related:'+t.id,t.title)))+
+       group('Events',list('op_events').filter(t=>match(t.equipment)).map(t=>line(t.equipment+' · '+t.kind,R.dateOf(t.event_at))))+
+       group('Running hours',list('op_hours').filter(t=>match(t.equip_code)).map(t=>line(t.equip_code+' · '+t.reading_date,t.hours+' h')))||
+       'No matching records.'
+   }
+   x.oninput=show;show();x.focus()
+ }
+ window.CorePages={library,equipment,get category(){return category}}
 })()

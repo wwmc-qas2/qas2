@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parents[2]
 s=(root/'wwmc.html').read_text()
 s=s.replace("if('serviceWorker' in navigator&&","if(false&&")
 s=re.sub('<link [^>]+>', '',s)
-s=s.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+s=s.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; frame-src blob:; form-action 'none'; base-uri 'none'">
 <script>
 const previewUser={id:'demo',name:'Training account',username:'demo',role:'admin',active:true};
 const trainingDay=new Date(Date.now()+10800000).toISOString().slice(0,10);
@@ -63,6 +63,8 @@ styles=(base/'style.css').read_text()+'\n'+(base/'explorer.css').read_text()+(ba
 scripts='\n'.join((base/n).read_text() for n in ('rules.js','journal.js','store.js','catalog.js','exports.js','ui.js','guards.js','explorer.js','navigation.js','register.js','pages.js'))
 assert '</script' not in scripts and 'offline.invalid' in scripts
 s=s.replace('CORE · Testing','CORE · Qassim 2 | Development').replace('position:fixed;bottom:6px;left:6px;z-index:2147483647','display:none')
+s=s.replace('<option>SOP</option>','<option>SOP</option><option>WI</option><option>Drawings</option>',1)
+s=s.replace("'O&M Lead Review':'#3F8F1F','SPV Review':'#1E5A7A','With EPC':'#1E5A7A','EPC Response Received':'#3F8F1F'", "'O&M Lead Review':'#955600','SPV Review':'#955600','With EPC':'#155FAD','EPC Response Received':'#7440A7'")
 s=s.replace('CORE Testing','CORE · Development').replace('TEST • Sample data • No live connection','TEST · Local records only')
 s=s.replace('</head>','<style>'+styles+'</style></head>',1)
 s=s.replace("if(sbStorageBroken)return v;","if(SB_URL==='https://offline.invalid'||sbStorageBroken)return v;")

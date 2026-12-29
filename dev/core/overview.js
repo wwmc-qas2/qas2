@@ -73,6 +73,13 @@ const plantSummary = (() => {
         .then(r=>metric('Unresolved issues',r.length,'All disciplines','issues',r.length>0))],
       ['CR register','cr',read('qas2_mr_cr_cases?select=status&status=not.in.(Closed,Removed)')
         .then(r=>metric('Open CR cases',r.length,'Monthly register','cr'))],
+      ['Overdue CRs','cr',read('qas2_op_settings?select=value&key=eq.crm_index')
+        .then(r=>{
+          const cases=r[0]?.value;
+          if(!Array.isArray(cases))throw Error('Index unavailable');
+          const late=cases.filter(c=>!c.del && c.due && c.due<riyadh() && ['With EPC','Submitted','Awaiting Response'].includes(c.status));
+          return metric('Overdue CRs',late.length,'With EPC · dated cases','cr',late.length>0);
+        })],
       ['O&M library','om',read('qas2_om_nodes?select=status&status=in.(A,N,M)')
         .then(r=>metric('Manual gaps',r.length,'Missing or awaiting receipt / download','om',r.length>0))]
     ];

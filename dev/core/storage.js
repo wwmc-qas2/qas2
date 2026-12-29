@@ -1,5 +1,5 @@
 // ═════════ ADMIN: STORAGE MOVE + BACKUPS ═════════
-const QAS2_TABLES=['qas2_tickets','qas2_photos','qas2_ticket_updates','qas2_daily_reports','qas2_documents','qas2_users','qas2_counters','qas2_approvals','qas2_om_nodes','qas2_om_fields','qas2_om_history','qas2_om_files'];
+const QAS2_TABLES=['qas2_tickets','qas2_photos','qas2_ticket_updates','qas2_daily_reports','qas2_documents','qas2_users','qas2_counters','qas2_approvals','qas2_om_nodes','qas2_om_fields','qas2_om_history'];
 let smStop=false,smRunning=false;
 const smEl=id=>document.getElementById(id);
 function smLog(msg,kind){const el=smEl('sm-log');if(!el)return;el.insertAdjacentHTML('afterbegin',`<div class="sm-line ${kind||''}">${escapeHtml(new Date().toLocaleTimeString('en-GB'))} · ${escapeHtml(msg)}</div>`);}
@@ -87,8 +87,8 @@ async function smBackups(){
   const box=smEl('sm-bk');if(!box)return;
   try{const rows=await sbFetch('qas2_backup_log?select=*&order=created_at.desc&limit=20')||[];
     box.innerHTML=rows.length?`<table class="sm-t"><thead><tr><th>Backup</th><th>Taken</th><th>Tables</th><th>Rows</th><th>By</th></tr></thead><tbody>${rows.map(r=>`<tr><td><code>${escapeHtml(r.schema_name)}</code></td><td>${escapeHtml(formatDateTime(r.created_at))}</td><td>${r.tables??''}</td><td>${r.total_rows??''}</td><td>${escapeHtml(r.made_by||'')}</td></tr>`).join('')}</tbody></table>`
-      :'<span class="sm-muted">No automatic copies yet — the first one runs tonight at 02:30 (Riyadh), or press “Copy data now”.</span>';}
-  catch(e){box.innerHTML='<span class="sm-bad">Automatic backups are not set up yet — run the setup SQL in Supabase.</span>';}
+      :'<span class="sm-muted">No copies are listed. Check the schedule in Supabase.</span>';}
+  catch(e){box.innerHTML='<span class="sm-bad">Backup history unavailable. Check the database job history.</span>';}
 }
 async function smBackupNow(){
   const b=smEl('sm-bk-now');b.disabled=true;b.textContent='Backing up…';
@@ -112,7 +112,7 @@ async function smDownload(){
   try{
     const ZIP=await smLoadZip(), zip=new ZIP();
     const names=new Set([...QAS2_TABLES,...[
-      'audit_log','op_settings','op_meters','op_meter_readings','op_events','op_hours',
+      'activity_log','backup_log','checklist_items','checklist_templates','equipment','system_checklist','systems','team_updates','audit_log','op_settings','op_meters','op_meter_readings','op_events','op_hours',
       'op_changeovers','op_cogroups','issues','issue_updates','mr_equipment','mr_ops_daily',
       'mr_staff','mr_monthly','mr_annex','mr_annex_files','mr_cr_cases'
     ].map(n=>'qas2_'+n)]);
@@ -159,7 +159,8 @@ async function smDownload(){
         const order=keys.length?keys.join(','):props.id?'id':'';
         do{
           say(table+' · '+rows.length+' rows');
-          const path=table+'?select=*&limit=50&offset='+rows.length+(order?'&order='+encodeURIComponent(order):'');
+          const fields=table==='qas2_users'?'id,name,username,role,active,created_at':'*';
+          const path=table+'?select='+fields+'&limit=50&offset='+rows.length+(order?'&order='+encodeURIComponent(order):'');
           const r=await fetch(SB_URL+'/rest/v1/'+path,{headers:{...headers,Prefer:'count=exact'}});
           if(!r.ok)throw Error('HTTP '+r.status);
           const part=await r.json(), count=r.headers.get('content-range')?.split('/').pop();
@@ -167,6 +168,7 @@ async function smDownload(){
           if(total!==null && +count!==total)throw Error('Row count changed');
           total=+count;
           if(!part.length && rows.length<total)throw Error('Short read');
+          if(table==='qas2_users')part.forEach(row=>{delete row.password;});
           rows.push(...part);
         }while(rows.length<total);
         if(rows.length!==total)throw Error('Row count mismatch');
@@ -194,7 +196,7 @@ async function smDownload(){
     zip.file('README.txt',[
       'Sensitive CORE export. Keep private. Check manifest.json before use.',
       'Raw JSON includes embedded data URLs. Match storage refs to files via manifest.objects.',
-      'Only visible rows and referenced files are included. External links, unreferenced objects,',
+      'User passwords are excluded. Only visible rows and referenced files are included. External links, unreferenced objects,',
       'database schema, policies, secrets and server configuration are outside this export.',
       'This is a live export, not a transactional snapshot. Restore only in an isolated test database.',
       ...problems].join('\n'));

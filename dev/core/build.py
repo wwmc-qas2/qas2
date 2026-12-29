@@ -4,7 +4,7 @@ import sys
 root=Path(__file__).resolve().parent
 html=root.parents[1]/'wwmc.html'
 data=html.read_bytes().decode()
-for name in ('overview.css','overview.js','storage.js'):
+for name in ['overview.css']+sorted(p.name for p in root.glob('*.js')):
     css=name.endswith('.css')
     start,end=[('<!-- '+k+' -->' if css else '// '+k) for k in ('CORE '+name,'END CORE '+name)]
     if data.count(start)!=1 or data.count(end)!=1: raise SystemExit('Check markers for '+name)

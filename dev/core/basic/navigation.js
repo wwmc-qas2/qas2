@@ -44,7 +44,7 @@
      return '<button type="button" data-q="'+E(k)+'"><span><strong>'+E(label)+'</strong>'+(note?'<small>'+E(note)+'</small>':'')+'</span>'+(stat?'<em class="'+(stat[0]&&['due','overdue','remaining'].includes(stat[1])?'attention':'')+'">'+stat[0]+' '+E(stat[1])+'</em>':'')+'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg></button>'
    }).join('')+'</div></section>').join('')
    const within=hub.contains(document.activeElement)?document.activeElement.dataset?.q:null
-   const html='<div class="hs-title"><div><small>QASSIM 2 &nbsp; / &nbsp; '+E(s.title.toUpperCase())+'</small><h1 tabindex="-1">'+E(s.heading)+'</h1></div>'+B('resume','Resume · '+(routes[key()]?.n||'Last page'))+'</div><div class="hs-groups">'+groups+'</div>'
+   const html='<div class="hs-title"><div><small>QASSIM 2 &nbsp; / &nbsp; '+E(s.title.toUpperCase())+'</small><h1 tabindex="-1">'+E(s.heading)+'</h1></div>'+B('resume','Resume · '+(routes[key()]?.n||'Last page'))+'</div>'+CorePolish.overview(id,counts,routes)+'<div class="hs-groups">'+groups+'</div>'
    if(hub._html!==html){hub.innerHTML=html;hub._html=html}
    if(focus){hub.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)}
    else if(within)Array.from(hub.querySelectorAll('button')).find(b=>b.dataset.q===within)?.focus({preventScroll:true})

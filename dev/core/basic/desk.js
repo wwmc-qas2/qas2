@@ -94,7 +94,7 @@ const CoreDesk=(()=>{
    const items=[...new Set([...L.rows.qas2_mr_equipment||[]].map(x=>x.code).concat(matches.flatMap(x=>x.equipment)))].filter(Boolean)
    return band(text('tag',tag,'Equipment or KKS')+B('lookup','Find')+B('drawing','P&ID')+B('printtag','Print / PDF'))+
    band(items.slice(0,15).map(k=>B('profile:'+k,k)).join(''))+'<h3>'+E(tag)+' · '+E(meta?.name||'Related records')+'</h3><p>'+E([meta?.system,meta?.kks,meta?.category].filter(Boolean).join(' · '))+'</p>'+
-   (D.types().map(t=>{const a=matches.filter(v=>v.t===t);return a.length?'<details open><summary>'+D.names[t]+' · '+a.length+'</summary>'+a.map(row).join('')+'</details>':''}).join('')||'No matching sample records.')
+   CorePolish.history(matches)+(D.types().map(t=>{const a=matches.filter(v=>v.t===t);return a.length?'<details open><summary>'+D.names[t]+' · '+a.length+'</summary>'+a.map(row).join('')+'</details>':''}).join('')||'No matching sample records.')
  }
  function prefs(){
    const p=get('prefs',{})

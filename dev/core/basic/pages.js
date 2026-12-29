@@ -8,10 +8,10 @@
  const prefs=k=>'qa.doc.'+currentUser.username+'.'+k
  const get=k=>JSON.parse(localStorage.getItem(prefs(k))||'[]')
  const put=(k,list)=>localStorage.setItem(prefs(k),JSON.stringify(list))
- let category='All',system='',unit='',week=0,month='',mode='grid',query='',session='',timer
+ let weekly=false,offset=0,equip='',category='All',system='',unit='',week=0,month='',mode='grid',query='',session='',timer
  const docs=()=>L.rows.qas2_documents.filter(x=>!x.deleted_at)
  const daily=()=>L.rows.qas2_daily_reports.filter(x=>!x.deleted_at)
- function library(k){category=k;system=query='';render();N.sync()}
+ function library(k){category=k;equip=system=query='';render();N.sync()}
  function files(){
    const all=docs(),fav=get('Starred'),recent=get('Recent'),latest=new Map()
    for(const d of all){
@@ -20,7 +20,7 @@
    }
    const categories=['All','SOP','WI','Drawings','History','Starred','Recent',...new Set(all.map(x=>x.category).filter(Boolean))]
    const list=all.filter(x=>{
-     if(system&&x.system_name!==system||!R.norm([x.title,x.doc_no,x.file_name,x.kks,x.system_name].join(' ')).includes(R.norm(query)))return false
+     if(equip&&x.kks!==equip||system&&x.system_name!==system||!R.norm([x.title,x.doc_no,x.file_name,x.kks,x.system_name].join(' ')).includes(R.norm(query)))return false
      if(category==='Starred'||category==='Recent')return (category==='Starred'?fav:recent).includes(x.id)
      if(category==='History')return true
      if(latest.get(x.doc_no||x.title)!==x)return false
@@ -32,7 +32,7 @@
    const info=x=>'<b>'+E(x.title)+'</b><small>'+E([x.doc_no,x.system_name,x.revision].filter(Boolean).join(' · '))+'</small>'
    const actions=x=>B('file:'+x.id,'Preview')+(canEditDocs()?B('docedit:'+x.id,'Edit metadata'):'')+(x.system_name?B('equipment:'+x.system_name,'Related records'):'')+B('star:'+x.id,fav.includes(x.id)?'★ Saved':'☆ Save')
    return '<h3>Library / '+E(category)+'</h3>'+row([...new Set(categories)].map(k=>B('cat:'+k,k)).join(''))+
-   row('<input aria-label="Find file" id="q-dsearch" placeholder="Title, number or KKS" value="'+E(query)+'">'+select('q-system',all.map(x=>x.system_name),system,'All systems')+B('layout',mode==='grid'?'Table':'Cards')+list.length+' files')+
+   row('<input aria-label="Find file" id="q-dsearch" placeholder="Title, number or KKS" value="'+E(query)+'">'+select('q-system',all.map(x=>x.system_name),system,'All systems')+select('q-equip',all.map(x=>x.kks),equip,'All equipment')+B('layout',mode==='grid'?'Table':'Cards')+list.length+' files')+
    (mode==='grid'?cards(list,x=>info(x)+row(actions(x))):'<div class="qscroll"><table><thead><tr><th>File</th><th>Actions</th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+info(x)+'</td><td>'+actions(x)+'</td></tr>').join('')+'</tbody></table></div>')
  }
  function ops(){
@@ -42,19 +42,19 @@
      const check=(list,records,code)=>list.filter(x=>records.some(v=>v.reading_date===d&&v[code]===x.code&&(v.hours??v.value)!=null)).length
      const m=opShown(opMeters),h=opEq.filter(e=>e.track!==false&&!opIsNR(e.code)&&e.in_report!==false)
      const done=check(m,readings,'meter_code')+check(h,hours,'equip_code'),count=m.length+h.length
-     return '<h3>Today · '+d+' · '+(count?Math.round(done/count*100)+'% of readings entered':'No meters assigned')+'</h3><progress style="accent-color:#00766a;width:100%" value="'+done+'" max="'+(count||1)+'"></progress>'+
+     return CorePolish.units()+'<h3>Today · '+d+' · '+(count?Math.round(done/count*100)+'% of readings entered':'No meters assigned')+'</h3><progress style="accent-color:#00766a;width:100%" value="'+done+'" max="'+(count||1)+'"></progress>'+
        row(B('go:o.meters','Daily log · '+check(m,readings,'meter_code')+'/'+m.length)+B('go:o.hours','Running hours · '+check(h,hours,'equip_code')+'/'+h.length)+B('go:o.co','Changeovers due · '+groups.filter(g=>g.due<=d).length)+B('go:o.events','Events'))
    }
    if(opPage==='co'){
      const first=R.add(d,-opWdOf(d)+7*week)
-     return '<h3>Changeover calendar · next scheduled dates</h3>'+row(B('week:-1','Previous week')+B('week:0','Today')+B('week:1','Next week'))+cards(Array.from({length:7},(_,i)=>R.add(first,i)),day=>'<b>'+day+'</b>'+E(groups.filter(g=>g.due===day).map(g=>g.name).join(', ')||'—'))+groups.filter(g=>g.due<d).map(g=>line(g.name,g.late+' days overdue')).join('')
+     return CorePolish.calendar(groups,offset)+'<details id="p-week" '+(weekly?'open':'')+'><summary>Weekly schedule</summary>'+row(B('week:-1','Previous week')+B('week:0','Today')+B('week:1','Next week'))+cards(Array.from({length:7},(_,i)=>R.add(first,i)),day=>'<b>'+day+'</b>'+E(groups.filter(g=>g.due===day).map(g=>g.name).join(', ')||'—'))+groups.filter(g=>g.due<d).map(g=>line(g.name,g.late+' days overdue')).join('')+'</details>'
    }
    if(opPage==='events'){
      const all=L.rows.qas2_op_events.filter(x=>!x.deleted_at)
-     return '<h3>Event timeline · Riyadh</h3>'+row(select('q-unit',all.map(x=>x.equipment),unit,'All equipment')+(opCanEnter()?B('log','Log event'):''))+'<div class="qscroll">'+(all.filter(x=>!unit||x.equipment===unit).sort((a,b)=>Date.parse(b.event_at)-Date.parse(a.event_at)).map(x=>line(new Date(x.event_at).toLocaleString('en-GB',{timeZone:'Asia/Riyadh'})+' · '+(x.equipment||'Plant'),[x.kind,x.cause,x.status].filter(Boolean).join(' · '))).join('')||'No events.')+'</div>'
+     return '<h3>Event timeline · Riyadh</h3>'+row(select('q-unit',all.map(x=>x.equipment),unit,'All equipment')+(opCanEnter()?B('log','Log event'):''))+'<div class="qscroll">'+(all.filter(x=>!unit||x.equipment===unit).sort((a,b)=>Date.parse(b.event_at)-Date.parse(a.event_at)).map(x=>line(new Date(x.event_at).toLocaleString('en-GB',{timeZone:'Asia/Riyadh'})+' · '+(x.equipment||'Plant'),[x.kind,x.cause,x.status,CorePolish.duration(x),x.action||x.actions||x.remarks].filter(Boolean).join(' · '))).join('')||'No events.')+'</div>'
    }
-   if(opPage==='issues')return '<h3>Open issues</h3>'+cards(L.rows.qas2_issues.filter(x=>!x.deleted_at&&x.status!=='Resolved'),x=>'<b>'+E(x.title)+'</b>'+E([x.priority||'No priority',x.responsible||x.owner||'Unassigned',x.created_at?R.days(R.dateOf(x.created_at),d)+' days open':''].join(' · '))+row(B('issue:'+x.id,'Details')))
-   if(['meters','hours'].includes(opPage))return '<strong>Reading entry</strong> · Enter moves down, Shift + Enter moves up. '+B('missing','Next empty reading')
+   if(opPage==='issues')return '<h3>Open issues</h3>'+cards(L.rows.qas2_issues.filter(x=>!x.deleted_at&&x.status!=='Resolved'),x=>'<b>'+E(x.title)+'</b>'+E([x.status||'Open',x.priority||'No priority',x.responsible||x.owner||'Unassigned',x.created_at?R.days(R.dateOf(x.created_at),d)+' days open':''].join(' · '))+row(B('issue:'+x.id,'Details')))
+   if(['meters','hours'].includes(opPage))return (opPage==='hours'?CorePolish.hours():'')+'<span id="p-empty"></span> <strong>Reading entry</strong> · Enter moves down, Shift + Enter moves up. '+B('missing','Next empty reading')
    if(opPage==='setup'&&opCanSetup())return '<strong>Setup</strong> · '+E(opEq.length)+' active equipment · '+E(opMeters.length)+' meters · '+E(opGroups.length)+' groups'
    return ''
  }
@@ -69,7 +69,7 @@
    if(crmPage!=='ed'||!crmDoc)return ''
    const d=crmDoc
    const history=(d.log||[]).slice().reverse()
-   return '<h3>'+E(d.no||'Draft')+' · '+E(d.status)+'</h3>'+row(B('jump:subject','Request')+B('jump:images','Attachments · '+crmLiveImgs(d).length)+B('jump:reply','Response')+(d.f?.kks||d.f?.equipment?B('equipment:'+(d.f.kks||d.f.equipment),'Equipment records'):''))+
+   return CorePolish.flow(d.status)+'<h3>'+E(d.no||'Draft')+' · '+E(d.status)+'</h3>'+row(B('jump:subject','Request')+B('jump:images','Attachments · '+crmLiveImgs(d).length)+B('jump:reply','Response')+(d.f?.kks||d.f?.equipment?B('equipment:'+(d.f.kks||d.f.equipment),'Equipment records'):''))+
       '<details><summary>Correspondence & history · '+history.length+'</summary>'+line('EPC response',d.resp?.epc||'No response recorded')+line('O&M evaluation',d.resp?.evalTxt||'No evaluation recorded')+history.map(v=>line((v.at||'').slice(0,16).replace('T',' ')+' · '+(v.by||''),v.what)).join('')+'</details>'
  }
  function reports(){
@@ -79,7 +79,7 @@
  }
  function render(){
    if(!currentUser||L.session!==currentUser.username)return
-   if(session!==L.session){category='All';system=query=unit=month='';week=0;session=L.session}
+   if(session!==L.session){category='All';system=query=unit=month='';equip='';weekly=false;offset=week=0;session=L.session}
    const id=getActiveTabState(),host=$('view-'+id)
    if(!host)return
    const html=id==='cr'?clarification():id==='ops'?ops():id==='monthly'&&isSupervisor()?monthly():id==='dailyreport'&&!isViewer()?reports():id==='docs'?files():''
@@ -97,7 +97,8 @@
  })
  document.addEventListener('change',e=>{
    const x=e.target
-   if(x.id==='q-unit')unit=x.value
+   if(x.id==='q-equip')equip=x.value
+   else if(x.id==='q-unit')unit=x.value
    else if(x.id==='q-system')system=x.value
    else if(x.id==='q-month')month=x.value
    else return
@@ -122,6 +123,8 @@
    if(a==='ticket'&&!isViewer()){$('qm').close();return showDetail(+k)}
    if(a==='related'){$('qm').close();return isLoad().then(()=>isOpen(+k))}
    if(a==='go')return N.go(k)
+   if(a==='month'){offset=k==='0'?0:offset+Number(k);return render()}
+   if(a==='week')weekly=true
    if(a==='week')week=+k?week+Number(k):0
    if(a==='log'&&opCanEnter())return evEdit()
    if(a==='issue')return isLoad().then(()=>isOpen(+k))

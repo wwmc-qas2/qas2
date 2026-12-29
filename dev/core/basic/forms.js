@@ -2,6 +2,11 @@
  const $=s=>document.getElementById(s)
  // Derive names from section headings and cell coordinates when the old form has no label.
  function label(x){
+   const fn=(x.getAttribute('onchange')||'')+(x.getAttribute('oninput')||'')
+   const meter=fn.match(/opMeterToggle\('([^']+)'/)
+   if(meter)x.setAttribute('aria-label','Show meter '+meter[1]+' in daily log')
+   if(fn.includes("crmSet('resp.epcName'"))x.setAttribute('aria-label','EPC response author')
+   if(fn.includes("crmSet('resp.epcDate'"))x.setAttribute('aria-label','EPC response date')
    if(x.closest('#view-users,#handover-report,[id*=handover]')||x.hasAttribute('aria-label')||x.hasAttribute('aria-labelledby')||x.type==='hidden'||x.closest('label'))return
    const cell=x.closest('td'),tr=cell?.parentElement,card=x.closest('.mr-card'),code=x.dataset.m||x.dataset.code||x.dataset.f
    const head=cell?.closest('table')?.tHead?.rows[0]?.cells[cell.cellIndex]?.textContent.trim()

@@ -318,8 +318,11 @@ def layout(browser):
         page.once('dialog',lambda d:d.accept())
         page.locator('#cd-recover button').first.click()
         assert page.input_value('#f-desc')=='Draft recovery exercise'
-        page.fill('#f-desc','')
-        page.evaluate("CoreNav.go('register')")
+        page.once('dialog',lambda d:d.accept())
+        page.click('#qn [data-q=register]')
+        page.wait_for_timeout(400)
+        state=page.evaluate('''()=>[getActiveTabState(),currentUser?.role,CoreLocal.rows.qas2_tickets.length,document.querySelectorAll('#q-punch [data-ticket]').length,document.querySelector('#q-punch')?.innerText.slice(0,120)]''')
+        assert state[0]=='register' and state[3]>0,state
         page.wait_for_selector('#q-punch [data-ticket]')
         page.locator('#q-punch [data-ticket]').first.check()
         page.fill('#qr-owner','Demo team B')

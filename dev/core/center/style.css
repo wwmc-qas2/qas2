@@ -1,0 +1,43 @@
+#work-center{padding:0;border:0;border-radius:18px;background:#f2f6f8;color:#162e42;width:min(1200px,96vw);max-width:96vw;height:92dvh;max-height:96dvh;font:14px/1.5 system-ui,sans-serif;box-shadow:0 25px 80px #06233444;overflow:hidden}
+#work-center[open]{display:flex;flex-direction:column}
+#work-center::backdrop{background:#031629ad;backdrop-filter:blur(3px)}
+#work-center *{box-sizing:border-box;overflow-wrap:anywhere}
+#work-center header{background:#102a42;color:white;padding:16px 23px;display:flex;align-items:center;gap:15px}
+#work-center header strong{font-size:19px;letter-spacing:-.5px}
+#work-center header small{color:#b4cdd8}
+#work-center nav,#work-center .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#work-center nav{padding:9px 18px;background:white;border-bottom:1px solid #dce5ea}
+#work-center article{overflow:auto;flex:1;padding:24px}
+#work-center button,#work-center input,#work-center select,#work-center textarea{border:1px solid #cddbe2;background:white;color:#12344b;border-radius:8px;padding:9px 12px;font:inherit;max-width:100%;min-width:0;min-height:40px}
+#work-center button{cursor:pointer;font-weight:600;font-size:13px}
+#work-center button:hover{border-color:#078277;background:#ecf9f6;color:#07564d}
+#work-center button:focus-visible{outline:3px solid #f3b745}
+#work-center button[aria-current=true],#work-center .primary{background:#086f64;color:white;border-color:#086f64}
+#work-center nav button{border-color:transparent;white-space:nowrap}
+#work-center h2{font-size:24px;letter-spacing:-.7px;color:#0e3048;margin:0 auto 0 0}
+#work-center small,#work-center p{color:#50697a;font-size:13px;margin:4px 0}
+#work-center .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin:18px 0}
+#work-center .tile{text-align:left;padding:17px;color:#2d5062}
+#work-center .tile b{font-size:30px;display:block;color:#0b3a50}
+#work-center .row,#work-center form,#work-center details{border:1px solid #dde6ec;border-radius:12px;background:white;margin:10px 0;padding:16px}
+#work-center .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#work-center .stretch{flex:1;min-width:min(220px,100%)}
+#work-center .flag{background:#ffedce;color:#814408;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600}
+#work-center .tag{color:#066758;font-size:12px;font-weight:700;letter-spacing:.3px}
+#work-center label{display:flex;flex-direction:column;gap:5px;font-weight:600;min-width:0}
+#work-center textarea{width:100%;min-height:90px}
+#work-center summary{cursor:pointer;font-weight:600}
+#work-center .note{white-space:pre-wrap}
+#work-center [role=status]:not(:empty){background:#fff0cd;color:#6f3e09;padding:8px 18px}
+#work-center .tools{margin-bottom:12px}
+@media(max-width:720px){
+ #work-center{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+ #work-center article,#work-center header{padding:13px}
+ #work-center nav{flex-wrap:nowrap;overflow:auto;padding:6px}
+ #work-center header{gap:6px}
+ #work-center header small{display:block;font-size:11px}
+ #work-center .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #work-center form .grid{grid-template-columns:1fr}
+ #work-center .tile{padding:11px}
+ #work-center input,#work-center textarea,#work-center select{font-size:16px}
+}

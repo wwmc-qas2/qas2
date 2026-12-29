@@ -18,12 +18,13 @@ jobs:
       - run: python3 dev/core/build.py --check
       - name: Offline recovery, sessions, PostgreSQL and Edge fixtures
         run: |
-          npm install --prefix "$RUNNER_TEMP/isolated" --ignore-scripts --no-audit --no-fund jszip@3.10.1 @electric-sql/pglite@0.6.4
+          npm install --prefix "$RUNNER_TEMP/isolated" --ignore-scripts --no-audit --no-fund jszip@3.10.1 @electric-sql/pglite@0.6.4 fake-indexeddb@6.2.4
           export NODE_PATH="$RUNNER_TEMP/isolated/node_modules"
           node dev/core/check.cjs
           node dev/core/tests/database.cjs
           node dev/core/tests/edge.cjs
           node dev/core/tests/worker.cjs
+          node dev/core/tests/center.cjs
       - run: |
           python3 -m venv "$RUNNER_TEMP/ui"
           "$RUNNER_TEMP/ui/bin/pip" install -q playwright==1.56.0

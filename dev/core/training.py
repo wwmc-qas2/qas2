@@ -8,7 +8,11 @@ s=re.sub('<link [^>]+>', '',s)
 s=s.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <script>
 const previewUser={id:'demo',name:'Training account',username:'demo',role:'admin',active:true};
+const trainingDay=new Date(Date.now()+10800000).toISOString().slice(0,10);
 const previewData={qas2_users:[previewUser],
+qas2_documents:[{id:1,title:'Auxiliary system checklist',system_name:'GT11',file_name:'GT11-checklist.txt',date:trainingDay}],
+qas2_daily_reports:[{id:1,report_date:trainingDay,title:'Training shift summary',description:'GT11 daily activities',status:'Submitted'}],
+qas2_om_nodes:[{id:1,name:'Compressed air',title:'Compressed air O&M',status:'A',date:trainingDay}],
 qas2_op_settings:[{key:"crm_index",value:[{k:"demo",no:"DEMO-001",project:"Q2",due:"2026-12-01",status:"With EPC",subject:"Training example"}]}],
 qas2_op_meters:['PG-GT11','PG-GT12','PG-GT13','PG-ST21','PG-ST22','PG-NET','FG-CONS','DOT-1','DOT-2'].map((code,i)=>({code,name:code,kind:i<6?'power':i===6?'fuel':'diesel',unit:i<6?'MWh':i===6?'Nm³':'m',mode:i<7?'daily':'level',active:true})),
 qas2_op_events:[{id:1,equipment:'GT13',kind:'Trip',cause:'Training example',event_at:new Date().toISOString()}],
@@ -53,4 +57,11 @@ s=s.replace('<div class="login-hint">Authorised personnel only &nbsp;·&nbsp; QA
 كلمة المرور التجريبية نفسها لكل الحسابات. الحفظ على النظام الرسمي معطّل.</details></aside>""")
 assert 'trainingStart' not in s and 'demo01' in s and 'حسابات التدريب الأخرى' in s
 assert 'supabase.co' not in s and 'eyJhbG' not in s and 'fbuvnbehzqheqhfqzocy' not in s
+center=root/'dev/core/center'
+styles=(center/'style.css').read_text()
+scripts='\n'.join((center/n).read_text() for n in ('model.js','app.js'))
+assert '</script' not in scripts and 'offline.invalid' in scripts
+s=s.replace('</head>','<style>'+styles+'</style></head>',1)
+end=s.rindex('</body>')
+s=s[:end]+'<script>\n'+scripts+'\n</script>'+s[end:]
 Path(sys.argv[1]).write_text(s)

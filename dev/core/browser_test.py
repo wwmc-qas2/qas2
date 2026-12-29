@@ -135,7 +135,7 @@ def layout(browser):
         page.once('dialog',lambda d:d.accept())
         page.click('[data-rg=undo]')
         wait_state("CoreLocal.rows.qas2_tickets[0].priority==='B'")
-        page.click('#qb [data-q=home]')
+        page.click('#qb [data-q=dashboard]')
         page.set_viewport_size({"width":1280,"height":850})
         page.wait_for_selector('#core-bars')
         page.click('[data-core=theme]')

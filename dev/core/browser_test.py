@@ -76,6 +76,8 @@ def layout(browser):
     with tempfile.TemporaryDirectory() as directory:
         fixture=Path(directory)/'fixture.html'
         subprocess.run([sys.executable,str(root/'dev/core/training.py'),str(fixture)],check=True)
+        import shift_test
+        shift_test.run(browser,fixture)
         ctx=browser.new_context(service_workers='block')
         page=ctx.new_page()
         def local(route):

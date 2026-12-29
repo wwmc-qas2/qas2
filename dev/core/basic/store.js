@@ -62,12 +62,12 @@ const CoreLocal=(()=>{
    await backup(false).catch(()=>{ready=false;throw Error("Backup not available. Check browser storage.")})
  }
  async function backup(force){
-   const k=key()+'.backup'
+   const k=key()+'.backup',atVersion=state.version,atSession=session
    const p=JSON.parse(localStorage.getItem(k)||'null')
    if(!force&&p&&R.dateOf(p.at)===R.day())return p
    const snap=await pack(state.tables)
    const liveVersion=JSON.parse(localStorage.getItem(key())||'null')?.version||0
-   if(liveVersion!==state.version)throw Error('Reload to back up the latest records.')
+   if(atSession!==session||atVersion!==state.version||liveVersion!==atVersion)throw Error('Reload to back up the latest records.')
    localStorage.setItem(k,JSON.stringify(snap))
    return snap
  }
@@ -149,7 +149,12 @@ const CoreLocal=(()=>{
  }
  function modify(table,method,q,body){
    const setup=['qas2_mr_equipment','qas2_op_cogroups','qas2_op_meters'].includes(table)
-   if(!(setup?opCanSetup():writable.has(table))||!opCanEnter())throw Error('Read-only in training.')
+   // Only mirror a saved training CR. No free-standing register writes.
+   const mirror=table==='qas2_mr_cr_cases'&&['POST','PATCH'].includes(method)&&body?.cr_no&&
+     state.tables.qas2_op_settings.some(r=>r.key?.startsWith('crm:')&&r.value?.no===body.cr_no&&
+       ({'With EPC':'Issued','EPC Response Received':'Under review','Closed':'Closed'})[r.value.status]===body.status)&&
+     (method==='POST'||state.tables.qas2_mr_cr_cases.some(r=>String(r.id)===q.get('id')?.slice(3)&&r.cr_no===body.cr_no))
+   if(!(setup?opCanSetup():writable.has(table)||mirror)||!opCanEnter())throw Error('Read-only in training.')
    if(table==='qas2_documents'&&!canEditDocs()||table==='qas2_mr_monthly'&&!isSupervisor())throw Error('Not available for this account.')
    if(method==='DELETE'&&!isAdmin())throw Error('Deletion disabled in this training account.')
    if((JSON.parse(localStorage.getItem(key())||'null')?.version||0)!==state.version)throw Error('A different tab saved changes. Reload before editing.')

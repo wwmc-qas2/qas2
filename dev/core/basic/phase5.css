@@ -1,0 +1,12 @@
+@media screen{
+#main-app .qa-guide,#main-app .qa-state{margin:0 2vw 12px;font:13px/1.6 system-ui;color:#244b60;max-width:1120px}
+#main-app .qa-guide summary{cursor:pointer;color:#006d63;font-weight:650;min-height:32px;display:list-item}
+#main-app .qa-guide div{padding:14px 18px;border:1px solid #cedde4;background:#fff;border-radius:12px}
+#main-app .qa-state{display:block;background:#fff3da;border-inline-start:4px solid #b87111;color:#784509;padding:10px}
+#main-app .qa-state[hidden],#main-app.section-open :is(.qa-state,.qa-guide){display:none}
+html.core-night #main-app .qa-guide{color:#bedce1}
+html.core-night #main-app .qa-guide summary{color:#80ede2}
+html.core-night #main-app .qa-guide div{background:#132f43}
+@media(max-width:760px){#main-app .qa-guide summary{min-height:44px;line-height:44px}}
+}
+@media print{.qa-state,.qa-guide{display:none!important}}

@@ -161,5 +161,13 @@ with sync_playwright() as p:
     live='--show' in sys.argv
     browser=p.chromium.launch(executable_path=shutil.which("google-chrome") or None,headless=not live)
     for role in (['admin'] if live else ['admin','viewer','supervisor','user']):session(browser,role,live)
-    if not live:layout(browser)
+    if not live:
+        try:
+            layout(browser)
+        except Exception as error:
+            import traceback
+            line=next((frame.lineno for frame in reversed(traceback.extract_tb(error.__traceback__)) if frame.name=='layout'),0)
+            detail=' '.join(str(error).split())[:450].replace('%','%25')
+            print(f'::error file=dev/core/browser_test.py,line={line}::layout L{line} {type(error).__name__} {detail}')
+            raise
     browser.close()

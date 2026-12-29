@@ -263,5 +263,10 @@ const CoreDesk=(()=>{
  }
  window.addEventListener('core-sync',start)
  new MutationObserver(start).observe($('main-app'),{attributes:true,attributeFilter:['style']})
- return {show,edit,profile,unread}
+ function openList(t,chart=false){
+   if(!D.types().includes(t))return
+   if(chart){metric=t;show('home')}
+   else{panels[0]=fresh(t);split=false;show('find')}
+ }
+ return {show,edit,profile,unread,openList}
 })()

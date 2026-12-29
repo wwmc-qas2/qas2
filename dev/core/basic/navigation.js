@@ -124,6 +124,12 @@
    else mark(r.section)
    const fav=read('favorites').includes(k)
    path.innerHTML='<div>'+B('section:'+(r.section||'home'),'‹ '+r.title)+' / <strong>'+E(r.n)+'</strong>'+B('pin',fav?'★':'☆','',fav?'Remove favorite':'Save favorite')+'</div>'
+   if(k!=='users'){
+     const action=({register:'new','dailyreport-register':'dailyreport-new',dashboard:'register','o.dash':'o.meters',cr:crmPage==='ed'?'':'createcr'})[k]
+     const health=L.health
+     const state=health.failure?'Check local storage':health.pending?health.pending+' pending':L.saved?'Last local save · '+new Date(L.saved).toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh'}):'Local preview'
+     path.firstChild.insertAdjacentHTML('beforeend','<small role="status" class="p-state">'+E(state)+'</small>'+(routes[action]?B(action,routes[action].n):''))
+   }
    let shortcuts=$('hs-shortcuts')
    if(!shortcuts){shortcuts=el('div','hs-shortcuts');shortcuts.className='qtabs';tools.prepend(shortcuts)}
    shortcuts.innerHTML=B('favorites','Favorites')+B('recent','Recent pages')+tabs.map(x=>'<div class="'+(x===k?'qon':'')+'">'+B(x,routes[x].n)+B('drop.'+x,'×','','Close shortcut')+'</div>').join('')
@@ -195,7 +201,7 @@
        crmFlt={cnt:k==='cr'?'':p};crmDash()
      }finally{locked=false;sync()}
    }
-   if(target==='docs')CorePages.library(k==='docs'?'All':p)
+   if(target==='docs'){$('view-docs').querySelector('.p-switch button')?.click();CorePages.library(k==='docs'?'All':p)}
    sync()
    const anchor=k==='activity'?'al-body':k==='backups'?'sm-panel':''
    const next=key()

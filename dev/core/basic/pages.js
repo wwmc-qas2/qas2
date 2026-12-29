@@ -37,7 +37,8 @@
  }
  function ops(){
    const d=R.day(),groups=opGroups.map(g=>({...g,...opDue(g,d)})).filter(g=>g.due)
-   if(opPage==='today'||opPage==='dash'){
+   if(opPage==='today')return CorePolish.units()
+   if(opPage==='dash'){
      const readings=L.rows.qas2_op_meter_readings||[],hours=L.rows.qas2_op_hours||[]
      const check=(list,records,code)=>list.filter(x=>records.some(v=>v.reading_date===d&&v[code]===x.code&&(v.hours??v.value)!=null)).length
      const m=opShown(opMeters),h=opEq.filter(e=>e.track!==false&&!opIsNR(e.code)&&e.in_report!==false)
@@ -63,19 +64,18 @@
    return '<h3>Monthly comparison</h3>'+cards([m,prior],v=>{
      const a=R.month(daily(),v)
      return '<b>'+v+'</b>'+a.selected.length+' submitted reports · '+a.dateCount+' days covered<br>'+L.rows.qas2_op_events.filter(x=>!x.deleted_at&&R.dateOf(x.event_at).startsWith(v)).length+' events'
-   })+row(MR_STEPS.map(([k,n])=>B('step:'+k,n)).join(''))
+   })+($('mr-steps')?.querySelector('button')?'':row(MR_STEPS.map(([k,n])=>B('step:'+k,n)).join('')))
  }
  function clarification(){
    if(crmPage!=='ed'||!crmDoc)return ''
    const d=crmDoc
-   const history=(d.log||[]).slice().reverse()
    return CorePolish.flow(d.status)+'<h3>'+E(d.no||'Draft')+' · '+E(d.status)+'</h3>'+row(B('jump:subject','Request')+B('jump:images','Attachments · '+crmLiveImgs(d).length)+B('jump:reply','Response')+(d.f?.kks||d.f?.equipment?B('equipment:'+(d.f.kks||d.f.equipment),'Equipment records'):''))+
-      '<details><summary>Correspondence & history · '+history.length+'</summary>'+line('EPC response',d.resp?.epc||'No response recorded')+line('O&M evaluation',d.resp?.evalTxt||'No evaluation recorded')+history.map(v=>line((v.at||'').slice(0,16).replace('T',' ')+' · '+(v.by||''),v.what)).join('')+'</details>'
+      '<details><summary>Response & evaluation</summary>'+line('EPC response',d.resp?.epc||'No response recorded')+line('O&M evaluation',d.resp?.evalTxt||'No evaluation recorded')+'</details>'
  }
  function reports(){
    if(getDRViewModeState()==='new')return '<h3>Prepare daily report</h3>'+row(['1 · Details','2 · Activities','3 · Achievements','4 · Issues','5 · Plans','6 · Decisions','7 · Photos'].map((n,i)=>B('section:'+i,n)).join('')+B('review','Review draft'))
    const dates=daily().map(x=>x.report_date?.slice(0,7))
-   return row('<b>Report archive</b>'+select('q-month',dates,month,'All months'))+cards(daily().filter(x=>!month||x.report_date?.startsWith(month)).slice(0,12),x=>'<b>'+E(x.report_no)+'</b>'+E([x.report_date,x.system_worked,x.prepared_by].join(' · '))+row(B('report:'+x.id,'Preview')+(isSupervisor()?B('reportedit:'+x.id,'Edit notes'):'')))
+   return '<details><summary>Quick preview & notes by month</summary>'+row('<b>Report archive</b>'+select('q-month',dates,month,'All months'))+cards(daily().filter(x=>!month||x.report_date?.startsWith(month)),x=>'<b>'+E(x.report_no)+'</b>'+E([x.report_date,x.system_worked,x.prepared_by].join(' · '))+row(B('report:'+x.id,'Preview')+(isSupervisor()?B('reportedit:'+x.id,'Edit notes'):'')))+'</details>'
  }
  function render(){
    if(!currentUser||L.session!==currentUser.username)return
@@ -85,8 +85,10 @@
    const html=id==='cr'?clarification():id==='ops'?ops():id==='monthly'&&isSupervisor()?monthly():id==='dailyreport'&&!isViewer()?reports():id==='docs'?files():''
    let box=host.querySelector('.qextra')
    if(!html){box?.remove();return}
+   const expanded=box?.dataset.context===id+opPage+getDRViewModeState()?[...box.querySelectorAll('details')].map(x=>x.open):[]
    if(!box){box=document.createElement('section');box.className='qbox qextra no-print';host.prepend(box)}
    if(box.dataset.context!==id+opPage+getDRViewModeState()||!box.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')box.innerHTML=html
+   box.querySelectorAll('details').forEach((x,i)=>{if(expanded[i])x.open=true})
    box.dataset.context=id+opPage+getDRViewModeState()
  }
  const inputs=()=>[...document.querySelectorAll('#op-body input.op-in,#op-body input.op-hc')].filter(x=>!x.disabled&&!x.readOnly&&x.getClientRects().length)
@@ -123,7 +125,7 @@
    if(a==='ticket'&&!isViewer()){$('qm').close();return showDetail(+k)}
    if(a==='related'){$('qm').close();return isLoad().then(()=>isOpen(+k))}
    if(a==='go')return N.go(k)
-   if(a==='month'){offset=k==='0'?0:offset+Number(k);return render()}
+   if(a==='month'){weekly=false;offset=k==='0'?0:offset+Number(k);return render()}
    if(a==='week')weekly=true
    if(a==='week')week=+k?week+Number(k):0
    if(a==='log'&&opCanEnter())return evEdit()

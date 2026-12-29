@@ -155,6 +155,7 @@
  function enhance(){
    if(!currentUser||L.session!==currentUser.username){if(reader.open)reader.close();return}
    const view=q('.content .view.active')
+   if(view?.id==='view-dailyreport'&&q('#dr-activities').value.trim())notes.parentNode.open=true
    if(!view||['view-users','view-handover'].includes(view.id))return
    readings()
    for(const table of view.querySelectorAll('table')){
@@ -163,7 +164,7 @@
      if(cells.length<2||table.querySelector('td[colspan],th[colspan],td[rowspan],th[rowspan]'))continue
      const headers=Array.from(cells,x=>x.textContent.trim().replace(/ [↑↓]$/,''))
      const key='core.grid.'+L.session+'.'+CoreNav.key()+'.'+headers.join('|')
-     if(table.dataset.pKey===key)continue
+     if(table.dataset.pKey===key&&table.tHead.querySelector('.p-grip'))continue
      table.dataset.pKey=key
      table.classList.add('p-table')
      resize(table,key)

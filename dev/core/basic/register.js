@@ -7,7 +7,7 @@
  const value=(x,k)=>k==='late'?(x.deadline?Math.max(0,R.days(x.deadline,x.date_closed||R.day())):'—'):x[k]||'—'
  const button=(a,t)=>'<button type="button" data-rg="'+E(a)+'">'+E(t)+'</button>'
  const $=q=>host.querySelector(q),storage=()=> 'qa.register.'+currentUser.username
- let size=20,sort="",dir=1,term="",cols,filters,open=[],account,undo,selected,page=0,loaded,activeId
+ let filteredRows=[],size=20,sort="",dir=1,term="",cols,filters,open=[],account,undo,selected,page=0,loaded,activeId
  const rows=()=>L.rows.qas2_tickets.filter(x=>!x.deleted_at)
  function load(){
    if(isViewer()||!currentUser||currentUser.username!==L.session)return
@@ -16,7 +16,7 @@
      const pref=JSON.parse(localStorage.getItem(storage())||'{}')
      size=pref.size||20;sort=pref.sort||"";dir=pref.dir||1;term=pref.term||"";filters=pref.filters||{};cols=pref.cols||defaults.slice()
    }
-   host.innerHTML='<div class="qrow"><input type="search" id="p-find" aria-label="Search punches" placeholder="Reference, KKS or text" value="'+E(term)+'">'+Object.keys(fields).slice(0,7).map(k=>'<select data-f="'+k+'" aria-label="'+fields[k]+'"><option value="">All · '+fields[k]+'</option>'+[...new Set(rows().map(x=>value(x,k)))].sort().map(v=>'<option '+(filters[k]===v?'selected':'')+'>'+E(v)+'</option>').join('')+'</select>').join('')+button('save','Save view')+button('reset','Reset')+'</div><details><summary>Choose & arrange columns</summary><div id="qcols" class="qrow"></div></details><div id="qrtabs" class="qrow"></div><div id="qrgrid"></div><div id="qrbulk" class="qrow"></div>'
+   host.innerHTML='<div class="qrow"><input type="search" id="p-find" aria-label="Search punches" placeholder="Reference, KKS or text" value="'+E(term)+'">'+Object.keys(fields).slice(0,7).map(k=>'<select data-f="'+k+'" aria-label="'+fields[k]+'"><option value="">All · '+fields[k]+'</option>'+[...new Set(rows().map(x=>value(x,k)))].sort().map(v=>'<option '+(filters[k]===v?'selected':'')+'>'+E(v)+'</option>').join('')+'</select>').join('')+button('export','Excel · filtered')+button('save','Save view')+button('reset','Reset')+'</div><details><summary>Choose & arrange columns</summary><div id="qcols" class="qrow"></div></details><div id="qrtabs" class="qrow"></div><div id="qrgrid"></div><div id="qrbulk" class="qrow"></div>'
    columns();draw()
  }
  function columns(){
@@ -26,6 +26,7 @@
    if(!$('#qrgrid')||!currentUser||isViewer())return
    const list=rows().filter(x=>R.norm([x.no,...Object.keys(fields).map(k=>value(x,k))].join(" ")).includes(R.norm(term))&&Object.keys(filters).every(k=>!filters[k]||value(x,k)===filters[k]))
    if(sort)list.sort((a,b)=>dir*String(value(a,sort)).localeCompare(String(value(b,sort)),"en",{numeric:true}))
+   filteredRows=list
    const th=k=>'<th aria-sort="'+(sort===k?(dir>0?'ascending':'descending'):'none')+'">'+button('sort.'+k,(fields[k]||'Reference')+(sort===k?(dir>0?' ↑':' ↓'):''))+'</th>'
    if(page*size>=list.length)page=0
    loaded=list.slice(page*size,page*size+size)
@@ -45,6 +46,12 @@
  host.onclick=async e=>{
    const b=e.target.closest('[data-rg]');if(!b||!currentUser||isViewer())return
    const [a,n]=b.dataset.rg.split('.')
+   if(a==='export'){
+     const data=[['Reference',...cols.map(k=>fields[k])],...filteredRows.map(x=>[x.no,...cols.map(k=>value(x,k))])]
+     try{CoreExports.download(new Blob([await CoreExports.excel(data)]),'WWMC-Punch-Filtered.xlsx')}
+     catch{showToast('Could not export the filtered punches. Try a smaller selection.','error')}
+     return
+   }
    if(a==='edit'&&canManageTickets())return CoreDesk.edit('tickets',n)
    if(a==='open'){
      const t=rows().find(x=>String(x.id)===n);if(!t)return

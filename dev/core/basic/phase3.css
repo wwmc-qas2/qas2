@@ -61,3 +61,16 @@
 #core-paper thead{display:table-header-group}
 #core-paper tr{break-inside:avoid}
 }
+@media screen{
+#qp>div{flex-wrap:wrap}
+#qp .p-state{margin-left:auto;font-size:12px;color:#476477}
+#qp .p-state+button{color:white;background:#006d63;padding:8px 14px;min-height:40px}
+#view-register[data-mode="0"] .pl-bar button[onclick^="exportCSV"]{display:none}
+#view-register[data-mode="2"] .pl-bar button[onclick^="printTickets"]{display:none}
+#view-register[data-mode="2"] .pl-bar button[onclick^="exportCSV"]{display:none}
+#view-register .p-switch,#view-docs .p-switch{margin-top:8px}
+#view-register .pl-kpi .metric{box-shadow:none;border-radius:12px}
+#view-ops .qextra hr{border:none;border-top:1px solid #dfebed;margin:12px 0}
+#main-app .content .view:not(#view-users) .dr-section-head{background:#14394e;text-transform:none;letter-spacing:.02em;font-size:14px}
+@media(max-width:760px){#qp .p-state{order:3;width:100%}#qp .p-state+button{margin-left:auto}}
+}

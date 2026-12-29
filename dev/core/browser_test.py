@@ -81,9 +81,21 @@ def layout(browser):
         def local(route):
             path={'http://localhost/':root/'dev/core/tests/mobile.html',
                   'http://localhost/fixture.html':fixture}.get(route.request.url)
+            if route.request.url==fixture.as_uri():return route.continue_()
             if not path:return route.abort()
             route.fulfill(content_type='text/html',body=path.read_text())
         ctx.route('**/*',local)
+        for username,role in [('demo02','supervisor'),('demo03','user'),('demo04','viewer')]:
+            page.goto(fixture.as_uri())
+            page.fill('#login-user',username)
+            page.fill('#login-pass','demo-only')
+            page.press('#login-pass','Enter')
+            page.wait_for_selector('#main-app')
+            assert page.text_content('#topbar-username')=='Training · '+role
+            assert page.locator('#login-pass').input_value()==''
+            page.reload()
+            page.wait_for_selector('#login-user')
+            assert page.locator('#main-app').is_hidden()
         page.goto('http://localhost/')
         page.wait_for_function("document.querySelector('#results').textContent.startsWith('Running')===false",timeout=90000)
         report=page.inner_text('#results')

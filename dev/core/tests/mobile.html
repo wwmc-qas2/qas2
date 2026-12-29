@@ -12,7 +12,19 @@ async function run(){
  const w=frame.contentWindow,d=w.document
  w.addEventListener('error',e=>problems.push(label+' '+e.message))
  w.addEventListener('unhandledrejection',e=>problems.push(label+' '+e.reason))
- await w.trainingStart('Admin')
+ const sign=async(name,password)=>{
+   d.getElementById('login-user').value=name
+   d.getElementById('login-pass').value=password
+   d.getElementById('login-submit-btn').click()
+   for(let i=0;i<100&&d.getElementById('login-submit-btn').disabled;i++)await delay(20)
+   if(d.getElementById('login-pass').value)throw Error('password retained')
+ }
+ for(const [name,pass] of [['demo01','incorrect'],['admin','demo-only']]){
+   await sign(name,pass)
+   if(!d.getElementById('login-error').textContent||d.getElementById('main-app').offsetHeight)throw Error('invalid credentials accepted')
+ }
+ await sign('demo01','demo-only')
+ if(d.getElementById('role-badge').textContent!=='ADMIN')throw Error('profile mismatch')
  for(const width of [360,390,430,768,1366]){
    frame.width=width
    await delay(100)

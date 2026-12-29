@@ -23,6 +23,7 @@ jobs:
           node dev/core/check.cjs
           node dev/core/tests/database.cjs
           node dev/core/tests/edge.cjs
+          node dev/core/tests/worker.cjs
       - run: |
           python3 -m venv "$RUNNER_TEMP/ui"
           "$RUNNER_TEMP/ui/bin/pip" install -q playwright==1.56.0

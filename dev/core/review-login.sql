@@ -36,9 +36,22 @@ insert into public.qas2_users(id,auth_user_id,username,name,role,active)
  select gen_random_uuid(),('00000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'fixture'||i,'Sample '||i,
  (array['admin','supervisor','user','viewer','viewer'])[i], i<5 from generate_series(1,5) as g(i);
 insert into public.qas2_sample_readings values (1,180);
+-- Models only. No storage bucket, employee role or application table is altered.
+create table public.qas2_sample_files(id int primary key, owner_id uuid not null, payload bytea not null);
+alter table public.qas2_sample_files enable row level security;
+revoke all on public.qas2_sample_files from public,anon,authenticated;
+grant select,insert,update,delete on public.qas2_sample_files to authenticated;
+create policy own_sample_files on public.qas2_sample_files to authenticated
+ using(owner_id=(select auth.uid()) and exists(select 1 from public.core_current_profile()))
+ with check(owner_id=(select auth.uid()) and exists(select 1 from public.core_current_profile()));
+insert into public.qas2_sample_files
+ select i,('00000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,convert_to('demo-'||i,'UTF8')
+ from generate_series(1,6) g(i);
 do $test$
 begin
- if has_table_privilege('anon','public.qas2_sample_readings','select')
+ if has_table_privilege('anon','public.qas2_sample_files','select,insert,update,delete')
+ or has_table_privilege('authenticated','public.qas2_users','insert,update,delete')
+ or has_table_privilege('anon','public.qas2_sample_readings','select')
  or has_function_privilege('anon','public.core_current_profile()','execute')
  then raise exception 'Anonymous grant'; end if;
 end;
@@ -50,9 +63,39 @@ begin
  for i in 1..6 loop
    perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-'||lpad(i::text,12,'0'),true);
    expected:=case when i<=4 then 1 else 0 end;
-   if (select count(*) from public.core_current_profile())<>expected
+   if (select count(*) from public.qas2_users)<>expected
+   or (select count(*) from public.qas2_sample_files)<>expected
+   or exists (select 1 from public.qas2_sample_files where id<>i)
+   or (select count(*) from public.core_current_profile())<>expected
    or (select count(*) from public.qas2_sample_readings)<>expected
    then raise exception 'Fixture % failed',i; end if;
+   update public.qas2_sample_files set payload='test' where id<>i;
+   if found then raise exception 'Unexpected cross-account update'; end if;
+   delete from public.qas2_sample_files where id<>i;
+   if found then raise exception 'Unexpected cross-account delete'; end if;
+   begin
+     insert into public.qas2_sample_files values(100+i,gen_random_uuid(),'test');
+     raise exception 'Unexpected foreign insert';
+   exception when insufficient_privilege then null;
+   end;
+   if expected=1 then
+     insert into public.qas2_sample_files values(100+i,auth.uid(),'sample');
+     update public.qas2_sample_files set payload='updated' where id=100+i;
+     if not found then raise exception 'Own update failed'; end if;
+     begin
+       update public.qas2_sample_files set owner_id=gen_random_uuid() where id=100+i;
+       raise exception 'Unexpected ownership transfer';
+     exception when insufficient_privilege then null;
+     end;
+     delete from public.qas2_sample_files where id=100+i;
+     if not found then raise exception 'Own delete failed'; end if;
+   else
+     begin
+       insert into public.qas2_sample_files values(100+i,auth.uid(),'sample');
+       raise exception 'Inactive write';
+     exception when insufficient_privilege then null;
+     end;
+   end if;
  end loop;
 end;
 $test$;

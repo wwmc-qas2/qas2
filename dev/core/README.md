@@ -10,7 +10,7 @@ Run these commands from the repository root with Python 3, Node 22 and JSZip 3.
     node dev/core/check.cjs
     python3 dev/core/training.py preview.html
 
-The training build uses a local response fixture and disallows network connections. Choose Admin, Supervisor, User or Viewer. Sign out or reload to return to the selector. Remote changes, external libraries, and account updates are unavailable. Never enter real credentials. For separate automated browser checks, install Playwright for Python with Chrome or Chromium and run python3 dev/core/browser_test.py.
+The training build uses a local response fixture and disallows network connections. Sign in with demo01, demo02, demo03 or demo04 and the shared training password demo-only. These local identities map to Admin, Supervisor, User and Viewer respectively. Never use work credentials. Sign out or reload to clear the training session. Remote changes, external libraries, and account updates are unavailable. Never enter real credentials. For separate automated browser checks, install Playwright for Python with Chrome or Chromium and run python3 dev/core/browser_test.py.
 
 Each JavaScript module is inlined into its marked block by build.py. Keep the CR splice outside these blocks. Reconcile upstream changes in the corresponding source before rebuilding. Run build.py and commit wwmc.html with its sources.
 
@@ -36,6 +36,7 @@ python3 dev/core/build.py --check
 node dev/core/check.cjs
 node dev/core/tests/database.cjs
 node dev/core/tests/edge.cjs
+node dev/core/tests/worker.cjs
 python3 dev/core/browser_test.py
 ```
 

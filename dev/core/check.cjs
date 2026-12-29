@@ -69,6 +69,29 @@ vm.runInContext(helpers.join('\n')+'\n'+scripts.slice(scripts.indexOf('function 
       }
       damaged.file(entry.name,goodBytes)
       console.log('PASS: missing attachment and same-length corruption rejected')
+      const manifest=JSON.parse(await damaged.file('manifest.json').async('string'))
+      const reject=async reason=>{
+        damaged.file('manifest.json',JSON.stringify(manifest))
+        const probe=await runRestore(await damaged.generateAsync({type:'nodebuffer'}))
+        assert.notEqual(probe.status,0)
+        assert(probe.stderr.toString().includes(reason),probe.stderr.toString())
+      }
+      damaged.file('extra.txt','unexpected')
+      await reject('unexpected entry')
+      damaged.remove('extra.txt')
+      manifest.objects.push({...manifest.objects[0]})
+      await reject('attachment reused')
+      manifest.objects.pop()
+      const users=await damaged.file('data/qas2_users.json').async('string')
+      const originalHash=manifest.tables.qas2_users.sha256
+      const unsafe=JSON.stringify([{id:1,password:'fixture'}])
+      damaged.file('data/qas2_users.json',unsafe)
+      manifest.tables.qas2_users.sha256=require('node:crypto').createHash('sha256').update(unsafe).digest('hex')
+      await reject('unexpected user fields')
+      damaged.file('data/qas2_users.json',users)
+      manifest.tables.qas2_users.sha256=originalHash
+      damaged.file('manifest.json',JSON.stringify(manifest))
+      console.log('PASS: extra ZIP files, duplicate attachment paths and credential fields rejected')
       damaged.file('data/qas2_tickets.json','[]')
       assert.notEqual((await runRestore(await damaged.generateAsync({type:'nodebuffer'}))).status,0)
     }

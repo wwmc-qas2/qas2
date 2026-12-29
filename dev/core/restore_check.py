@@ -13,6 +13,12 @@ def check(stream):
         m=json.loads(z.read('manifest.json'))
         require(m['status']=='exported' and not m['problems'],'incomplete export')
         require(m['tables'] and set(m['requested'])==set(m['tables']),'missing tables')
+        require(len(m['requested'])==len(m['tables']),'duplicate table request')
+        files=[o['name'] for o in m['objects']]
+        require(all(re.fullmatch(r'files/[0-9]{6,}_[^/\\]+',n) for n in files),'invalid attachment path')
+        require(len(files)==len(set(files)),'attachment reused')
+        allowed={'manifest.json','README.txt',*files,*('data/'+t+'.json' for t in m['tables'])}
+        require(all(n in allowed or n in ('data/','files/') for n in z.namelist()),'unexpected entry')
         def read(name,meta):
             raw=z.read(name)
             require(hashlib.sha256(raw).hexdigest()==meta['sha256'],'checksum mismatch')
@@ -30,6 +36,8 @@ def check(stream):
             require(isinstance(rows,list) and len(rows)==meta['rows'],'incorrect count')
             for i,row in enumerate(rows):
                 require(isinstance(row,dict),'invalid record')
+                if name=='qas2_users':
+                    require(set(row)<=set(('id','name','username','role','active','created_at')),'unexpected user fields')
                 walk(row)
                 if name=='qas2_om_files' and row.get('kind')=='file':
                     refs.add('sbs:qas2-om-manuals/'+row['storage_path'])

@@ -152,7 +152,7 @@ def layout(browser):
         assert page.locator('#view-dailyreport.active').count()
         page.click('#dr-submit-btn')
         wait_state("CoreLocal.rows.qas2_daily_reports.length===2")
-        page.wait_for_function("document.getElementById('dr-submit-btn').disabled===false")
+        wait_state("document.getElementById('dr-submit-btn').disabled===false")
         visit('monthly')
         wait_state("document.querySelector('#view-monthly .core-panel').textContent.includes('2 reports')")
         print('PASS: base workflow, backup verification, reports, print data, drawing tag, night mode and navigation guard')

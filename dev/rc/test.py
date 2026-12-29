@@ -8,7 +8,7 @@ with sync_playwright() as pw:
  for role in ['user','viewer','supervisor','admin']:
   sets=[]
   for src in ['../../wwmc.html','candidate.html']:
-   p=b.new_page(service_workers='block')
+   p=b.new_page(service_workers='block',offline=False)
    errors=[]
    p.on('pageerror',lambda e:errors.append(str(e)[:80]))
    def intercept(r):
@@ -19,7 +19,7 @@ with sync_playwright() as pw:
      return r.fulfill(json=users,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'})
     r.abort()
    p.route('**/*',intercept)
-   p.goto('https://isolated.invalid/')
+   p.goto('https://isolated.invalid/',wait_until='domcontentloaded')
    p.fill('#login-user','dummy')
    for password in ['wrong','demo']:
     p.fill('#login-pass',password)
@@ -40,6 +40,7 @@ with sync_playwright() as pw:
    state['print']=p.evaluate("getComputedStyle(document.querySelector('.nav-f')).display")
    sets.append(state)
    print(role,src,len(state),errors[:2],flush=True)
+   assert state['print']=='none'
    p.close()
   print('differences', [k for k in sets[0].keys()|sets[1].keys() if sets[0].get(k)!=sets[1].get(k)],flush=True)
   assert sets[0]==sets[1] and len(sets[0])>=10 and not issues,issues

@@ -23,12 +23,12 @@ const ctx=vm.createContext({
   sbFileUrl:async r=>'mock://'+r.slice(4),sbSafeName:n=>n,drToday:()=> '2026-01-01',
   setTimeout:noop,showToast:noop,localStorage:{setItem(){mark=true}},
   URL:{createObjectURL:b=>{archive=b}},fetch:async url=>{
-    if(url.startsWith('mock:'))return new Response('TEST')
+    if(url.startsWith('mock:'))return new Response('test file '+url)
     const u=new URL(url), name=u.pathname.split('/').pop()
     if(!name)return Response.json({definitions:{qas2_om_files:{properties:{id:{}}},qas2_tickets:{properties:{id:{}}}}})
     if(fail && name==='qas2_tickets')return new Response('',{status:500})
     const data=({qas2_users:[{id:1,password:'fixture'}],qas2_tickets:Array.from({length:51},(_,id)=>({id})),qas2_om_files:[{kind:'file',storage_path:'manual.pdf'}],
-      qas2_op_settings:[{value:{photo:'sbs:photos/test.jpg'}}]})[name]||[]
+      qas2_op_settings:[{value:{photos:Array.from({length:398},(_,i)=>'sbs:photos/test-'+i+'.txt')}}]})[name]||[]
     const off=Number(u.searchParams.get('offset'))
     return Response.json(data.slice(off,off+50),{headers:{'Content-Range':'*/'+data.length}})
   }
@@ -63,7 +63,7 @@ vm.runInContext(helpers.join('\n')+'\n'+scripts.slice(scripts.indexOf('function 
       const goodBytes=await damaged.file(entry.name).async('nodebuffer')
       for(const action of ['missing','corrupt']){
         if(action==='missing')damaged.remove(entry.name)
-        else damaged.file(entry.name,'FAIL')
+        else damaged.file(entry.name,Buffer.alloc(goodBytes.length))
         const probe=await runRestore(await damaged.generateAsync({type:'nodebuffer'}))
         assert.notEqual(probe.status,0)
       }
@@ -73,7 +73,9 @@ vm.runInContext(helpers.join('\n')+'\n'+scripts.slice(scripts.indexOf('function 
       assert.notEqual((await runRestore(await damaged.generateAsync({type:'nodebuffer'}))).status,0)
     }
     const m=JSON.parse(await zip.file('manifest.json').async('string'))
-    assert.equal(m.status,fail?'partial':'exported');assert.equal(mark,!fail);assert.equal(m.objects.length,2)
+    assert.equal(m.status,fail?'partial':'exported');assert.equal(mark,!fail);assert.equal(m.objects.length,399)
+    assert.equal(new Set(m.objects.map(o=>o.sha256)).size,399)
+    for(const o of m.objects)assert.equal(await zip.file(o.name).async('string'),'test file mock://'+o.ref.slice(4))
     assert(!JSON.parse(await zip.file('data/qas2_users.json').async('string'))[0].password)
     if(!fail)assert.equal(m.tables.qas2_tickets.rows,51)
     for(const [key,entry] of [...Object.entries(m.tables),...m.objects.map(f=>[f.name,f])]){

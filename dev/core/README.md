@@ -23,3 +23,22 @@ review-login.sql is a rollback-only profile and sample-read test for an empty Su
 ## Recovery
 
 Run python3 dev/core/restore_check.py EXPORT.zip privately. It restores visible rows and referenced files to memory and checks integrity, counts, and references. Partial exports, corrupt bytes and missing files fail. It does not recreate server jobs, storage buckets, authentication or database policies. Browser exports exclude account passwords. Never commit exported records.
+
+## Development checks
+
+Use Node 24, Python 3 and a temporary dependency directory.
+
+```sh
+deps=$(mktemp -d)
+npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund jszip@3.10.1 @electric-sql/pglite@0.6.4
+export NODE_PATH="$deps/node_modules"
+python3 dev/core/build.py --check
+node dev/core/check.cjs
+node dev/core/tests/database.cjs
+node dev/core/tests/edge.cjs
+python3 dev/core/browser_test.py
+```
+
+The recovery test uses 399 distinct generated payloads. The session and 50,000-ticket checks measure client code with simulated responses. The database test runs the rollback script in memory using PGlite and a local identity adapter. It does not contact Supabase Auth. Browser automation checks top-level views and Operations at five widths with generated data. It needs Playwright and Chrome.
+
+The Edge tests replace all fetch calls and create ephemeral test keys. The functions require the shared profile helper, a working identity RPC and explicit test origins. AI requires a configured provider key and model. Push requires a matching test subscription and test VAPID keys. No external delivery, provider billing or device compatibility is verified here. Keep real credentials and station records out of these checks.

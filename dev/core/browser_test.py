@@ -1,6 +1,6 @@
 """Local browser preview and smoke test. All requests are intercepted. No live accounts."""
 from pathlib import Path
-import shutil,sys
+import shutil,sys,subprocess,tempfile
 from playwright.sync_api import sync_playwright
 from urllib.parse import urlparse,parse_qs
 root=Path(__file__).resolve().parents[2]
@@ -17,7 +17,7 @@ def session(browser,role,interactive=False):
         if url.hostname=='localhost' and name=='wwmc.html':
             return r.fulfill(content_type='text/html',body=html.replace('<body>','<body><aside style="position:fixed;right:0;bottom:0;z-index:999999;background:#ffe6b4;color:#493101;padding:5px">TEST DATA · LOCAL ONLY</aside>',1))
         if not url.path.startswith(('/rest/v1/','/auth/v1/')):return r.abort()
-        headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
+        headers={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,apikey,content-type,prefer,range,range-unit,accept-profile,content-profile','access-control-allow-methods':'*'}
         if r.request.method=='OPTIONS':return r.fulfill(headers=headers,status=204)
         if name=='token':return r.fulfill(headers=headers,json={'access_token':'sample','refresh_token':'rotate','expires_in':3600,'user':{'id':'fixture'}})
         if r.request.headers.get('authorization')!='Bearer sample':return r.fulfill(headers=headers,status=401,json=[])
@@ -72,8 +72,28 @@ def session(browser,role,interactive=False):
     assert not errors,errors[:2]
     print(role,'OK')
     ctx.close()
+def layout(browser):
+    with tempfile.TemporaryDirectory() as directory:
+        fixture=Path(directory)/'fixture.html'
+        subprocess.run([sys.executable,str(root/'dev/core/training.py'),str(fixture)],check=True)
+        ctx=browser.new_context(service_workers='block')
+        page=ctx.new_page()
+        def local(route):
+            path={'http://localhost/':root/'dev/core/tests/mobile.html',
+                  'http://localhost/fixture.html':fixture}.get(route.request.url)
+            if not path:return route.abort()
+            route.fulfill(content_type='text/html',body=path.read_text())
+        ctx.route('**/*',local)
+        page.goto('http://localhost/')
+        page.wait_for_function("document.querySelector('#results').textContent.startsWith('Running')===false",timeout=90000)
+        report=page.inner_text('#results')
+        print(report)
+        assert report.startswith('PASS') and report.count('22 passed')==5,report
+        ctx.close()
+
 with sync_playwright() as p:
     live='--show' in sys.argv
     browser=p.chromium.launch(executable_path=shutil.which("google-chrome") or None,headless=not live)
     for role in (['admin'] if live else ['admin','viewer','supervisor','user']):session(browser,role,live)
+    if not live:layout(browser)
     browser.close()

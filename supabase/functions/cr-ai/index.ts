@@ -1,10 +1,10 @@
 // Supabase Edge Function "cr-ai" — writing help for CR – Clarification Requests (QAS2 CORE).
 // The Anthropic API key stays here as a secret; the website never sees it.
-// Deploy: Supabase Dashboard ▸ Edge Functions ▸ Create "cr-ai" ▸ paste this file ▸ Deploy.
-// Secrets: ANTHROPIC_API_KEY (required) · CR_AI_MODEL (optional, default claude-sonnet-5-5)
-//          CR_AI_ORIGINS (optional, comma list, default https://wwmc-qas2.github.io) · CR_AI_DAILY_LIMIT (optional, default 300)
-const MODEL = Deno.env.get("CR_AI_MODEL") || "claude-sonnet-5-5";
-const ORIGINS = (Deno.env.get("CR_AI_ORIGINS") || "https://wwmc-qas2.github.io").split(",").map((s) => s.trim());
+// Bundle with ../_shared/core.ts in a disposable project only.
+// Secrets: ANTHROPIC_API_KEY (required) · CR_AI_MODEL (required)
+//          CR_AI_ORIGINS (optional, comma list, default https://offline.invalid) · CR_AI_DAILY_LIMIT (optional, default 300)
+const MODEL = Deno.env.get("CR_AI_MODEL") || "";
+const ORIGINS = (Deno.env.get("CR_AI_ORIGINS") || "https://offline.invalid").split(",").map((s) => s.trim());
 const LIMIT = +(Deno.env.get("CR_AI_DAILY_LIMIT") || 300);
 let day = "", used = 0;
 
@@ -32,12 +32,15 @@ function cors(origin: string | null) {
 }
 const json = (o: unknown, status: number, h: Record<string, string>) => new Response(JSON.stringify(o), { status, headers: { ...h, "Content-Type": "application/json" } });
 
+import { coreMember } from "../_shared/core.ts";
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   const h = cors(origin);
   if (req.method === "OPTIONS") return new Response("ok", { headers: h });
   if (req.method !== "POST") return json({ error: "POST only" }, 405, h);
-  if (origin && !ORIGINS.includes(origin)) return json({ error: "Origin not allowed" }, 403, h);
+  if (!origin || !ORIGINS.includes(origin)) return json({ error: "Origin not allowed" }, 403, h);
+  if (!await coreMember(req)) return json({ error: "Sign in required" }, 401, h);
+  if (!MODEL) return json({ error: "AI model not configured" }, 503, h);
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) return json({ error: "ANTHROPIC_API_KEY secret is not set for the cr-ai function" }, 500, h);
   const today = new Date().toISOString().slice(0, 10);
@@ -45,6 +48,7 @@ Deno.serve(async (req) => {
   if (++used > LIMIT) return json({ error: "Daily AI limit reached — try again tomorrow" }, 429, h);
   let b: any;
   try { b = await req.json(); } catch { return json({ error: "Bad request" }, 400, h); }
+  if (!b || typeof b.text !== "string") return json({error:"Bad request"},400,h);
   const action = String(b.action || ""), text = String(b.text || "").slice(0, 30000);
   const ctx = JSON.stringify(b.context || {}).slice(0, 8000);
   if (!text.trim()) return json({ error: "No text" }, 400, h);
@@ -52,24 +56,26 @@ Deno.serve(async (req) => {
   if (action === "Generate CR Draft") {
     draft = true;
     user = `Context (form fields typed by the engineer):\n${ctx}\n\nEngineer's notes:\n"""\n${text}\n"""\n\nArrange ONLY these facts into CR sections. Reply with JSON only, no prose, in this shape:\n{"sections":{"bg":"Background","exist":"Existing Condition","obs":"Technical Observation","concern":"Identified Concern","opi":"Operational Impact","mi":"Maintenance Impact","ri":"Reliability Impact","si":"Safety Impact","just":"Technical Justification","req":"Requested Clarification","rec":"Recommended Action"},"notes":"short list of facts that are missing and marked [to be confirmed]"}\nReplace each value with the section text. Leave a section as "" when the notes say nothing about it. The Requested Clarification must be written as clear questions to the EPC.`;
-  } else if (ACT[action]) {
+  } else if (Object.hasOwn(ACT,action)) {
     user = `Context:\n${ctx}\n\nTask: ${ACT[action]}\n\nText:\n"""\n${text}\n"""\n\nReply with the revised text only.`;
   } else return json({ error: "Unknown action" }, 400, h);
   const r = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
+    method: "POST", redirect: "error", signal: AbortSignal.timeout(45000),
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model: MODEL, max_tokens: 4000, temperature: 0.2, system: RULES, messages: [{ role: "user", content: user }] }),
-  });
+  }).catch(() => null);
+  if (!r) return json({error:"Provider unavailable"},502,h);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) return json({ error: "AI provider error: " + (j?.error?.message || r.status) }, 502, h);
+  if (!r.ok) return json({ error: "AI provider error" }, 502, h);
   const out = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("").trim();
-  console.log(JSON.stringify({ at: new Date().toISOString(), user: String(b.user || "").slice(0, 60), action, chars: text.length }));
+  if (!out) return json({error:"Empty reply"},502,h);
   if (!draft) return json({ text: out }, 200, h);
   try {
     const m = out.match(/\{[\s\S]*\}/);
     const p = JSON.parse(m ? m[0] : out);
     const s: Record<string, string> = {};
     SECTIONS.forEach((k) => { if (typeof p.sections?.[k] === "string") s[k] = p.sections[k]; });
+    if (!Object.keys(s).length) return json({error:"Empty draft"},502,h);
     return json({ sections: s, notes: String(p.notes || "") }, 200, h);
   } catch { return json({ error: "The AI reply could not be read — try again" }, 502, h); }
 });

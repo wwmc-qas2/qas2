@@ -49,3 +49,22 @@ async function trial(role,mode='good'){
  for(const m of ['denied','broken','mismatch','inactive','duplicates'])await trial('user',m)
  console.log('PASS: 4 profiles, '+failures+' blocked sign-ins, double submit, renewal, expiry, logout and redaction')
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+async function loadTrial(){
+ const roles=['viewer','user','supervisor','admin']
+ const start=performance.now()
+ await Promise.all(Array.from({length:50},(_,i)=>trial(roles[i%4])))
+ console.log('PASS: 50 concurrent simulated sessions in', Math.round(performance.now()-start),'ms')
+ const punch=fs.readFileSync(__dirname+'/punch.js','utf8')
+ const group=vm.runInNewContext(punch.slice(0,punch.indexOf('let snCache'))+'\nsnGroups')
+ const records=Array.from({length:50000},(_,i)=>({system_name:'Plant '+(i%150)}))
+ const times=[]
+ for(let i=0;i<10;i++){
+   const t=performance.now(),groups=group(records)
+   times.push(performance.now()-t)
+   assert.equal(groups.length,150)
+   assert.equal(groups.reduce((s,x)=>s+x.total,0),records.length)
+ }
+ console.log('PASS: 50,000 tickets, 150 systems, 10 grouping runs, max',Math.ceil(Math.max(...times)),'ms')
+}
+loadTrial().catch(e=>{console.error(e);process.exitCode=1})

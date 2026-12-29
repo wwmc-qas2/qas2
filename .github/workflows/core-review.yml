@@ -12,7 +12,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: python3 dev/core/build.py --check
+      - name: Offline recovery, sessions, PostgreSQL and Edge fixtures
+        run: |
+          npm install --prefix "$RUNNER_TEMP/isolated" --ignore-scripts --no-audit --no-fund jszip@3.10.1 @electric-sql/pglite@0.6.4
+          export NODE_PATH="$RUNNER_TEMP/isolated/node_modules"
+          node dev/core/check.cjs
+          node dev/core/tests/database.cjs
+          node dev/core/tests/edge.cjs
       - run: |
           python3 -m venv "$RUNNER_TEMP/ui"
           "$RUNNER_TEMP/ui/bin/pip" install -q playwright==1.56.0

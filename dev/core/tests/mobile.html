@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><title>CORE isolated QA</title>
+<h1>CORE layout checks</h1><pre id="results">Running</pre>
+<iframe style="border:0;position:absolute;top:120px;left:0" height="844" width="360"></iframe>
+<script>
+const frame=document.querySelector('iframe'), out=document.querySelector('pre')
+const delay=ms=>new Promise(r=>setTimeout(r,ms))
+const problems=[], report=[]
+let label='start'
+function show(state){out.textContent=[state,...report,...problems].join('\n')}
+async function run(){
+ await new Promise(resolve=>{frame.onload=resolve;frame.src='fixture.html'})
+ const w=frame.contentWindow,d=w.document
+ w.addEventListener('error',e=>problems.push(label+' '+e.message))
+ w.addEventListener('unhandledrejection',e=>problems.push(label+' '+e.reason))
+ await w.trainingStart('Admin')
+ for(const width of [360,390,430,768,1366]){
+   frame.width=width
+   await delay(100)
+   let count=0
+   async function check(key,action,expected=key.split('-')[0]){
+     label=width+' '+key
+     try{
+       action()
+       await delay(140)
+       const view=d.querySelector('#view-'+expected+'.active')
+       if(!view?.getBoundingClientRect().height)throw Error('missing view')
+       if(d.documentElement.scrollWidth>w.innerWidth+1)throw Error('overflow '+d.documentElement.scrollWidth)
+       count++
+     }catch(e){problems.push(label+' '+e.message)}
+   }
+   for(const key of ['dashboard','new','register','approvals','dailyreport-new','dailyreport-register','monthly','docs','om','users','cr','ops'])await check(key,()=>w.switchTab(key))
+   const n=d.querySelectorAll('#op-pages button').length
+   if(n!==10)problems.push(width+' ops buttons '+n)
+   for(let i=0;i<n;i++)await check('ops '+i,()=>d.querySelectorAll('#op-pages button')[i].click(),'ops')
+   report.push(width+'px '+count+' passed')
+   show('Running')
+ }
+ show(problems.length?'FAIL':'PASS')
+}
+run().catch(e=>{problems.push(e.message);show('FAIL')})
+</script>

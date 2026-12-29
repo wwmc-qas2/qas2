@@ -77,6 +77,8 @@ def layout(browser):
         fixture=Path(directory)/'fixture.html'
         subprocess.run([sys.executable,str(root/'dev/core/training.py'),str(fixture)],check=True)
         import shift_test
+        from staging import browser as staging_browser
+        staging_browser.run(browser,fixture)
         shift_test.run(browser,fixture)
         ctx=browser.new_context(service_workers='block')
         page=ctx.new_page()

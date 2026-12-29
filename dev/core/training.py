@@ -2,7 +2,8 @@
 from pathlib import Path
 import re,sys,subprocess
 root=Path(__file__).resolve().parents[2]
-s=(root/'wwmc.html').read_text()
+from modules import bundle
+s=bundle((root/'wwmc.html').read_text())
 s=s.replace("if('serviceWorker' in navigator&&","if(false&&")
 s=re.sub('<link [^>]+>', '',s)
 s=s.replace('<head>',"""<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; frame-src blob:; form-action 'none'; base-uri 'none'">
@@ -59,8 +60,8 @@ assert 'trainingStart' not in s and 'demo01' in s and 'حسابات التدري
 assert 'supabase.co' not in s and 'eyJhbG' not in s and 'fbuvnbehzqheqhfqzocy' not in s
 # The default development build includes the original sections only.
 base=root/'dev/core/basic'
-styles=(base/'style.css').read_text()+'\n'+(base/'explorer.css').read_text()+(base/'shell.css').read_text()
-scripts='\n'.join((base/n).read_text() for n in ('rules.js','journal.js','store.js','catalog.js','exports.js','ui.js','guards.js','explorer.js','navigation.js','register.js','pages.js'))
+styles=(base/'style.css').read_text()+'\n'+(base/'explorer.css').read_text()+(base/'shell.css').read_text()+(base/'desk.css').read_text()
+scripts='\n'.join((base/n).read_text() for n in ('rules.js','journal.js','store.js','catalog.js','exports.js','ui.js','guards.js','explorer.js','navigation.js','register.js','pages.js','office.js','records.js','desk.js'))
 assert '</script' not in scripts and 'offline.invalid' in scripts
 s=s.replace('CORE · Testing','CORE · Qassim 2 | Development').replace('position:fixed;bottom:6px;left:6px;z-index:2147483647','display:none')
 s=s.replace('<option>SOP</option>','<option>SOP</option><option>WI</option><option>Drawings</option>',1)

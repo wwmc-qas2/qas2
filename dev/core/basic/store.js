@@ -113,17 +113,35 @@ const CoreLocal=(()=>{
    }
    return navigator.locks?navigator.locks.request(key(),run):run()
  }
- async function priorities(changes){
+ const editable={
+   tickets:['description','action','priority','category','deadline','responsible','kks','system_name'],
+   daily_reports:['achievements','issues','next_plan'],
+   documents:['title','system_name','category']
+ }
+ function allow(t){return !!currentUser&&session===currentUser.username&&Object.hasOwn(editable,t)&&(t==='documents'?canEditDocs():t==='tickets'?canManageTickets():isSupervisor())}
+ const project=(t,row)=>Object.fromEntries(editable[t].map(k=>[k,row[k]??null]))
+ async function updateRecords(changes){
    const expected=session
    const apply=()=>{
-     if(!canManageTickets()||!currentUser||currentUser.username!==session||expected!==session)throw Error('Unavailable.')
-     if((JSON.parse(localStorage.getItem(key())||'null')?.version||0)!==state.version)throw Error('Reload to review recent changes.')
+     if(!currentUser||currentUser.username!==session||expected!==session||!changes?.length)throw Error('Unavailable.')
+     if((JSON.parse(localStorage.getItem(key())||'null')?.version||0)!==state.version)throw Error('Another tab saved first. Reload to compare changes.')
      const draft=structuredClone(state)
-     for(const {id,from,to} of changes){
-       const row=draft.tables.qas2_tickets.find(r=>r.id===id)
-       if(!row||row.priority!==from||!['A','B','C'].includes(to))throw Error('Review the latest priority. No changes saved.')
-       const before={...row};row.priority=to
-       CoreJournal.record(draft,'qas2_tickets',before,row,session)
+     for(const {type,id,from,to} of changes){
+       if(!allow(type))throw Error('Read only.')
+       const table='qas2_'+type,row=draft.tables[table]?.find(r=>r.id===id&&!r.deleted_at)
+       if(!row||JSON.stringify(project(type,row))!==JSON.stringify(from))throw Error('The record changed. No changes saved. Compare your draft with the latest version.')
+       const before={...row}
+       for(const [k,v] of Object.entries(to)){
+         if(!editable[type].includes(k)||v!=null&&typeof v!=='string')throw Error('Invalid field.')
+         if(v===from[k])continue
+         if(k==='priority'&&!['A','B','C'].includes(v))throw Error('Select a priority.')
+         if(k==='deadline'&&v&&(!/^\d{4}-\d\d-\d\d$/.test(v)||!Number.isFinite(Date.parse(v))||R.dateOf(v)!==v||v<(row.date||row.date_raised||'').slice(0,10)))throw Error('Check the target date against the raised date.')
+         if(['title','description'].includes(k)&&!v?.trim())throw Error('Title or description cannot be blank.')
+         if(typeof v==='string'&&/[<>]/.test(v))throw Error('Use plain text without angle brackets in the training editor.')
+         row[k]=v
+       }
+       if(type==='tickets'&&draft.tables[table].some(x=>x!==row&&R.duplicate(row,x)))throw Error('Duplicate open punch. Review the register.')
+       CoreJournal.record(draft,table,before,row,session)
      }
      commit(draft)
    }
@@ -188,5 +206,5 @@ const CoreLocal=(()=>{
    map.set(id,task)
    try{return await task}finally{if(map.get(id)===task)map.delete(id)}
  }
- return {priorities,restore,sync,pause(v){paused=v;sync()},get health(){return {failure,pending,paused,version:state.version,bytes:new Blob([localStorage.getItem(key())||'']).size}},get audit(){return isAdmin()?state.audit||[]:[]},get bin(){return isAdmin()?state.bin||[]:[]},init,backup,verify,pack,unpack,select,get rows(){return state?.tables||seeds},get last(){return state?.saved||lastRead},get saved(){return state?.saved},get session(){return session}}
+ return {updateRecords,allow,project,editable,versions(type,id){return allow(type)?(state.versions||[]).filter(v=>v.table==="qas2_"+type&&v.id===id):[]},restore,sync,pause(v){paused=v;sync()},get health(){return {failure,pending,paused,version:state.version,bytes:new Blob([localStorage.getItem(key())||'']).size}},get audit(){return isAdmin()?state.audit||[]:[]},get bin(){return isAdmin()?state.bin||[]:[]},init,backup,verify,pack,unpack,select,get rows(){return state?.tables||seeds},get last(){return state?.saved||lastRead},get saved(){return state?.saved},get session(){return session}}
 })()

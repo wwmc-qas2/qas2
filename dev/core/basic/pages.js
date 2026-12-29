@@ -30,7 +30,7 @@
    })
    if(category==='Recent')list.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id))
    const info=x=>'<b>'+E(x.title)+'</b><small>'+E([x.doc_no,x.system_name,x.revision].filter(Boolean).join(' · '))+'</small>'
-   const actions=x=>B('file:'+x.id,'Preview')+(x.system_name?B('equipment:'+x.system_name,'Related records'):'')+B('star:'+x.id,fav.includes(x.id)?'★ Saved':'☆ Save')
+   const actions=x=>B('file:'+x.id,'Preview')+(canEditDocs()?B('docedit:'+x.id,'Edit metadata'):'')+(x.system_name?B('equipment:'+x.system_name,'Related records'):'')+B('star:'+x.id,fav.includes(x.id)?'★ Saved':'☆ Save')
    return '<h3>Library / '+E(category)+'</h3>'+row([...new Set(categories)].map(k=>B('cat:'+k,k)).join(''))+
    row('<input aria-label="Find file" id="q-dsearch" placeholder="Title, number or KKS" value="'+E(query)+'">'+select('q-system',all.map(x=>x.system_name),system,'All systems')+B('layout',mode==='grid'?'Table':'Cards')+list.length+' files')+
    (mode==='grid'?cards(list,x=>info(x)+row(actions(x))):'<div class="qscroll"><table><thead><tr><th>File</th><th>Actions</th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+info(x)+'</td><td>'+actions(x)+'</td></tr>').join('')+'</tbody></table></div>')
@@ -75,7 +75,7 @@
  function reports(){
    if(getDRViewModeState()==='new')return '<h3>Prepare daily report</h3>'+row(['1 · Details','2 · Activities','3 · Achievements','4 · Issues','5 · Plans','6 · Decisions','7 · Photos'].map((n,i)=>B('section:'+i,n)).join('')+B('review','Review draft'))
    const dates=daily().map(x=>x.report_date?.slice(0,7))
-   return row('<b>Report archive</b>'+select('q-month',dates,month,'All months'))+cards(daily().filter(x=>!month||x.report_date?.startsWith(month)).slice(0,12),x=>'<b>'+E(x.report_no)+'</b>'+E([x.report_date,x.system_worked,x.prepared_by].join(' · '))+row(B('report:'+x.id,'Preview')))
+   return row('<b>Report archive</b>'+select('q-month',dates,month,'All months'))+cards(daily().filter(x=>!month||x.report_date?.startsWith(month)).slice(0,12),x=>'<b>'+E(x.report_no)+'</b>'+E([x.report_date,x.system_worked,x.prepared_by].join(' · '))+row(B('report:'+x.id,'Preview')+(isSupervisor()?B('reportedit:'+x.id,'Edit notes'):'')))
  }
  function render(){
    if(!currentUser||L.session!==currentUser.username)return
@@ -118,7 +118,7 @@
      else showToast('No attachments for this request.')
      return
    }
-   if(a==='equipment')return equipment(k)
+   if(a==='equipment')return CoreDesk.profile(k)
    if(a==='ticket'&&!isViewer()){$('qm').close();return showDetail(+k)}
    if(a==='related'){$('qm').close();return isLoad().then(()=>isOpen(+k))}
    if(a==='go')return N.go(k)
@@ -138,6 +138,8 @@
      const valid=draft&&validateDailyReportForm()
      return N.dialog(draft?'Review draft':x.report_no,(draft?line(valid.ok?'Ready for review':'Missing information',valid.message||'Check the entries before submitting.'):'')+line(x.date||x.report_date,x.system||x.system_worked||'')+(x.rows||x.items||[]).map(r=>line(r.sys,[r.act,r.st,r.kks].filter(Boolean).join(' · '))).join('')+[['Notes',x.notes||x.content],['Achievements',x.ach||x.achievements],['Issues',x.issues],['Plans',x.plans||x.next_plan]].filter(y=>y[1]).map(y=>line(...y)).join('')+(draft?line('Photos',drPendingPhotos.length+' selected'):''))
    }
+   if(a==='docedit'&&canEditDocs())return CoreDesk.edit('documents',k)
+   if(a==='reportedit'&&isSupervisor())return CoreDesk.edit('daily_reports',k)
    if(a==='layout')mode=mode==='grid'?'table':'grid'
    if(a==='cat')return library(k)
    if(['file','star'].includes(a)){
@@ -145,6 +147,7 @@
      if(a==='star'){const f=get('Starred');put('Starred',f.includes(x.id)?f.filter(id=>id!==x.id):[...f,x.id])}
      else{
        put('Recent',[x.id,...get('Recent').filter(id=>id!==x.id)].slice(0,20))
+       if(/\.(docx|xlsx)$/i.test(x.file_name||''))return CoreOffice.preview(x)
        if(/^data:text\/plain;base64,/.test(x.file_data))return N.dialog(x.title,line(x.doc_no,x.revision)+'<pre>'+E(new TextDecoder().decode(Uint8Array.from(atob(x.file_data.split(',')[1]),s=>s.charCodeAt(0))))+'</pre>')
        if(/^data:application\/pdf;base64,/.test(x.file_data)){
          const raw=atob(x.file_data.split(',')[1])

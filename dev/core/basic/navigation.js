@@ -62,7 +62,7 @@
    }
    const fav=read('favorites').includes(k)
    path.innerHTML='<div>'+E(r.title)+' &nbsp; / &nbsp; <strong>'+E(r.n)+'</strong>'+B('pin',fav?'★':'☆','',fav?'Remove favorite':'Save favorite')+'</div><div class="qtabs">'+tabs.map(x=>'<div class="'+(x===k?'qon':'')+'">'+B(x,routes[x].n)+B('drop.'+x,'×','','Close shortcut')+'</div>').join('')+'</div>'
-   const total=alerts().reduce((n,x)=>n+parseInt(x[1]),0)
+   const total=window.CoreDesk?CoreDesk.unread():0
    for(const b of [head,bottom])b.querySelector('[data-q=alerts]').dataset.count=total||''
  }
  function dialog(title,body){
@@ -94,7 +94,7 @@
    if(k==='logout')return doLogout()
    if(k==='theme')return document.querySelector('[data-core=theme]').click()
    if(k==='larger'||k==='smaller')return uxSetZoom(k==='larger'?1:-1)
-   if(k==='alerts')return dialog('Pending actions',alerts().map(([x,t])=>B(x,t)).join('')||'Nothing pending in loaded data.')
+   if(k==='alerts')return CoreDesk.show('notifications')
    if(k==='lookup')return CorePages.equipment()
    if(k==='search')return isAdmin()?CoreExplore(0):gsOpen()
    if(k.startsWith('x.')&&routes[k]&&isAdmin())return CoreExplore(+k.slice(2))
@@ -138,5 +138,5 @@
  for(const view of document.querySelectorAll('.view'))observer.observe(view,{attributes:true,attributeFilter:['class']})
  for(const id of ['op-pages','mr-body','topbar-username','dr-entry-pane','pl-approval-count','crm-body'])if($(id))observer.observe($(id),{childList:true,attributes:true,attributeFilter:['style']})
  for(const type of ['core-sync','core-saved'])window.addEventListener(type,draw)
- window.CoreNav={go,sync,dialog}
+ window.CoreNav={go,sync,dialog,key,alerts,routes:()=>routes}
 })()

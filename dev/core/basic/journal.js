@@ -12,6 +12,10 @@ const CoreJournal=(()=>{
    const action=!after||after.deleted_at&&!before?.deleted_at?'Delete':!before?'Create':before.deleted_at&&!after.deleted_at?'Restore':'Edit'
    const entry={at:new Date().toISOString(),actor,table,id,action,changes:changes.join(' · '),key:crypto.randomUUID()}
    ;(d.audit??=[]).push(entry)
+   if(action==='Edit'&&['qas2_tickets','qas2_daily_reports','qas2_documents'].includes(table)){
+     const values=Object.fromEntries(Object.entries(before).filter(([k,v])=>!skip.test(k)&&typeof v==='string'&&!v.startsWith('data:')))
+     d.versions=[...(d.versions||[]),{at:entry.at,actor,table,id,values}].slice(-120)
+   }
    if(action==='Delete'&&before)(d.bin??=[]).push({...entry,row:before,soft:!!after,marker:after?.deleted_at})
    if(action==='Restore')d.bin=(d.bin||[]).filter(x=>x.table!==table||x.id!==id)
  }

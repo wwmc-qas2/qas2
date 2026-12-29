@@ -203,11 +203,17 @@
          const btn=document.createElement('button')
          btn.textContent=h.id+' · '+(h.d.name||h.d.id)+' · p. '+h.a[2]
          btn.onclick=()=>pidView(h.d.id,h.id,h.a[2]);box.append(btn)
+         const link=document.createElement('button')
+         link.textContent='Equipment · '+h.id;link.onclick=()=>CoreDesk.profile(h.id);box.append(link)
        }
        if('00PGC01AP001'.includes(key)){
          const details=document.createElement('details')
          details.open=true
          details.innerHTML='<summary>QA-PID-01 · 00PGC01AP001 · Training diagram</summary><svg viewBox="0 0 480 125" width="100%" style="max-width:500px" role="img" aria-label="Illustrative pump location, training only"><path d="M35 52H199 M279 52H440" stroke="#32637d" stroke-width="3"/><circle cx="239" cy="52" r="40" fill="#c8f5eb" stroke="#0a7969" stroke-width="3"/><path d="M221 30L268 52L221 74Z" fill="#0a7969"/><text x="239" y="117" text-anchor="middle" fill="currentColor">00PGC01AP001 · Sample only</text></svg>'
+         const drawing=details.querySelector('svg')
+         drawing.tabIndex=0;drawing.setAttribute('role','button');drawing.style.cursor='pointer'
+         drawing.onclick=()=>CoreDesk.profile('00PGC01AP001')
+         drawing.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')drawing.onclick()}
          box.append(details)
        }else if(!hits.length)box.textContent='No matching indexed drawing. '
        if(!isViewer())for(const t of openTickets().filter(x=>R.norm(x.kks).includes(key))){

@@ -2,7 +2,7 @@
  const L=CoreLocal,R=CoreRules,E=v=>escapeHtml(String(v??'')),host=document.createElement('section')
  host.id='q-punch';host.className='qbox no-print'
  document.getElementById('view-register').prepend(host)
- const fields={system_name:'System',unit:'Unit',area:'Area',priority:'Priority',responsible:'Owner',status:'Status',kks:'KKS',deadline:'Target',late:'Days late',description:'Description'}
+ const fields={system_name:'System',unit:'Unit',area:'Area',priority:'Priority',responsible:'Owner',status:'Status',category:'Category',kks:'KKS',deadline:'Target',late:'Days late',description:'Description'}
  const defaults=['system_name','description','priority','responsible','deadline','late']
  const value=(x,k)=>k==='late'?(x.deadline?Math.max(0,R.days(x.deadline,x.date_closed||R.day())):'—'):x[k]||'—'
  const button=(a,t)=>'<button type="button" data-rg="'+E(a)+'">'+E(t)+'</button>'
@@ -16,7 +16,7 @@
      const pref=JSON.parse(localStorage.getItem(storage())||'{}')
      filters=pref.filters||{};cols=pref.cols||defaults.slice()
    }
-   host.innerHTML='<h3>Punch register · saved views</h3><div class="qrow">'+Object.keys(fields).slice(0,6).map(k=>'<select data-f="'+k+'" aria-label="'+fields[k]+'"><option value="">All · '+fields[k]+'</option>'+[...new Set(rows().map(x=>value(x,k)))].sort().map(v=>'<option '+(filters[k]===v?'selected':'')+'>'+E(v)+'</option>').join('')+'</select>').join('')+button('save','Save view')+button('reset','Reset')+'</div><details><summary>Choose & arrange columns</summary><div id="qcols" class="qrow"></div></details><div id="qrtabs" class="qrow"></div><div id="qrgrid"></div><div id="qrbulk" class="qrow"></div>'
+   host.innerHTML='<h3>Punch register · saved views</h3><div class="qrow">'+Object.keys(fields).slice(0,7).map(k=>'<select data-f="'+k+'" aria-label="'+fields[k]+'"><option value="">All · '+fields[k]+'</option>'+[...new Set(rows().map(x=>value(x,k)))].sort().map(v=>'<option '+(filters[k]===v?'selected':'')+'>'+E(v)+'</option>').join('')+'</select>').join('')+button('save','Save view')+button('reset','Reset')+'</div><details><summary>Choose & arrange columns</summary><div id="qcols" class="qrow"></div></details><div id="qrtabs" class="qrow"></div><div id="qrgrid"></div><div id="qrbulk" class="qrow"></div>'
    columns();draw()
  }
  function columns(){
@@ -29,8 +29,8 @@
    loaded=list.slice(page*20,page*20+20)
    for(const id of selected)if(!loaded.some(x=>x.id===id))selected.delete(id)
    $('#qrtabs').innerHTML=open.map(id=>{const r=rows().find(x=>x.id===id);return r?button('open.'+id,r.no)+button('remove.'+id,'×'):''}).join('')
-   $('#qrgrid').innerHTML='<div class="qscroll"><table class="qcards"><thead><tr><th>Reference</th>'+cols.map(k=>'<th>'+fields[k]+'</th>').join('')+'</tr></thead><tbody>'+loaded.map((x,i)=>'<tr><td data-label="Reference">'+(canManageTickets()?'<input type="checkbox" data-ticket="'+i+'" aria-label="Select '+E(x.no)+'" '+(selected.has(x.id)?'checked':'')+'>':'')+button('open.'+x.id,x.no)+'</td>'+cols.map(k=>'<td data-label="'+fields[k]+'" class="'+(k==='late'&&value(x,k)>0?'qwarn':'')+'">'+E(value(x,k))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="qrow">'+list.length+' results · Page '+(page+1)+(page?button('prev','Previous'):'')+(list.length>(page+1)*20?button('next','Next'):'')+'</div>'
-   $('#qrbulk').innerHTML=canManageTickets()?'<select aria-label="Bulk priority"><option value="">Choose priority</option><option>A</option><option>B</option><option>C</option></select>'+button('apply','Update selected priorities')+(undo?button('undo','Undo priority update'):''):''
+   $('#qrgrid').innerHTML='<div class="qscroll"><table class="qcards"><thead><tr><th>Reference</th>'+cols.map(k=>'<th>'+fields[k]+'</th>').join('')+'</tr></thead><tbody>'+loaded.map((x,i)=>'<tr><td data-label="Reference">'+(canManageTickets()?'<input type="checkbox" data-ticket="'+i+'" aria-label="Select '+E(x.no)+'" '+(selected.has(x.id)?'checked':'')+'>':'')+button('open.'+x.id,x.no)+(canManageTickets()?button('edit.'+x.id,'Edit'):'')+'</td>'+cols.map(k=>'<td data-label="'+fields[k]+'" class="'+(k==='late'&&value(x,k)>0?'qwarn':'')+'">'+E(value(x,k))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><div class="qrow">'+list.length+' results · Page '+(page+1)+(page?button('prev','Previous'):'')+(list.length>(page+1)*20?button('next','Next'):'')+'</div>'
+   $('#qrbulk').innerHTML=canManageTickets()?'<select aria-label="Bulk priority"><option value="">Choose priority</option><option>A</option><option>B</option><option>C</option></select><input aria-label="Bulk owner" placeholder="Owner" maxlength="90" id="qr-owner"><input id="qr-date" aria-label="Bulk target date" type="date"><select id="qr-cat" aria-label="Bulk category"><option value="">Category</option>'+document.getElementById('f-category').innerHTML+'</select>'+button('apply','Apply to selection')+(undo?button('undo','Undo update'):''):''
  }
  host.onchange=e=>{
    const d=e.target.dataset
@@ -41,6 +41,7 @@
  host.onclick=async e=>{
    const b=e.target.closest('[data-rg]');if(!b||!currentUser||isViewer())return
    const [a,n]=b.dataset.rg.split('.')
+   if(a==='edit'&&canManageTickets())return CoreDesk.edit('tickets',n)
    if(a==='open'){
      const t=rows().find(x=>String(x.id)===n);if(!t)return
      open=[t.id,...open.filter(id=>id!==t.id)].slice(0,6);draw();return showDetail(t.id)
@@ -52,15 +53,15 @@
    if(a==='save'){localStorage.setItem(storage(),JSON.stringify({cols,filters}));showToast('View saved on this device.')}
    if(a==='reset'){localStorage.removeItem(storage());filters={};cols=defaults.slice();selected.clear();return load()}
    if(['apply','undo'].includes(a)&&canManageTickets()){
-     const v=$('#qrbulk select').value
-     const changes=a==='undo'?undo:loaded.filter(t=>selected.has(t.id)&&t.priority!==v).map(t=>({id:t.id,from:t.priority,to:v}))
-     if(!changes?.length||a==='apply'&&!v)return showToast('Select tickets and a different priority.','error')
-     if(!confirm('Change priority for '+changes.length+' selected ticket(s)?'))return
+     const patch=Object.fromEntries(Object.entries({priority:$('#qrbulk select').value,responsible:$('#qr-owner').value.trim(),deadline:$('#qr-date').value,category:$('#qr-cat').value}).filter(([,v])=>v))
+     const changes=a==='undo'?undo:loaded.filter(t=>selected.has(t.id)&&Object.entries(patch).some(([k,v])=>v!==t[k])).map(t=>{const from=L.project('tickets',t);return {type:'tickets',id:t.id,from,to:{...from,...patch}}})
+     if(!changes?.length)return showToast('Select records and fill at least one changed field.','error')
+     if(!confirm((a==='undo'?'Undo update':Object.keys(patch).join(', '))+' for '+changes.length+' ticket(s)?'))return
      try{
-       await L.priorities(changes)
-       undo=a==='undo'?null:changes.map(x=>({id:x.id,from:x.to,to:x.from}));selected.clear()
+       await L.updateRecords(changes)
+       undo=a==='undo'?null:changes.map(x=>({type:x.type,id:x.id,from:x.to,to:x.from}));selected.clear()
        invalidateTicketsCache();invalidateDashboardCache();changes.forEach(x=>invalidateTicketDetailCache(x.id));await loadTickets(true)
-       showToast('Priorities saved locally.')
+       showToast('Changes saved locally.')
      }catch(err){showToast(err.message,'error')}
    }
    draw()

@@ -1,0 +1,66 @@
+#cd{width:min(1120px,96vw);max-width:96vw;max-height:92dvh;border:none;border-radius:17px;color:#12364c;background:#f3f7fa;margin:auto;padding:0;box-shadow:0 20px 90px #05203360;font:14px/1.5 system-ui}
+#cd::backdrop{background:#051c3290}
+#cd header,#cd nav,#cdbar,.cd-band{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#cd header{justify-content:space-between;background:#102f46;color:white;padding:13px 20px;position:sticky;top:0;z-index:3}
+#cd nav,#cdbar{padding:11px 16px;flex-wrap:nowrap;overflow:auto;background:white;scrollbar-width:thin}
+#cdbar{margin:0 2vw 12px;border-radius:11px;border:1px solid #dfe8ef}
+#cd :is(button,input:not([type=checkbox]),select,textarea),#cdbar button{min-width:0;max-width:100%;padding:9px 12px;border:1px solid #cddde7;border-radius:8px;font:inherit;font-size:13px;color:#164460;background:white}
+#cd button,#cdbar button{cursor:pointer;font-weight:600}
+#cd nav button,#cdbar button{flex-shrink:0;white-space:nowrap;border:none;background:#edf5f7}
+#cd :is(button.active,button.hot,button:hover),#cdbar button:hover{background:#056e63;color:white}
+#cd main{padding:17px;overflow-wrap:anywhere}
+#cd .cd-band{margin:10px 0}
+#cd :is(h3,h4,p){margin:9px 0}
+#cd .cd-grid,#cd .cd-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:11px}
+#cd .cd-grid button{padding:16px;text-align:left}
+#cd :is(input,select,textarea){min-height:38px}
+#cd .cd-fields :is(input,select,textarea){display:block;width:100%}
+#cd .cd-fields label{text-transform:capitalize}
+#cd .cd-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(390px,100%),1fr));gap:15px}
+#cd .cd-side,#cd :is(article,details,dl){padding:13px;margin:8px 0;background:white;border:1px solid #d9e6ef;border-radius:12px;min-width:0}
+#cd .cd-results{max-height:47dvh;overflow:auto;scrollbar-width:thin}
+#cd summary{cursor:pointer;font-weight:600}
+#cd dt{text-transform:capitalize;color:#506b80}
+#cd dd{margin:0 0 9px;font-weight:600}
+#cd-actions{display:grid;gap:5px;margin-top:10px}
+#cd-actions button{text-align:left}
+#cd-command{width:100%}
+#cd-note:not(:empty){display:block;position:sticky;bottom:0;padding:12px;background:#fff1c8;color:#773e06}
+#cd .cd-chart{overflow:auto;display:flex;align-items:end;gap:5px;padding:14px;border-radius:12px;background:white}
+#cd .cd-chart button{display:grid;gap:5px;flex:1;min-width:54px;text-align:center;border:none;padding:5px}
+#cd .cd-chart i{background:#179986;border-radius:5px 5px 0 0;width:min(70%,48px);margin:auto}
+#qm:has(.qo){width:min(94vw,960px)}
+#qm .qo{min-width:0}
+#qm .qo :is(td,th){border:1px solid #cfdfec;padding:6px}
+#qm .qo p{margin-block:8px}
+@media screen{
+#main-app.dense .view :is(td,th){padding-block:5px}
+#main-app.dense .qbox{padding:9px}
+:is(.modal-bg,.modal-body,.view,.opr-g,.dl-card) :is(input:not([type=checkbox],[type=radio]),select,textarea){max-width:100%;min-width:0;border-radius:7px}
+:is(.modal-bg,.view) :is(button,summary){touch-action:manipulation}
+.modal-bg .modal{max-height:92dvh;overflow:auto}
+.modal-bg .modal-head{position:sticky;top:0;z-index:2}
+html.core-night #cdbar{filter:invert(.91) hue-rotate(180deg)}
+}
+@media screen and (max-width:650px){
+#cd,#qm,#core-explorer{width:98vw;max-width:98vw;border-radius:11px;max-height:95dvh}
+#cd main,#cd .cd-side{padding:9px}
+#cd :is(button,input,select),#cdbar button{min-height:41px}
+#cd .cd-band>*{max-width:100%}
+#cd .cd-pair{grid-template-columns:1fr}
+.modal-bg{padding:6px}
+.modal-bg .modal,.modal-bg.show .modal{width:100%;max-width:100%;max-height:96dvh;border-radius:10px}
+.modal-bg .modal-body{padding:12px;overflow:auto;overflow-wrap:anywhere}
+.modal-bg :is(.grid2,.grid3,.detail-grid,.dr-grid3),.view :is(.grid2,.grid3,.dr-grid3){grid-template-columns:minmax(0,1fr)!important}
+.modal-bg :is(input,select,textarea),.view :is(input,select,textarea){font-size:16px}
+.modal-bg button{min-height:38px}
+}
+@media print{
+#cd,#cdbar{display:none!important}
+body.core-print #core-paper{color:#102e46;padding:3mm}
+body.core-print #core-paper h1{border-bottom:3px solid #027668;margin-bottom:14px;padding-bottom:11px}
+body.core-print #core-paper table{border-collapse:collapse;width:100%;table-layout:fixed}
+body.core-print #core-paper :is(td,th){border:1px solid #a6bdc8;padding:6px;overflow-wrap:anywhere;vertical-align:top;text-align:left}
+body.core-print #core-paper th{background:#11364c;color:white;print-color-adjust:exact}
+body.core-print #core-paper tr:nth-child(even){background:#edf5f7;print-color-adjust:exact}
+}

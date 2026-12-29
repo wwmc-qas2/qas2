@@ -59,8 +59,8 @@ assert 'trainingStart' not in s and 'demo01' in s and 'حسابات التدري
 assert 'supabase.co' not in s and 'eyJhbG' not in s and 'fbuvnbehzqheqhfqzocy' not in s
 # The default development build includes the original sections only.
 base=root/'dev/core/basic'
-styles=(base/'style.css').read_text()
-scripts='\n'.join((base/n).read_text() for n in ('rules.js','store.js','exports.js','ui.js','guards.js'))
+styles=(base/'style.css').read_text()+'\n'+(base/'explorer.css').read_text()
+scripts='\n'.join((base/n).read_text() for n in ('rules.js','journal.js','store.js','catalog.js','exports.js','ui.js','guards.js','explorer.js'))
 assert '</script' not in scripts and 'offline.invalid' in scripts
 s=s.replace('CORE Testing','CORE · Development').replace('TEST • Sample data • No live connection','TEST · Local records only')
 s=s.replace('</head>','<style>'+styles+'</style></head>',1)

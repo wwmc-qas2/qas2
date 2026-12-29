@@ -17,6 +17,7 @@ const CoreLocal=(()=>{
  seeds.qas2_op_meter_readings.push(...seeds.qas2_op_meter_readings.map(r=>({...r,reading_date:y,value:Math.round(r.value*.94*100)/100})))
  seeds.qas2_op_cogroups=[{grp:'QA',name:'Training pair',members:['GT11','GT12'],active:true,weekday:new Date(y+'T12:00:00Z').getUTCDay(),interval_days:7}]
  seeds.qas2_op_changeovers=[{id:1,grp:'QA',done_date:R.add(y,-7),done_at:R.add(y,-7)+'T08:00:00+03:00',new_duty:['GT11']}]
+ seeds.qas2_tickets.push({...seeds.qas2_tickets[0],id:102,no:'TEST-002',system_name:'GT12',description:'Training example · target date pending',kks:'GT12',deadline:null})
  const issue=seeds.qas2_op_settings[0].value[0]
  issue.due=y
  seeds.qas2_op_settings.push({key:'crm:demo',value:{...crmNewDoc('Q2'),...issue,f:{...crmNewDoc('Q2').f,subject:issue.subject,due:y},log:[{at:y+'T09:00:00+03:00',what:'Submitted to EPC',by:'Training'}]}})
@@ -55,9 +56,9 @@ const CoreLocal=(()=>{
  const unpack=async p=>{if(!p||await hash(p.data)!==p.digest)throw Error('Backup integrity check failed.');return JSON.parse(p.data)}
  async function init(){
    if(ready&&session===previewUser.username)return
-   session=previewUser.username
+   paused=false;session=previewUser.username
    state=JSON.parse(localStorage.getItem(key())||'null')||{tables:structuredClone(seeds),version:0}
-   ready=true;lastRead=stamp()
+   ready=true;lastRead=stamp();sync()
    await backup(false).catch(()=>{ready=false;throw Error("Backup not available. Check browser storage.")})
  }
  async function backup(force){
@@ -85,12 +86,40 @@ const CoreLocal=(()=>{
    if(JSON.stringify(restored)!==p.data)throw Error('Restore mismatch')
    return {at:p.at,files,tables:Object.keys(restored).length,rows:Object.values(restored).reduce((n,v)=>n+v.length,0)}
  }
+
+ let failure='',pending=0,paused=false
+ function sync(){
+   if(!state||!currentUser||currentUser.username!==session)return
+   try{pending=CoreJournal.sync(localStorage,key(),state,navigator.onLine&&!paused);failure=''}
+   catch(e){failure=e.message;pending=null}
+   window.dispatchEvent(new Event('core-sync'))
+ }
+ window.addEventListener('online',sync)
+ window.addEventListener('offline',sync)
+ function commit(draft){
+   draft.version++;draft.saved=stamp()
+   localStorage.setItem(key(),JSON.stringify(draft))
+   state=draft;reads.clear();sync()
+   window.dispatchEvent(new Event('core-saved'))
+ }
+ async function restore(keyId){
+   const account=session
+   const run=()=>{
+     if(!isAdmin()||session!==account||currentUser.username!==session)throw Error('Unavailable.')
+     if(JSON.parse(localStorage.getItem(key())||'null')?.version!==state.version)throw Error('Reload before restoring.')
+     const draft=structuredClone(state)
+     CoreJournal.restore(draft,keyId,session)
+     commit(draft)
+   }
+   return navigator.locks?navigator.locks.request(key(),run):run()
+ }
  function modify(table,method,q,body){
    if(!writable.has(table)||!opCanEnter())throw Error('Read-only in training.')
    if(table==='qas2_documents'&&!canEditDocs()||table==='qas2_mr_monthly'&&!isSupervisor())throw Error('Not available for this account.')
    if(method==='DELETE'&&!isAdmin())throw Error('Deletion disabled in this training account.')
    if((JSON.parse(localStorage.getItem(key())||'null')?.version||0)!==state.version)throw Error('A different tab saved changes. Reload before editing.')
-   const draft=structuredClone(state),rows=draft.tables[table]??=[]
+   const draft={...state,tables:{...state.tables},audit:[...(state.audit||[])],bin:[...(state.bin||[])]}
+   const rows=draft.tables[table]=structuredClone(state.tables[table]||[])
    let result=[]
    if(method==='POST'){
      const fields=q.get('on_conflict')?.split(',')
@@ -98,22 +127,22 @@ const CoreLocal=(()=>{
        let existing=fields&&rows.find(x=>fields.every(k=>x[k]===row[k]&&row[k]!=null))
        if(['qas2_tickets','qas2_daily_reports'].includes(table)&&rows.some(x=>R.duplicate(row,x)||(row.no&&row.no===x.no)||(row.report_no&&row.report_no===x.report_no)))throw Error('An identical entry already exists. Check the register.')
        if(table==='qas2_documents'&&row.doc_no&&rows.some(x=>R.norm(x.doc_no)===R.norm(row.doc_no)&&R.revision(x.revision)===R.revision(row.revision)))throw Error('Document revision already registered.')
+       const before=existing&&structuredClone(existing)
        if(!existing){
-         existing={id:rows.reduce((n,x)=>Math.max(n,+x.id||0),0)+1,created_at:stamp()}
+         existing={id:rows.concat(draft.bin.filter(x=>x.table===table)).reduce((n,x)=>Math.max(n,+x.id||0),0)+1,created_at:stamp()}
          rows.push(existing)
        }
-       Object.assign(existing,row);result.push(existing)
+       Object.assign(existing,row);result.push(existing);CoreJournal.record(draft,table,before,existing,session)
      }
    }else if(method==='PATCH'||method==='DELETE'){
      result=select(rows,q)
      if(result.length!==1||![...q].some(([k,v])=>k!=='select'&&v.startsWith('eq.')))throw Error('Select one record to change.')
+     const before=structuredClone(result[0])
      if(method==='PATCH')Object.assign(result[0],body)
      else rows.splice(rows.indexOf(result[0]),1)
+     CoreJournal.record(draft,table,before,method==='DELETE'?null:result[0],session)
    }else throw Error('Unsupported operation')
-   draft.version++;draft.saved=stamp()
-   localStorage.setItem(key(),JSON.stringify(draft))
-   state=draft;reads.clear()
-   window.dispatchEvent(new Event('core-saved'))
+   commit(draft)
    return result
  }
  window.fetch=async(input,opt={})=>{
@@ -130,11 +159,11 @@ const CoreLocal=(()=>{
      if(table==='qas2_audit_log')return Response.json([])
      const save=()=>modify(table,method,url.searchParams,JSON.parse(opt.body||'null'))
      return Response.json(navigator.locks?await navigator.locks.request(key(),save):save())
-   }catch(e){return new Response(e.name==='QuotaExceededError'?'Local storage is full. Keep your draft and export a backup.':e.message,{status:409})}
+   }catch(e){window.dispatchEvent(new Event('core-failure'));return new Response(e.name==='QuotaExceededError'?'Local storage is full. Keep your draft and export a backup.':e.message,{status:409})}
  }
  const api=sbFetch
  sbFetch=async function(path,method='GET',body=null){
-   if(method==='DELETE'&&!confirm('Permanently remove this training record?'))throw Error('Deletion cancelled.')
+   if(method==='DELETE'&&!confirm('Move this training record to the recycle bin?'))throw Error('Deletion cancelled.')
    const map=method==='GET'?reads:writes
    const id=JSON.stringify([currentUser?.id,path,method,body])
    if(map.has(id))return structuredClone(await map.get(id))
@@ -142,5 +171,5 @@ const CoreLocal=(()=>{
    map.set(id,task)
    try{return await task}finally{if(map.get(id)===task)map.delete(id)}
  }
- return {init,backup,verify,pack,unpack,select,get rows(){return state?.tables||seeds},get last(){return state?.saved||lastRead},get saved(){return state?.saved},get session(){return session}}
+ return {restore,sync,pause(v){paused=v;sync()},get health(){return {failure,pending,paused,version:state.version,bytes:new Blob([localStorage.getItem(key())||'']).size}},get audit(){return isAdmin()?state.audit||[]:[]},get bin(){return isAdmin()?state.bin||[]:[]},init,backup,verify,pack,unpack,select,get rows(){return state?.tables||seeds},get last(){return state?.saved||lastRead},get saved(){return state?.saved},get session(){return session}}
 })()

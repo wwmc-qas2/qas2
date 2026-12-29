@@ -26,3 +26,37 @@ assert.equal(m.dateCount,1)
   assert(sheet.includes('&amp;')&&sheet.includes('<v>12</v>')&&!sheet.includes('<f>'))
   console.log('PASS: event hours, incomplete timelines, Riyadh boundary, counter limits, CR numbers, duplicates, monthly totals, XLSX')
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+const J=vm.runInContext(read('journal')+'\nCoreJournal',ctx)
+const C=vm.runInContext(read('catalog')+'\nCoreCatalog',ctx)
+const row={id:1,equipment:'GT11',event_at:'2026-01-01',kind:'Trip',cause:'test',file_data:'omit this'}
+const state={version:1,tables:{qas2_op_events:[]}}
+J.record(state,'qas2_op_events',row,null,'demo01')
+assert(!state.audit[0].changes.includes('omit this'))
+const item=state.bin[0]
+state.tables.qas2_op_events.push(row)
+assert.throws(()=>J.restore(state,item.key,'demo01'),/ID changed/)
+state.tables.qas2_op_events=[]
+J.restore(state,item.key,'demo01')
+assert.equal(state.bin.length,0)
+assert.equal(state.tables.qas2_op_events[0].cause,'test')
+const soft={...row,deleted_at:'2026-01-02'}
+J.record(state,'qas2_op_events',row,soft,'demo01')
+state.tables.qas2_op_events=[soft]
+J.restore(state,state.bin[0].key,'demo01')
+assert.equal(state.tables.qas2_op_events[0].deleted_at,null)
+const storage={getItem(k){return this[k]||null},setItem(k,v){this[k]=v}}
+storage.setItem('local',JSON.stringify(state))
+assert.equal(J.sync(storage,'local',state,false),1)
+assert.equal(J.sync(storage,'local',state,true),0)
+assert.equal(JSON.parse(storage['local.replica']).tables.qas2_op_events[0].cause,'test')
+assert.throws(()=>J.sync(storage,'local',{version:0},true),/conflict/)
+const rows=Array.from({length:50000},(_,id)=>({no:'P'+id,system_name:'GT'+id%10,kks:'KKS-'+id,date:d,deadline:d,description:'sample'}))
+const catalog=C.build({qas2_tickets:rows,qas2_op_events:[{...row,back_at:'2025-05-01'}],qas2_op_meters:[{code:'DOT-1',unit:'m'}],qas2_op_meter_readings:[{meter_code:'DOT-1',value:8,reading_date:d}]})
+assert.equal(catalog.alerts.length,1)
+assert.equal(catalog.checks.length,1)
+assert.equal(C.search(catalog.index,'GT11',true).length,1)
+assert.equal(C.search(catalog.index,'KKS-49999 sample').length,1)
+assert.equal(C.project([C.columns],[1,2])[0].length,2)
+assert.throws(()=>C.project([C.columns],[]))
+console.log('PASS: recycle, conflict, replay, audit redaction, validation, sample alerts, report columns and 50k indexed tickets')

@@ -1,0 +1,146 @@
+// Synthetic records only. No live adapter or credentials are accepted.
+const CoreLocal=(()=>{
+ if(SB_URL!=='https://offline.invalid'||typeof previewData==='undefined')throw Error('Use an isolated training build')
+ const R=CoreRules,t=R.day(),y=R.add(t,-1),stamp=()=>new Date().toISOString()
+ const storeKey='core.basic.qa.v2',rawFetch=window.fetch
+ const writable=new Set('tickets photos ticket_updates daily_reports documents counters op_hours op_meter_readings op_events op_changeovers op_settings mr_ops_daily mr_monthly issues issue_updates'.split(' ').map(k=>'qas2_'+k))
+ const seeds=structuredClone(previewData)
+ delete seeds.qas2_users
+ Object.assign(seeds.qas2_documents[0],{doc_no:'QA-01',revision:'Rev.1',category:'Checklist',upload_date:t,file_data:'data:text/plain;base64,UVNBMg=='})
+ seeds.qas2_documents.push({...seeds.qas2_documents[0],revision:'Rev.0',id:2,upload_date:y})
+ Object.assign(seeds.qas2_daily_reports[0],{report_no:'DAR-QA-01',prepared_by:'Training',system_worked:'GT11',content:'Inspection recorded',items:[{sys:'GT11',act:'Inspection recorded',st:'Completed'}]})
+ Object.assign(seeds.qas2_tickets[0],{id:101,date:y,deadline:y,kks:'00PGC01AP001',created_at:y+'T08:00:00+03:00'})
+ Object.assign(seeds.qas2_issues[0],{created_at:R.add(t,-9)+'T08:00:00+03:00',equipment:['GT13'],title:'Training issue · feedback pending'})
+ seeds.qas2_mr_equipment=['GT11','GT12','GT13'].map((code,i)=>({code,name:code,active:true,in_report:true,sort_order:i}))
+ seeds.qas2_op_events.push({id:2,equipment:'GT11',kind:'Start-up',event_at:y+'T00:00:00+03:00'},{id:3,equipment:'GT11',kind:'Trip',event_at:y+'T06:00:00+03:00',back_at:y+'T08:00:00+03:00',cause:'Training only'})
+ seeds.qas2_op_hours=[{equip_code:'GT11',reading_date:R.add(y,-1),hours:100},{equip_code:'GT11',reading_date:y,hours:122}]
+ seeds.qas2_op_meter_readings.push(...seeds.qas2_op_meter_readings.map(r=>({...r,reading_date:y,value:Math.round(r.value*.94*100)/100})))
+ seeds.qas2_op_cogroups=[{grp:'QA',name:'Training pair',members:['GT11','GT12'],active:true,weekday:new Date(y+'T12:00:00Z').getUTCDay(),interval_days:7}]
+ seeds.qas2_op_changeovers=[{id:1,grp:'QA',done_date:R.add(y,-7),done_at:R.add(y,-7)+'T08:00:00+03:00',new_duty:['GT11']}]
+ const issue=seeds.qas2_op_settings[0].value[0]
+ issue.due=y
+ seeds.qas2_op_settings.push({key:'crm:demo',value:{...crmNewDoc('Q2'),...issue,f:{...crmNewDoc('Q2').f,subject:issue.subject,due:y},log:[{at:y+'T09:00:00+03:00',what:'Submitted to EPC',by:'Training'}]}})
+ const select=(rows,q)=>{
+   let a=rows.slice()
+   for(const [k,f] of q){
+     if(['select','order','offset','limit','on_conflict'].includes(k))continue
+     const i=f.indexOf('.'),op=f.slice(0,i),v=f.slice(i+1)
+     a=a.filter(x=>{
+       const s=String(x[k]??'')
+       switch(op){
+         case 'eq':return s===v
+         case 'neq':return s!==v
+         case 'gte':return s>=v
+         case 'lte':return s<=v
+         case 'lt':return s<v
+         case 'gt':return s>v
+         case 'is':return v==='null'?x[k]==null:s===v
+         case 'like':return s.startsWith(v.replace(/\*$/,''))
+         case 'in':return v.slice(1,-1).split(',').includes(s)
+         case 'not':return v.startsWith('in.')&&!v.slice(4,-1).split(',').includes(s)
+         default:return false
+       }
+     })
+   }
+   for(const sort of (q.get('order')||'').split(',').reverse()){
+     const [k,dir]=sort.split('.')
+     if(k)a.sort((x,y)=>String(x[k]??'').localeCompare(String(y[k]??''),'en',{numeric:true})*(dir==='desc'?-1:1))
+   }
+   return a
+ }
+ let state,session='',reads=new Map(),writes=new Map(),lastRead='',ready=false
+ const key=()=>storeKey+'.'+session
+ const hash=async text=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),n=>n.toString(16).padStart(2,'0')).join('')
+ const pack=async rows=>{const data=JSON.stringify(rows);return {at:stamp(),data,digest:await hash(data)}}
+ const unpack=async p=>{if(!p||await hash(p.data)!==p.digest)throw Error('Backup integrity check failed.');return JSON.parse(p.data)}
+ async function init(){
+   if(ready&&session===previewUser.username)return
+   session=previewUser.username
+   state=JSON.parse(localStorage.getItem(key())||'null')||{tables:structuredClone(seeds),version:0}
+   ready=true;lastRead=stamp()
+   await backup(false).catch(()=>{ready=false;throw Error("Backup not available. Check browser storage.")})
+ }
+ async function backup(force){
+   const k=key()+'.backup'
+   const p=JSON.parse(localStorage.getItem(k)||'null')
+   if(!force&&p&&R.dateOf(p.at)===R.day())return p
+   const snap=await pack(state.tables)
+   const liveVersion=JSON.parse(localStorage.getItem(key())||'null')?.version||0
+   if(liveVersion!==state.version)throw Error('Reload to back up the latest records.')
+   localStorage.setItem(k,JSON.stringify(snap))
+   return snap
+ }
+ async function verify(){
+   const p=JSON.parse(localStorage.getItem(key()+'.backup')||'null')
+   const restored=await unpack(p)
+   let files=0
+   function walk(v){
+     if(typeof v==='string'&&v.startsWith('data:')){
+       const [a,b]=v.split(',',2)
+       if(!a.endsWith(';base64')||!b||!atob(b).length)throw Error('Unreadable attachment')
+       files++
+     }else if(v&&typeof v==='object')Object.values(v).forEach(walk)
+   }
+   walk(restored)
+   if(JSON.stringify(restored)!==p.data)throw Error('Restore mismatch')
+   return {at:p.at,files,tables:Object.keys(restored).length,rows:Object.values(restored).reduce((n,v)=>n+v.length,0)}
+ }
+ function modify(table,method,q,body){
+   if(!writable.has(table)||!opCanEnter())throw Error('Read-only in training.')
+   if(table==='qas2_documents'&&!canEditDocs()||table==='qas2_mr_monthly'&&!isSupervisor())throw Error('Not available for this account.')
+   if(method==='DELETE'&&!isAdmin())throw Error('Deletion disabled in this training account.')
+   if((JSON.parse(localStorage.getItem(key())||'null')?.version||0)!==state.version)throw Error('A different tab saved changes. Reload before editing.')
+   const draft=structuredClone(state),rows=draft.tables[table]??=[]
+   let result=[]
+   if(method==='POST'){
+     const fields=q.get('on_conflict')?.split(',')
+     for(const row of Array.isArray(body)?body:[body]){
+       let existing=fields&&rows.find(x=>fields.every(k=>x[k]===row[k]&&row[k]!=null))
+       if(['qas2_tickets','qas2_daily_reports'].includes(table)&&rows.some(x=>R.duplicate(row,x)||(row.no&&row.no===x.no)||(row.report_no&&row.report_no===x.report_no)))throw Error('An identical entry already exists. Check the register.')
+       if(table==='qas2_documents'&&row.doc_no&&rows.some(x=>R.norm(x.doc_no)===R.norm(row.doc_no)&&R.revision(x.revision)===R.revision(row.revision)))throw Error('Document revision already registered.')
+       if(!existing){
+         existing={id:rows.reduce((n,x)=>Math.max(n,+x.id||0),0)+1,created_at:stamp()}
+         rows.push(existing)
+       }
+       Object.assign(existing,row);result.push(existing)
+     }
+   }else if(method==='PATCH'||method==='DELETE'){
+     result=select(rows,q)
+     if(result.length!==1||![...q].some(([k,v])=>k!=='select'&&v.startsWith('eq.')))throw Error('Select one record to change.')
+     if(method==='PATCH')Object.assign(result[0],body)
+     else rows.splice(rows.indexOf(result[0]),1)
+   }else throw Error('Unsupported operation')
+   draft.version++;draft.saved=stamp()
+   localStorage.setItem(key(),JSON.stringify(draft))
+   state=draft;reads.clear()
+   window.dispatchEvent(new Event('core-saved'))
+   return result
+ }
+ window.fetch=async(input,opt={})=>{
+   const url=new URL(String(input),location.href),table=url.pathname.split('/').pop(),method=opt.method||'GET'
+   if(url.hostname!=='offline.invalid'||!url.pathname.startsWith('/rest/v1/')||!testAccess||opt.headers?.Authorization!=='Bearer '+testAccess||['qas2_users','core_current_profile'].includes(table))return rawFetch(input,opt)
+   try{
+     await init()
+     if(!table)return Response.json({definitions:Object.fromEntries(Object.keys(state.tables).map(k=>[k,{properties:{id:{}}}]))})
+     if(method==='GET'){
+       const all=select(state.tables[table]||[],url.searchParams),off=+(url.searchParams.get('offset')||0),limit=+(url.searchParams.get('limit')||all.length)
+       lastRead=stamp()
+       return Response.json(all.slice(off,off+limit),{headers:{'Content-Range':'*/'+all.length}})
+     }
+     if(table==='qas2_audit_log')return Response.json([])
+     const save=()=>modify(table,method,url.searchParams,JSON.parse(opt.body||'null'))
+     return Response.json(navigator.locks?await navigator.locks.request(key(),save):save())
+   }catch(e){return new Response(e.name==='QuotaExceededError'?'Local storage is full. Keep your draft and export a backup.':e.message,{status:409})}
+ }
+ const api=sbFetch
+ sbFetch=async function(path,method='GET',body=null){
+   if(method==='DELETE'&&!confirm('Permanently remove this training record?'))throw Error('Deletion cancelled.')
+   const map=method==='GET'?reads:writes
+   const id=JSON.stringify([currentUser?.id,path,method,body])
+   if(map.has(id))return structuredClone(await map.get(id))
+   const task=api(path,method,body)
+   map.set(id,task)
+   try{return await task}finally{if(map.get(id)===task)map.delete(id)}
+ }
+ return {init,backup,verify,pack,unpack,select,get rows(){return state?.tables||seeds},get last(){return state?.saved||lastRead},get saved(){return state?.saved},get session(){return session}}
+})()

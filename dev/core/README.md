@@ -4,7 +4,7 @@ Only synthetic accounts and test records are used here. The development bundle p
 
 ## Build and verification
 
-Run these commands from the repository root with Python 3, Node 22 and JSZip 3.
+Run these commands from the repository root with Python 3, Node 24 and JSZip 3 on NODE_PATH.
 
     python3 dev/core/build.py --check
     node dev/core/check.cjs
@@ -37,6 +37,7 @@ node dev/core/check.cjs
 node dev/core/tests/database.cjs
 node dev/core/tests/edge.cjs
 node dev/core/tests/worker.cjs
+node dev/core/tests/basic.cjs
 node dev/core/tests/center.cjs
 python3 dev/core/browser_test.py
 ```
@@ -45,15 +46,13 @@ The recovery test uses 399 distinct generated payloads. The session and 50,000-t
 
 The Edge tests replace all fetch calls and create ephemeral test keys. The functions require the shared profile helper, a working identity RPC and explicit test origins. AI requires a configured provider key and model. Push requires a matching test subscription and test VAPID keys. No external delivery, provider billing or device compatibility is verified here. Keep real credentials and station records out of these checks.
 
-## Work Center in the development build
 
-Run `python3 dev/core/training.py CORE_Work_Center.html` and open the file in a regular browser profile. Work Center appears next to Overview. The generator embeds the local app, style and model files. The existing release bundle, staff accounts, authorization functions and database remain unchanged.
+## Base development build
 
-Use sample data only. Work Center records persist in IndexedDB in this browser profile. The four training accounts share committed records. Queues and read markers are keyed by training account. This is a simulation, without device-to-device or Supabase synchronization. Use the same browser profile and file path for both sides of a handover. Pending edits never overwrite a newer record. Compare the two versions and re-enter the correct change after reviewing it. Keep a copy of pending files before discarding a queued item. Browser data removal clears this sandbox. Existing CORE forms outside Work Center still use read-only responses.
+Use the dependency setup above before running python3 dev/core/training.py CORE_Basic_Dev.html. This packages JSZip with its own license notice and embeds the additions under dev/core/basic. The optional center source stays parked outside this build. The deployment HTML, authorization helpers, database and staff accounts remain untouched.
 
-- Admin sees the executive dashboard and before/after audit entries. The existing activity log and plant overview remain accessible.
-- Pause sync, create a work order, resume and verify it appears once. Start and close it. A recurring PM generates its next order from the completion date.
-- Submit a shift with open work orders and sign in as the recipient to acknowledge it.
-- Register a sample document, send it to review, and use the other document editor to return or approve it. Each revision retains its own attachment and feedback. File limit is 5 MiB per revision, subject to local browser quota.
-- Search includes local records and training data, filenames, revision comments, and contents of text, Markdown, CSV and JSON files. PDF and image contents are not indexed.
-- Reports run on entry and changes for supervisors and admins while the training page is active. Weeks start Sunday in Riyadh. Data is limited to records dated or updated within the selected period. Previous periods generated on first use are reconstructed from available records. CSV exports stay local. There is no background server job or external messaging.
+The local adapter uses a separate sample store for each demo account. Supported training writes are browser-local. Retain the file and browser profile. Clearing browser storage deletes local changes. There is no upstream sync. A daily snapshot is taken on first access while the app is running. Backup exports the current snapshot and Test restore validates the last snapshot in memory. Embedded base64 attachments are checked. These snapshots contain only supported sample tables and never provision users. Do not enter live data.
+
+Operations estimates require an initial state and recorded starts and returns. The estimate is for reconciliation only. Counter values stay separate. Daily brief uses logged events for the selected date. Review the imported rows before submission. Monthly totals count submitted activity items and display days covered. Changeover and issue reminders are internal. CR approval alerts and AI provider traffic are simulated or disabled. The numeric check is a review prompt, not an engineering validation. KKS results include a training diagram and an index lookup. No production drawing is bundled.
+
+Development controls add XLSX export and print-to-PDF for selected tables. The sample application does not reproduce online-only document readers, external services or push delivery. Same-device backup timing depends on the page remaining open.

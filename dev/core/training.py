@@ -1,6 +1,6 @@
 """Build the private training site. No credentials, server requests or live records."""
 from pathlib import Path
-import re,sys
+import re,sys,subprocess
 root=Path(__file__).resolve().parents[2]
 s=(root/'wwmc.html').read_text()
 s=s.replace("if('serviceWorker' in navigator&&","if(false&&")
@@ -57,11 +57,21 @@ s=s.replace('<div class="login-hint">Authorised personnel only &nbsp;·&nbsp; QA
 كلمة المرور التجريبية نفسها لكل الحسابات. الحفظ على النظام الرسمي معطّل.</details></aside>""")
 assert 'trainingStart' not in s and 'demo01' in s and 'حسابات التدريب الأخرى' in s
 assert 'supabase.co' not in s and 'eyJhbG' not in s and 'fbuvnbehzqheqhfqzocy' not in s
-center=root/'dev/core/center'
-styles=(center/'style.css').read_text()
-scripts='\n'.join((center/n).read_text() for n in ('model.js','app.js'))
+# The default development build includes the original sections only.
+base=root/'dev/core/basic'
+styles=(base/'style.css').read_text()
+scripts='\n'.join((base/n).read_text() for n in ('rules.js','store.js','exports.js','ui.js','guards.js'))
 assert '</script' not in scripts and 'offline.invalid' in scripts
+s=s.replace('CORE Testing','CORE · Development').replace('TEST • Sample data • No live connection','TEST · Local records only')
 s=s.replace('</head>','<style>'+styles+'</style></head>',1)
+s=s.replace("if(sbStorageBroken)return v;","if(SB_URL==='https://offline.invalid'||sbStorageBroken)return v;")
+s=s.replace("function opToday(){return opISO(new Date());}","function opToday(){return new Date(Date.now()+10800000).toISOString().slice(0,10);}")
+s=re.sub(r'function drToday\(\)\{[^\n]+', "function drToday(){return new Date(Date.now()+10800000).toISOString().slice(0,10);}",s,count=1)
+# Bundle the same licensed JSZip used by the offline recovery tests.
+lib=Path(subprocess.check_output(['node','-p',"require.resolve('jszip/dist/jszip.min.js')"],text=True).strip())
+js=lib.read_text()
+assert 'JSZip' in js and '</script' not in js
 end=s.rindex('</body>')
-s=s[:end]+'<script>\n'+scripts+'\n</script>'+s[end:]
+s=s[:end]+'<script>\n'+js+'\n</script><script>\n'+scripts+'\n</script>'+s[end:]
+assert 'wc-open' not in s and 'work-center' not in s
 Path(sys.argv[1]).write_text(s)

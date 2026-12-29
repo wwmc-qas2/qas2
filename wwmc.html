@@ -7,6 +7,29 @@
 <meta name="created-by" content="Mohammed Alharish – SCE – Senior Commissioning Engineer – QAS2 CCGT – WWMC">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>QAS2 — CORE</title>
+<!-- CORE overview.css -->
+<style>
+#plant-summary{margin:0 0 22px;padding:clamp(12px,2vw,24px);background:#f0f5f9;border:1px solid #d7e3ef;border-radius:16px;color:#16365c}
+#plant-summary[hidden]{display:none}
+.ps-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ps-top>div{margin-right:auto}
+.ps-top small{font-size:10px;font-weight:800;letter-spacing:1.6px;color:#14695d}
+.ps-top h2{margin:3px 0 0;font-size:23px;color:#16365c}
+.ps-top label,.ps-status{font-size:12px;color:#455b70}
+.ps-top input,.ps-top button{font:inherit;border:1px solid #bbcdda;border-radius:7px;padding:8px;background:white;color:#183960}
+.ps-top button{background:#183960;color:white;cursor:pointer;font-size:13px;padding:9px 16px}
+.ps-status{margin:10px 0 14px}
+.ps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px}
+#plant-summary h3{font-size:15px;margin:18px 0 9px}
+.ps-item{display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;font:inherit;border:1px solid #d6e1eb;border-radius:10px;padding:14px;background:white;color:#19385c;overflow-wrap:anywhere;min-width:0}
+.ps-item:hover,.ps-item:focus-visible{outline:2px solid #13756c}
+.ps-item span{font-size:13px;font-weight:600}
+.ps-item strong{font-size:24px;font-variant-numeric:tabular-nums}
+.ps-item small{font-size:12px;color:#536879}
+.ps-flag strong{color:#a64a10}
+@media(max-width:500px){.ps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ps-item{padding:10px}.ps-item strong{font-size:20px}}
+</style>
+<!-- END CORE overview.css -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1F3864">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/qas2-192.png">
@@ -1334,6 +1357,7 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
 
     <!-- DASHBOARD -->
     <div class="view" id="view-dashboard">
+<section hidden id="plant-summary" aria-label="Plant overview"></section>
       <div class="db-head">
         <div><div class="db-title">Punch List Dashboard</div><div class="db-sub" id="db-sub">Click any number, bar or ticket to open the matching tickets in the Register.</div></div>
         <div class="db-filters" role="group" aria-label="Dashboard filters">
@@ -1619,9 +1643,10 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
         </div>
         <div class="sm-card">
           <div class="sm-h">Backups</div>
-          <p class="sm-p"><b>Full backup</b> — one ZIP with everything: all data plus every photo and document as normal files you can open. Nothing is changed or deleted. Keep it on your computer or a drive (it includes user accounts — store it safely).</p>
-          <div class="sm-actions"><button class="btn primary" id="sm-dl" onclick="smDownload()">Download full backup (data + photos + files)</button><span id="sm-last" class="sm-muted"></span></div>
-          <p class="sm-p" style="margin-top:14px"><b>Automatic copy</b> — every night at 02:30 (Riyadh) all QAS2 data is copied inside Supabase. Copies are kept, never deleted.</p>
+<p class="sm-p">Export visible records and their referenced files. The ZIP includes user accounts. Store it securely and check the manifest before recovery.</p>
+          <div class="sm-actions"><button class="btn primary" id="sm-dl" onclick="smDownload()">Download data and files</button><span id="sm-last" class="sm-muted"></span></div>
+<p id="sm-export-state" role="status" class="sm-p"></p>
+<p class="sm-p" style="margin-top:14px">Database copies · Check the history below. Confirm scheduling, retention and recovery separately in Supabase.</p>
           <div class="sm-actions"><button class="btn" id="sm-bk-now" onclick="smBackupNow()">Copy data now</button></div>
           <div id="sm-bk" class="sm-bk"></div>
         </div>
@@ -1702,8 +1727,8 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
               <option>GT-11</option>
               <option>GT-12</option>
               <option>GT-13</option>
-              <option>ST-11</option>
-              <option>ST-12</option>
+              <option>ST-21</option>
+              <option>ST-22</option>
               <option>General / Plant</option>
               <option>Other</option>
             </select>
@@ -1752,7 +1777,8 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
           <option>Demin Water System</option>
           <option>Chemical Dosing</option>
           <option>GT-11</option><option>GT-12</option><option>GT-13</option>
-          <option>ST-11</option><option>ST-12</option>
+          <option>ST-21</option><option>ST-22</option>
+<option value="ST-11">ST-11 (legacy)</option><option value="ST-12">ST-12 (legacy)</option>
           <option>General / Plant</option><option>Other</option>
         </select>
         <select id="doc-filter-cat" onchange="debouncedFilterDocs()" style="font-size:12px;padding:7px 11px;border:1.5px solid var(--border);border-radius:6px">
@@ -2128,6 +2154,97 @@ mark.om-hl{background:#FDE68A;color:inherit;padding:0 1px;border-radius:2px}
 </div>
 </div>
 <script>
+// CORE overview.js
+// Read-only management summary. No changes to Operations' editable state.
+const plantSummary = (() => {
+  let epoch = 0, stamp = 0, owner;
+  const box = () => document.getElementById('plant-summary');
+  const E = x => escapeHtml(String(x));
+  const riyadh = () => new Date(Date.now()+10800000).toISOString().slice(0,10);
+  const metric = (title,value,note,target,flag=false) =>
+    `<button type="button" data-go="${target}" class="ps-item ${flag?'ps-flag':''}">
+      <span>${E(title)} ↗</span><strong>${E(value)}</strong><small>${E(note)}</small></button>`;
+  async function read(query) {
+    const rows = await sbFetch(query+'&limit=1000');
+    if (!Array.isArray(rows) || rows.length>=1000) throw Error('Incomplete result');
+    return rows;
+  }
+  function energy(meters,rows,day) {
+    const active=opShown(meters);
+    const value=m=>{
+      const c=m && opMDay(rows,m,day);
+      return c && c.days===1 && Number.isFinite(c.v) ? c.v : null;
+    };
+    const fmt=v=>v==null?'—':v.toLocaleString('en-US',{maximumFractionDigits:2});
+    const gen=active.filter(dpcIsGross), values=gen.map(value);
+    const count=values.filter(x=>x!=null).length;
+    const gross=count && count===gen.length?values.reduce((a,b)=>a+b,0):null;
+    const net=value(active.find(m=>m.code===DPC_NET));
+    const gas=active.find(m=>m.code==='FG-CONS');
+    const tanks=active.filter(m=>m.kind==='diesel' && m.mode==='level');
+    return metric('Gross generation',fmt(gross),'MWh · '+count+'/'+gen.length+' readings','meters')+
+      metric('Net export',fmt(net),'MWh','meters')+
+      metric('Auxiliary use',fmt(gross!=null && net!=null?gross-net:null),'MWh · gross less net','meters')+
+      metric('Fuel gas',fmt(value(gas)),gas?.unit||'Consumption','meters')+
+      tanks.map(m=>metric(m.code,fmt(dpcVal(rows,m.code,day)),(m.unit||'')+' · tank level','meters')).join('');
+  }
+  function clear(){
+    epoch++; stamp=0; owner=null;
+    const b=box(); if(b){b.hidden=true;b.replaceChildren();}
+  }
+  async function show(force=false,day=riyadh()){
+    const b=box();
+    if(!b || !isAdmin()){clear();return;}
+    if(!force && owner===currentUser && Date.now()-stamp<60000)return;
+    if(!day || day>riyadh())day=riyadh();
+    const token=++epoch;
+    owner=currentUser; stamp=Date.now(); b.hidden=false;
+    b.innerHTML=`<div class="ps-top"><div><small>QAS2 / COMMISSIONING</small><h2>Plant overview</h2></div>
+      <label>Daily readings <input aria-label="Daily readings" type="date" max="${riyadh()}" value="${E(day)}"></label>
+      <button type="button" data-go="refresh">Refresh</button></div>
+      <div role="status" class="ps-status">Loading records…</div><div class="ps-grid"></div>
+      <h3>Current follow-up</h3><div class="ps-grid"></div>`;
+    const picker=b.querySelector('input');
+    picker.onchange=()=>show(true,picker.value);
+    b.onclick=e=>{
+      const dest=e.target.closest('button')?.dataset.go;
+      if(!dest||!isAdmin())return;
+      if(dest==='refresh')return show(true,picker.value);
+      if(['om','cr','dailyreport-register'].includes(dest))return switchTab(dest);
+      if(opDirty)return switchTab('ops');
+      opPage=dest;
+      if(dest==='meters')opDate=day;
+      switchTab('ops');
+    };
+    const tasks=[
+      ['Daily readings','meters',Promise.all([
+        read('qas2_op_meters?select=code,kind,mode,unit,active&order=code.asc'),
+        read('qas2_op_meter_readings?select=meter_code,reading_date,value&reading_date=gte.'+opAdd(day,-1)+'&reading_date=lte.'+day)
+      ]).then(([m,r])=>energy(m,r,day))],
+      ['Daily reports','dailyreport-register',read('qas2_daily_reports?select=id&report_date=eq.'+day)
+        .then(r=>metric('Reports submitted',r.length,day,'dailyreport-register'))],
+      ['Events','events',read('qas2_op_events?select=equipment,kind&deleted_at=is.null&back_at=is.null')
+        .then(r=>{const out=r.filter(x=>['Trip','Forced shutdown','Planned shutdown'].includes(x.kind));
+          return metric('Return time missing',out.length,[...new Set(out.map(x=>x.equipment).filter(Boolean))].join(', ')||'Trips and shutdowns','events',out.length>0);})],
+      ['Major issues','issues',read('qas2_issues?select=status&status=neq.Resolved')
+        .then(r=>metric('Unresolved issues',r.length,'All disciplines','issues',r.length>0))],
+      ['CR register','cr',read('qas2_mr_cr_cases?select=status&status=not.in.(Closed,Removed)')
+        .then(r=>metric('Open CR cases',r.length,'Monthly register','cr'))],
+      ['O&M library','om',read('qas2_om_nodes?select=status&status=in.(A,N,M)')
+        .then(r=>metric('Manual gaps',r.length,'Missing or awaiting receipt / download','om',r.length>0))]
+    ];
+    const results=await Promise.allSettled(tasks.map(t=>t[2]));
+    if(epoch!==token||owner!==currentUser||!isAdmin())return;
+    const grids=b.querySelectorAll('.ps-grid');
+    results.forEach((result,i)=>{
+      grids[i<2?0:1].insertAdjacentHTML('beforeend',result.status==='fulfilled'?result.value:
+        metric(tasks[i][0],'—','Unavailable or incomplete',tasks[i][1],true));
+    });
+    b.querySelector('.ps-status').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Riyadh'})+' Riyadh · Recorded data only · — means no confirmed value';
+  }
+  return {show,clear};
+})();
+// END CORE overview.js
 const SB_URL='https://fbuvnbehzqheqhfqzocy.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZidXZuYmVoenFoZXFoZnF6b2N5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MTYzMTEsImV4cCI6MjA5MTQ5MjMxMX0.G_9i6zlxPOpdaYQFB8uva4CnTmH7CUQmA87P0_V4mEw';
 
@@ -2450,6 +2567,7 @@ async function doLogin(){
 
 function doLogout(){
   if(!confirm('Logout?'))return;
+  plantSummary.clear();
   currentUser=null;clearSession();DC.clear();ticketsCache=[];allReportsCache=[];
   document.getElementById('main-app').style.display='none';
   document.getElementById('login-screen').style.display='flex';
@@ -2457,6 +2575,7 @@ function doLogout(){
 }
 
 function showApp(){
+  plantSummary.clear();
   const loginScreen=document.getElementById('login-screen');
   const mainApp=document.getElementById('main-app');
   const topbarUsername=document.getElementById('topbar-username');
@@ -3547,6 +3666,7 @@ function destroyCharts(){Object.values(_charts).forEach(c=>{try{c.destroy();}cat
 
 async function renderDashboard(force=false){
   if(!document.getElementById('view-dashboard')?.classList.contains('active'))return;
+  plantSummary.show(force);
   try{
     const hasFreshCache=Array.isArray(dashboardCacheTickets) && dashboardCacheTickets.length && (Date.now()-dashboardLoadedAt)<DASHBOARD_CACHE_MS;
     const cached=!force&&Array.isArray(ticketsCache)&&ticketsCache.length?ticketsCache:null;
@@ -5109,6 +5229,7 @@ function showUploadDoc(){
   document.getElementById('doc-upload-form').style.display='block';
   document.getElementById('doc-title').value='';
   document.getElementById('doc-no').value='';
+    document.querySelectorAll('#doc-system [data-legacy]').forEach(el=>el.remove());
   document.getElementById('doc-system').value='';
   document.getElementById('doc-category').value='';
   document.getElementById('doc-rev').value='';
@@ -5398,7 +5519,13 @@ async function editDoc(id){
     document.getElementById('doc-upload-form').style.display='block';
     document.getElementById('doc-title').value=d.title||'';
     document.getElementById('doc-no').value=d.doc_no||'';
-    document.getElementById('doc-system').value=d.system_name||'';
+    const systemPicker=document.getElementById('doc-system');
+    systemPicker.querySelectorAll('[data-legacy]').forEach(el=>el.remove());
+    if(['ST-11','ST-12'].includes(d.system_name)){
+      const legacy=new Option(d.system_name+' (legacy)',d.system_name);
+      legacy.dataset.legacy='true';systemPicker.add(legacy);
+    }
+    systemPicker.value=d.system_name||'';
     document.getElementById('doc-category').value=d.category||'';
     document.getElementById('doc-rev').value=d.revision||'';
     document.getElementById('doc-file').value='';
@@ -6627,6 +6754,7 @@ svg.sp{display:block;width:100%;height:22px;margin-top:3px}
 @media print{.pm-panel{break-inside:avoid}.tpl-plantmap .paper{background:#fff}.pm-map svg{width:88%;margin:0 auto}.tpl-plantmap .lhdr{padding:12px 16px 12px}.lh-row img{height:42px}.lh-row{padding-bottom:9px}.lh-tt{margin:10px 0 8px}.lh-tt h1{font-size:26px}.pm-gauge svg{max-width:160px}.pm-kk b{font-size:19px}}`;
 
 
+// CORE storage.js
 // ═════════ ADMIN: STORAGE MOVE + BACKUPS ═════════
 const QAS2_TABLES=['qas2_tickets','qas2_photos','qas2_ticket_updates','qas2_daily_reports','qas2_documents','qas2_users','qas2_counters','qas2_approvals','qas2_om_nodes','qas2_om_fields','qas2_om_history','qas2_om_files'];
 let smStop=false,smRunning=false;
@@ -6668,7 +6796,7 @@ async function smUpload(dataUrl,folder,fileName){
 async function smRun(){
   if(smRunning)return;
   let last='';try{last=localStorage.getItem('qas2_last_full_backup')||'';}catch(e){}
-  if(last!==drToday()&&!confirm('Recommended first: download a full backup (button below) so you have a copy of every file.\n\nContinue without a backup from today?'))return;
+  if(last!==drToday()&&!confirm('Recommended first: download a data export (button below) and check its manifest.\n\nContinue without a backup from today?'))return;
   if(!confirm('Move all documents and photos from the database to Storage?\n\nNothing is deleted: each file is copied to Storage and checked first; only then the database keeps a link to it. You can stop at any time and continue later.'))return;
   smRunning=true;smStop=false;sbStorageBroken=false;
   smEl('sm-run').disabled=true;smEl('sm-stop').disabled=false;
@@ -6725,86 +6853,128 @@ async function smBackupNow(){
   catch(e){showToast('Backup failed: '+e.message,'error');}
   finally{b.disabled=false;b.textContent='Copy data now';}
 }
-// every qas2_ table the database exposes (so new tables are never missed), plus the known list
-async function smAllTables(){
-  const set=new Set(QAS2_TABLES);
-  try{const r=await fetch(SB_URL+'/rest/v1/',{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,Accept:'application/openapi+json'}});
-    if(r.ok){const j=await r.json();Object.keys(j.definitions||{}).concat(Object.keys(j.paths||{}).map(x=>x.replace(/^\//,''))).forEach(n=>{if(/^qas2_[a-z0-9_]+$/.test(n))set.add(n);});}}catch(e){}
-  return [...set];
-}
 async function smLoadZip(){
   if(window.JSZip)return window.JSZip;
   await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=res;s.onerror=()=>rej(new Error('Could not load the ZIP tool — check the internet connection'));document.head.appendChild(s);});
   return window.JSZip;
 }
-// Full backup: every table + every photo and document (from the database or from Storage) in one ZIP
+// Database export plus the objects referenced by those rows. Never write to the database.
 async function smDownload(){
-  const b=smEl('sm-dl');if(b.disabled)return;b.disabled=true;
-  const say=t=>{b.textContent=t;};
-  const log=[];let nFiles=0,nMissing=0,bytes=0;
+  const button=smEl('sm-dl');
+  if(button.disabled || !isAdmin())return;
+  button.disabled=true;
+  const problems=[], tables={}, objects=[], seen=new Set();
+  const state=smEl('sm-export-state');
+  const say=text=>{button.textContent=text;state.textContent=text;};
   try{
-    const JSZip=await smLoadZip();const zip=new JSZip();
-    const ext=(v,def)=>{const m=String(v).match(/^data:([^;,]+)/);const t=m?m[1]:'';return sbExtFor(t,def);};
-    // put one file in the zip; returns the path inside the zip (or null if it could not be read)
-    const addFile=async(v,path)=>{
+    const ZIP=await smLoadZip(), zip=new ZIP();
+    const names=new Set([...QAS2_TABLES,...[
+      'audit_log','op_settings','op_meters','op_meter_readings','op_events','op_hours',
+      'op_changeovers','op_cogroups','issues','issue_updates','mr_equipment','mr_ops_daily',
+      'mr_staff','mr_monthly','mr_annex','mr_annex_files','mr_cr_cases'
+    ].map(n=>'qas2_'+n)]);
+    const schema={};
+    const headers={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};
+    try{
+      const response=await fetch(SB_URL+'/rest/v1/',{headers:{...headers,Accept:'application/openapi+json'}});
+      if(!response.ok)throw Error();
+      const spec=await response.json();
+      Object.assign(schema,spec.definitions||{});
+      const extra=[...Object.keys(schema),...Object.keys(spec.paths||{}).map(p=>p.replace(/^\//,''))]
+        .filter(n=>/^qas2_[a-z0-9_]+$/.test(n));
+      if(!extra.length)throw Error();
+      extra.forEach(n=>names.add(n));
+    }catch{problems.push('Table discovery unavailable. Only known tables requested.');}
+    const checksum=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+    async function save(ref,source){
+      if(seen.has(ref))return;
+      seen.add(ref);
       try{
-        if(isDataUrl(v)){const i=v.indexOf(',');const b64=v.slice(i+1);zip.file(path,b64,{base64:true,compression:'STORE'});bytes+=b64.length*0.75;}
-        else if(isSbRef(v)){const url=await sbFileUrl(v);if(!url)throw new Error('no link');const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);const blob=await r.blob();zip.file(path,blob,{compression:'STORE'});bytes+=blob.size;}
-        else return null;
-        nFiles++;return path;
-      }catch(e){nMissing++;log.push('Could not read '+path+': '+e.message);return null;}
-    };
-    const pageAll=async(tb,select,size)=>{const rows=[];let ord='&order=id.asc';for(let off=0;;off+=size){let part;try{part=await sbFetch(`${tb}?select=${select}${ord}&limit=${size}&offset=${off}`)||[];}catch(e){if(ord&&off===0){ord='';off-=size;continue;}throw e;}rows.push(...part);if(part.length<size)break;}return rows;};
-    const data={};
-    // plain tables
-    const allTables=await smAllTables();
-    for(const tb of allTables.filter(x=>!['qas2_documents','qas2_photos','qas2_daily_reports'].includes(x))){
-      say('Backing up '+tb.replace('qas2_','')+'…');
-      try{data[tb]=await pageAll(tb,'*',1000);}catch(e){data[tb]={error:e.message};}
+        const url=await sbFileUrl(ref);
+        if(!url)throw Error();
+        const response=await fetch(url);
+        if(!response.ok)throw Error();
+        const bytes=await response.arrayBuffer();
+        const name='files/'+String(objects.length+1).padStart(6,'0')+'_'+sbSafeName(ref.split('/').pop());
+        const sha256=await checksum(bytes);
+        zip.file(name,bytes);
+        objects.push({ref,name,source,bytes:bytes.byteLength,sha256});
+      }catch{problems.push('Attachment unavailable at '+source);}
     }
-    // documents — list first, then each file
-    say('Backing up documents…');
-    try{const docs=await pageAll('qas2_documents',DOC_LIST_FIELDS,1000);
-      for(let i=0;i<docs.length;i++){const d=docs[i];say(`Documents ${i+1}/${docs.length}…`);
-        const r=(await sbFetch(`qas2_documents?id=eq.${d.id}&select=file_data`)||[])[0]||{};const v=r.file_data;
-        d.file_data=isSbRef(v)?v:'';d.backup_file=await addFile(v,`files/documents/${d.id}_${sbSafeName(d.file_name||('document.'+ext(v,'pdf')))}`);}
-      data.qas2_documents=docs;}catch(e){data.qas2_documents={error:e.message};}
-    // ticket photos
-    try{const ticketNo=new Map((Array.isArray(data.qas2_tickets)?data.qas2_tickets:[]).map(t=>[String(t.id),t.no]));const out=[];
-      for(let off=0;;off+=20){const part=await sbFetch(`qas2_photos?select=*&order=id.asc&limit=20&offset=${off}`)||[];
-        for(const ph of part){say(`Ticket photos ${out.length+1}…`);const v=ph.photo_data;
-          ph.backup_file=await addFile(v,`files/ticket_photos/${sbSafeName(ticketNo.get(String(ph.ticket_id))||('ticket_'+ph.ticket_id))}/${ph.id}.${ext(v,'jpg')}`);
-          ph.photo_data=isSbRef(v)?v:'';out.push(ph);}
-        if(part.length<20)break;}
-      data.qas2_photos=out;}catch(e){data.qas2_photos={error:e.message};}
-    // daily reports (+ their photos)
-    try{const out=[];
-      for(let off=0;;off+=10){const part=await sbFetch(`qas2_daily_reports?select=*&order=id.asc&limit=10&offset=${off}`)||[];
-        for(const r of part){say(`Daily reports ${out.length+1}…`);const list=Array.isArray(r.photos)?r.photos:[];r.backup_files=[];
-          for(let k=0;k<list.length;k++){r.backup_files.push(await addFile(list[k],`files/report_photos/${sbSafeName(r.report_no||('report_'+r.id))}/${k+1}.${ext(list[k],'jpg')}`));}
-          r.photos=list.map(v=>isSbRef(v)?v:'');out.push(r);}
-        if(part.length<10)break;}
-      data.qas2_daily_reports=out;}catch(e){data.qas2_daily_reports={error:e.message};}
-    for(const [tb,rows] of Object.entries(data))zip.file(`data/${tb}.json`,JSON.stringify(rows,null,1),{compression:'DEFLATE'});
-    const stamp=new Date().toISOString();
-    zip.file('README.txt',[`QAS2 full backup — ${stamp}`,'',
-      'data/      one JSON file per table (all rows, all columns)',
-      'files/     every document and photo as a normal file you can open',
-      '           documents/<id>_<name>   ticket_photos/<ticket no>/   report_photos/<report no>/',
-      '',`Tables: ${Object.keys(data).length}   Files: ${nFiles}   Could not read: ${nMissing}`,
-      'In the JSON, "backup_file" / "backup_files" give the path of each file inside this ZIP.',
-      'User accounts are included — keep this file somewhere safe.',...(log.length?['','Problems:',...log]:[])].join('\r\n'));
-    say('Packing the ZIP…');
-    const blob=await zip.generateAsync({type:'blob',compression:'STORE'},m=>say('Packing… '+Math.round(m.percent)+'%'));
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='QAS2_Full_Backup_'+drToday()+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),120000);
-    try{localStorage.setItem('qas2_last_full_backup',drToday());}catch(e){}
-    {const el=smEl('sm-last');if(el)el.textContent='Last full backup from this computer: '+drToday();}
-    smLog(`Full backup downloaded: ${nFiles} files, ${(blob.size/1048576).toFixed(1)} MB`+(nMissing?` — ${nMissing} file(s) could not be read`:''),nMissing?'bad':'ok');
-    showToast('Full backup downloaded ✓');
-  }catch(e){showToast('Backup failed: '+e.message,'error');smLog('Backup failed: '+e.message,'bad');}
-  finally{b.disabled=false;b.textContent='⬇ Download full backup (data + photos + files)';}
+    async function visit(value,source){
+      if(isSbRef(value))return save(value,source);
+      if(value && typeof value==='object'){
+        for(const [k,v] of Object.entries(value))await visit(v,source+'.'+k);
+      }
+    }
+    for(const table of names){
+      const rows=[];
+      let total=null;
+      try{
+        const props=schema[table]?.properties||{};
+        const keys=Object.keys(props).filter(k=>/primary key/i.test(props[k].description||''));
+        const order=keys.length?keys.join(','):props.id?'id':'';
+        do{
+          say(table+' · '+rows.length+' rows');
+          const path=table+'?select=*&limit=50&offset='+rows.length+(order?'&order='+encodeURIComponent(order):'');
+          const r=await fetch(SB_URL+'/rest/v1/'+path,{headers:{...headers,Prefer:'count=exact'}});
+          if(!r.ok)throw Error('HTTP '+r.status);
+          const part=await r.json(), count=r.headers.get('content-range')?.split('/').pop();
+          if(!Array.isArray(part)||!/^\d+$/.test(count))throw Error('Row count unavailable');
+          if(total!==null && +count!==total)throw Error('Row count changed');
+          total=+count;
+          if(!part.length && rows.length<total)throw Error('Short read');
+          rows.push(...part);
+        }while(rows.length<total);
+        if(rows.length!==total)throw Error('Row count mismatch');
+        if(!order && total>50)problems.push(table+': verify ordering across pages');
+        const bytes=new TextEncoder().encode(JSON.stringify(rows));
+        tables[table]={rows:total,sha256:await checksum(bytes)};
+        zip.file('data/'+table+'.json',bytes,{compression:'DEFLATE'});
+        for(const [i,row] of rows.entries()){
+          const source=table+'['+i+']';
+          await visit(row,source);
+          if(table==='qas2_om_files' && row.kind==='file'){
+            if(row.storage_path)await save(SB_REF+OM_BUCKET+'/'+row.storage_path,source);
+            else problems.push(source+': no storage path');
+          }
+          if((table==='qas2_documents'&&!row.file_data)||(table==='qas2_photos'&&!row.photo_data))
+            problems.push(source+': no file data');
+        }
+      }catch(e){problems.push(table+': '+String(e.message).slice(0,100));}
+    }
+    if(!Object.keys(tables).length)throw Error('No tables could be exported');
+    const partial=problems.length>0, date=drToday();
+    const manifest={created:new Date().toISOString(),build:APP_BUILD,status:partial?'partial':'exported',
+      requested:[...names],tables,objects,problems};
+    zip.file('manifest.json',JSON.stringify(manifest,null,2));
+    zip.file('README.txt',[
+      'Sensitive CORE export. Keep private. Check manifest.json before use.',
+      'Raw JSON includes embedded data URLs. Match storage refs to files via manifest.objects.',
+      'Only visible rows and referenced files are included. External links, unreferenced objects,',
+      'database schema, policies, secrets and server configuration are outside this export.',
+      'This is a live export, not a transactional snapshot. Restore only in an isolated test database.',
+      ...problems].join('\n'));
+    say('Preparing ZIP…');
+    const blob=await zip.generateAsync({type:'blob'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='QAS2_'+(partial?'PARTIAL':'Export')+'_'+date+'.zip';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),120000);
+    if(!partial){
+      try{localStorage.setItem('qas2_last_full_backup',date);}catch{}
+      smEl('sm-last').textContent='Last export without reported errors: '+date;
+    }
+    const msg=(partial?'Partial export · '+problems.length+' warnings. Check manifest.json. ':'ZIP prepared. ')+
+      Object.keys(tables).length+'/'+names.size+' tables · '+objects.length+' storage files';
+    state.textContent=msg;smLog(msg,partial?'bad':'ok');showToast(msg,partial?'error':'success');
+  }catch(e){
+    state.textContent='Export failed: '+e.message;smLog(state.textContent,'bad');showToast(state.textContent,'error');
+  }finally{button.disabled=false;button.textContent='Download data and files';}
 }
-function smInit(){if(!smEl('sm-panel'))return;smStatus();smBackups();let l='';try{l=localStorage.getItem('qas2_last_full_backup')||'';}catch(e){}const el=smEl('sm-last');if(el)el.textContent=l?'Last full backup from this computer: '+l:'No full backup downloaded from this computer yet';}
+function smInit(){if(!smEl('sm-panel'))return;smStatus();smBackups();let l='';try{l=localStorage.getItem('qas2_last_full_backup')||'';}catch(e){}const el=smEl('sm-last');if(el)el.textContent=l?'Last recorded export on this computer: '+l:'No export recorded from this computer yet';}
+// END CORE storage.js
 
 
 
@@ -7023,7 +7193,7 @@ async function opTodayMore(t){
     if(el){const ok=mine.length>0;el.className='op-step'+(ok?' ok':'');el.querySelector('.op-sn').textContent=ok?'✓':'4';el.querySelector('small').textContent=ok?`Submitted${mine[0].report_no?' · '+mine[0].report_no:''} — ${(rs||[]).length} report${(rs||[]).length===1?'':'s'} today from the team`:`Not submitted yet · ${(rs||[]).length} report${(rs||[]).length===1?'':'s'} from the team today`;el.querySelector('.op-pb i').style.width=ok?'100%':'0%';const b=el.querySelector('button');b.textContent=ok?'View':'Write';b.className='btn sm'+(ok?'':' primary');if(ok)el.onclick=()=>switchTab('dailyreport-register');}}catch(e){}
   const box=opEl('op-today-att');if(!box||isViewer())return;const rows=[];
   if(isAdmin()){let lb='';try{lb=localStorage.getItem('qas2_last_full_backup')||'';}catch(e){}const age=lb?opDays(lb,t):null;
-    if(age==null||age>=7)rows.push(`<div class="op-todo" onclick="navPick('users','sm-panel')"><b>Full backup — ${age==null?'none from this computer yet':'last one '+age+' days ago'}</b><span>Download a copy of all data, photos and files every week — nothing is changed</span><i>→</i></div>`);}
+    if(age==null||age>=7)rows.push(`<div class="op-todo" onclick="navPick('users','sm-panel')"><b>Data export — ${age==null?'none from this computer yet':'last one '+age+' days ago'}</b><span>Download a copy of all data, photos and files every week — nothing is changed</span><i>→</i></div>`);}
   try{const tk=await fetchAllTickets();const op=(tk||[]).filter(x=>x.status==='OPEN');const a=op.filter(x=>x.priority==='A');
     if(op.length)rows.push(`<div class="op-todo ${a.length?'':'ok'}" onclick="switchTab('register')"><b>Punch list — ${op.length} open</b><span>${a.length?`<b class="pri-A">${a.length} category A</b> · `:''}tap to open the register</span><i>→</i></div>`);}catch(e){}
   if(isSupervisor()){try{const cr=(await sbFetch('qas2_mr_cr_cases?select=cr_no,status&status=neq.Closed'))||[];const n=cr.filter(c=>c.status!=='Removed').length;
@@ -8902,7 +9072,7 @@ async function opMeterSave(code,btn){
   btn.disabled=false;
 }
 // ═════════ NEW VERSION NOTICE — tells the user when the site was updated, so an old copy is not used ═════════
-const APP_BUILD='20261224-1335';
+const APP_BUILD='20261229-0710';
 async function appCheckUpdate(){try{if(location.protocol==='file:')return;const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);
   if(m&&m[1]!==APP_BUILD&&!document.getElementById('app-upd')){const d=document.createElement('div');d.id='app-upd';d.innerHTML='<span>🔄 A new version of the site is available.</span><button type="button" onclick="location.reload()">Reload now</button>';document.body.appendChild(d);}}catch(e){}}
 setTimeout(appCheckUpdate,4000);setInterval(appCheckUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)appCheckUpdate();});

@@ -99,7 +99,7 @@ const CoreDesk=(()=>{
  function prefs(){
    const p=get('prefs',{})
    return '<h3>My dashboard tiles</h3>'+grid(D.types().map(t=>'<label><input type="checkbox" value="'+t+'" '+((p.hide||[]).includes(t)?'':'checked')+'> '+D.names[t]+'</label>').join(''))+
-     band(opts('start',p.start||'',{'':'Last page',...Object.fromEntries(Object.entries(N.routes()).filter(([k])=>['dashboard','register','docs','om','o.today','o.meters','dailyreport-register','cr'].includes(k)).map(([k,v])=>[k,v.n]))},'Start page')+opts('zoom',p.zoom??1,Object.fromEntries(UX_ZOOMS.map((x,i)=>[i,Math.round(x*100)+'%'])),'Text size')+opts('density',p.dense?'1':'0',{0:'Comfortable',1:'Compact'},'Spacing')+B('prefs','Save preferences','hot'))
+     band(opts('start',p.start||'',{'':'Last page',mine:'My dashboard',...Object.fromEntries(Object.entries(N.routes()).filter(([k])=>['dashboard','register','docs','om','o.today','o.meters','dailyreport-register','cr'].includes(k)).map(([k,v])=>[k,v.n]))},'Start page')+opts('zoom',p.zoom??1,Object.fromEntries(UX_ZOOMS.map((x,i)=>[i,Math.round(x*100)+'%'])),'Text size')+opts('density',p.dense?'1':'0',{0:'Comfortable',1:'Compact'},'Spacing')+B('prefs','Save preferences','hot'))
  }
  function guide(){
    const k=N.key(),r=N.routes()[k]
@@ -258,7 +258,7 @@ const CoreDesk=(()=>{
    if(user!==L.session){
      reset()
      const dest=get('prefs',{}).start
-     if(dest)setTimeout(()=>{if(ready()&&N.routes()[dest])N.go(dest)},300)
+     if(dest)setTimeout(()=>{if(!ready())return;if(dest==='mine')show('home');else if(N.routes()[dest])N.go(dest)},300)
    }
  }
  window.addEventListener('core-sync',start)

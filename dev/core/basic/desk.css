@@ -64,3 +64,6 @@ body.core-print #core-paper :is(td,th){border:1px solid #a6bdc8;padding:6px;over
 body.core-print #core-paper th{background:#11364c;color:white;print-color-adjust:exact}
 body.core-print #core-paper tr:nth-child(even){background:#edf5f7;print-color-adjust:exact}
 }
+.cd-overflow{max-width:100%;overflow:auto}
+#cd-recover:not(:empty){padding:10px;background:#e3f5f3;border:1px solid #cfe7e5;border-radius:9px;font-size:13px}
+@media(max-width:650px){.view .mr-tw,.view .dl-wrap,.view .cd-overflow{overscroll-behavior-inline:contain;max-width:100%}}

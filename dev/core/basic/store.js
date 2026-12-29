@@ -19,8 +19,8 @@ const CoreLocal=(()=>{
  seeds.qas2_op_changeovers=[{id:1,grp:'QA',done_date:R.add(y,-7),done_at:R.add(y,-7)+'T08:00:00+03:00',new_duty:['GT11']}]
  seeds.qas2_tickets.push({...seeds.qas2_tickets[0],id:102,unit:'GT12',area:'Turbine hall',no:'TEST-002',system_name:'GT12',description:'Training example · target date pending',kks:'GT12',deadline:null})
  const issue=seeds.qas2_op_settings[0].value[0]
- issue.due=y
- seeds.qas2_op_settings.push({key:'crm:demo',value:{...crmNewDoc('Q2'),...issue,f:{...crmNewDoc('Q2').f,subject:issue.subject,due:y},log:[{at:y+'T09:00:00+03:00',what:'Submitted to EPC',by:'Training'}]}})
+ issue.due=y;issue.system='GT11';issue.kks='00PGC01AP001'
+ seeds.qas2_op_settings.push({key:'crm:demo',value:{...crmNewDoc('Q2'),...issue,f:{...crmNewDoc('Q2').f,subject:issue.subject,due:y,kks:issue.kks,system:issue.system},log:[{at:y+'T09:00:00+03:00',what:'Submitted to EPC',by:'Training'}]}})
  const select=(rows,q)=>{
    let a=rows.slice()
    for(const [k,f] of q){

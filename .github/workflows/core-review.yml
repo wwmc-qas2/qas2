@@ -1,0 +1,19 @@
+name: CORE isolated browser checks
+on:
+  push:
+    branches: [codex/core-work]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 dev/core/build.py --check
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/ui"
+          "$RUNNER_TEMP/ui/bin/pip" install -q playwright==1.56.0
+          "$RUNNER_TEMP/ui/bin/python" dev/core/browser_test.py

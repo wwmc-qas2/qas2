@@ -163,4 +163,89 @@ def run(browser,fixture):
         p.fill('#fast-query','UnitData')
         p.locator('#fast-core output').filter(has_text='of 100000').wait_for()
         assert p.locator('#fast-core article').count()==20
+    @exercise
+    def section_walkthrough(ctx,login):
+        p=login()
+        routes=p.evaluate(r"""async()=>{
+          const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+          const result=[],skip=new Set(['users','activity','backups'])
+          const delay=ms=>new Promise(r=>setTimeout(r,ms))
+          for(const section of all('#qn .hs-nav button').map(b=>b.dataset.q)){
+            await CoreNav.go(section)
+            const keys=all('#section-hub .hs-list button').map(b=>b.dataset.q)
+            for(const k of keys){
+              if(skip.has(k))continue
+              try{
+                await CoreNav.go(section)
+                const b=all('#section-hub .hs-list button').find(x=>x.dataset.q===k)
+                if(!b||b.disabled||!b.offsetHeight)throw Error('card unavailable')
+                b.click()
+                await delay(260)
+                const modal=q('dialog[open],#sn-bg.show,#pli-bg.show'),target=modal||q('.view.active')
+                if(!target?.offsetHeight||!target.innerText.trim())throw Error('empty destination')
+                if(!modal&&!q('#section-hub').hidden)throw Error('card did not open')
+                if(k.startsWith('o.')&&opPage!==k.slice(2))throw Error('unexpected operation')
+                if(k.startsWith('m.')&&CoreNav.key()!==k)throw Error('monthly: '+CoreNav.key())
+                if(k.startsWith('l.')&&CorePages.category!==k.slice(2))throw Error('library: '+CorePages.category)
+                const controls=[...target.querySelectorAll('button,summary,input,select,textarea,a[href]')].filter(x=>!x.closest('[id*=handover],#ho-bg,#view-users')&&x.getClientRects().length)
+                const last=controls.filter(x=>!x.disabled).at(-1)
+                if(last)last.scrollIntoView({block:'center'})
+                const missing=[]
+                for(const x of controls)for(const a of ['oninput','onchange','onclick']){
+                  const fn=(x.getAttribute(a)||'').trim().match(/^(?:return )?([\w$]+)\(/)?.[1]
+                  if(fn&&!['if','for','switch'].includes(fn)&&typeof window[fn]!=='function')missing.push(fn)
+                }
+                result.push([k,controls.length,controls.filter(x=>x.disabled).length,missing])
+              }catch(err){result.push([k,0,0,[err.message]])}
+              finally{for(const d of all('dialog[open]'))d.close();snClose();pliClose()}
+            }
+          }
+          return result
+        }""")
+        print('SHIFT sweep',len(routes),'cards',sum(a[1] for a in routes),'visible controls',sum(a[2] for a in routes),'disabled instances',flush=True)
+        bad=[r for r in routes if r[3]]
+        assert not bad,bad
+        assert len(routes)==len(set(x[0] for x in routes))>=60
+    @exercise
+    def twelve_hour_session(ctx,login):
+        ctx.clock.install()
+        p=login('demo03')
+        start=p.evaluate('Date.now()')
+        for i in range(15):
+            old=p.evaluate('coreUntil')
+            ctx.clock.fast_forward(48*60*1000+50)
+            p.wait_for_timeout(65)
+            assert p.evaluate('old=>coreUntil>old&&currentUser?.username==="demo03"',old),i
+        assert p.evaluate('Date.now()')-start>=43200000
+        p.evaluate("testAccess=''")
+        ctx.clock.fast_forward(49*60*1000)
+        p.wait_for_selector('#login-user')
+        assert p.is_hidden('#main-app')
+    @exercise
+    def attachment_limits(ctx,login):
+        p=login()
+        p.evaluate("CoreNav.go('docs')")
+        p.click('#doc-upload-btn')
+        result=p.evaluate("""async()=>{
+           const data=new Uint8Array(8*1024*1024)
+           for(let i=0;i<data.length;i+=16381)data[i]=(i%255)+1
+           const f=document.querySelector('#doc-file'),d=new DataTransfer()
+           d.items.add(new File([data],'test.bin',{type:'application/octet-stream'}))
+           f.files=d.files;await handleDocFile(f)
+           const raw=atob(pendingDocFileData.split(',')[1])
+           return pendingDocFileReady&&raw.length===data.length&&data.every((v,i)=>raw.charCodeAt(i)===v)
+        }""")
+        assert result
+        p.evaluate('cancelDocForm()')
+    @exercise
+    def changeover(ctx,login):
+        p=login('demo02')
+        p.evaluate("CoreNav.go('o.co')")
+        p.wait_for_selector('.p-month')
+        p.evaluate("opCOOpen('QA')")
+        p.wait_for_selector('#op-co-rem')
+        p.fill('#op-co-rem','Training changeover')
+        p.evaluate("opCOSave(document.createElement('button'))")
+        assert p.evaluate("CoreLocal.rows.qas2_op_changeovers.some(x=>x.remarks==='Training changeover')"),p.inner_text('#toast')
+        assert p.evaluate("opDue(opGroups.find(g=>g.grp==='QA'),CoreRules.day()).due>CoreRules.day()")
     if results:raise AssertionError(results)

@@ -11,7 +11,8 @@
  let weekly=false,offset=0,equip='',category='All',system='',unit='',week=0,month='',mode='grid',query='',session='',timer
  const docs=()=>L.rows.qas2_documents.filter(x=>!x.deleted_at)
  const daily=()=>L.rows.qas2_daily_reports.filter(x=>!x.deleted_at)
- function library(k){category=k;equip=system=query='';render();N.sync()}
+ let filePage=0,viewKey=''
+ function library(k){filePage=0;category=k;equip=system=query='';render();N.sync()}
  function files(){
    const all=docs(),fav=get('Starred'),recent=get('Recent'),latest=new Map()
    for(const d of all){
@@ -29,11 +30,17 @@
      return category==='Drawings'?/drawing|p&?id\b|\.dwg/i.test(name):category==='SOP'?/\bSOP\b|standard operating procedure/i.test(name):category==='WI'?/\bWI\b|work instruction/i.test(name):false
    })
    if(category==='Recent')list.sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id))
+   const key=JSON.stringify([session,query,system,equip,category,mode])
+   if(key!==viewKey){filePage=0;viewKey=key}
+   const size=24,pages=Math.ceil(list.length/size)
+   filePage=Math.max(0,Math.min(filePage,pages-1))
+   const visible=list.slice(filePage*size,(filePage+1)*size)
+   const controls=mode==='grid'&&pages>1?row((filePage?B('files:-1','Previous files'):'')+'Page '+(filePage+1)+' of '+pages+(filePage+1<pages?B('files:1','Next files'):'')):''
    const info=x=>'<b>'+E(x.title)+'</b><small>'+E([x.doc_no,x.system_name,x.revision].filter(Boolean).join(' · '))+'</small>'
    const actions=x=>B('file:'+x.id,'Preview')+(canEditDocs()?B('docedit:'+x.id,'Edit metadata'):'')+(x.system_name?B('equipment:'+x.system_name,'Related records'):'')+B('star:'+x.id,fav.includes(x.id)?'★ Saved':'☆ Save')
    return '<h3>Library / '+E(category)+'</h3>'+row([...new Set(categories)].map(k=>B('cat:'+k,k)).join(''))+
    row('<input aria-label="Find file" id="q-dsearch" placeholder="Title, number or KKS" value="'+E(query)+'">'+select('q-system',all.map(x=>x.system_name),system,'All systems')+select('q-equip',all.map(x=>x.kks),equip,'All equipment')+B('layout',mode==='grid'?'Table':'Cards')+list.length+' files')+
-   (mode==='grid'?cards(list,x=>info(x)+row(actions(x))):'<div class="qscroll"><table><thead><tr><th>File</th><th>Actions</th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+info(x)+'</td><td>'+actions(x)+'</td></tr>').join('')+'</tbody></table></div>')
+   controls+(mode==='grid'?cards(visible,x=>info(x)+row(actions(x))):'<div class="qscroll"><table><thead><tr><th>File</th><th>Actions</th></tr></thead><tbody>'+list.map(x=>'<tr><td>'+info(x)+'</td><td>'+actions(x)+'</td></tr>').join('')+'</tbody></table></div>')
  }
  function ops(){
    const d=R.day(),groups=opGroups.map(g=>({...g,...opDue(g,d)})).filter(g=>g.due)
@@ -145,6 +152,7 @@
    }
    if(a==='docedit'&&canEditDocs())return CoreDesk.edit('documents',k)
    if(a==='reportedit'&&isSupervisor())return CoreDesk.edit('daily_reports',k)
+   if(a==='files'){filePage+=Number(k);return render()}
    if(a==='layout')mode=mode==='grid'?'table':'grid'
    if(a==='cat')return library(k)
    if(['file','star'].includes(a)){

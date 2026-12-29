@@ -96,15 +96,15 @@
  },true)
  window.addEventListener('keydown',e=>{
    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!excluded()&&!$('dialog[open],.modal-bg.show')){
-     e.preventDefault();open()
+     e.preventDefault();e.stopPropagation();open()
    }
- })
+ },true)
  const quick=el('div','fast-tools no-print')
  quick.id='fast-actions'
  by('qp').after(quick)
  let context=''
  function shortcuts(){
-   if(!ready()){if(box.open)box.close();index=source=owner=flags=null;context='';quick.replaceChildren();return}
+   if(!ready()){for(const d of drafts.values()){d.controller.abort();d.area.remove()}drafts.clear();if(box.open)box.close();index=source=owner=flags=null;context='';quick.replaceChildren();return}
    const k=N.key(),routes=N.routes()
    quick.hidden=excluded()||!routes[k]
    if(quick.hidden||context===prefix()+k)return
@@ -147,7 +147,9 @@
    if(!nodes.length)return
    const key=prefix()+'draft.'+type+'.'+(id||'new')
    const area=el('aside','fast-draft no-print')
-   const state={key,host,area,nodes,dirty:false,failed:false}
+   drafts.get(type)?.controller.abort()
+   const controller=new AbortController()
+   const state={key,host,area,nodes,controller,dirty:false,failed:false}
    drafts.set(type,state)
    const previous=read(key)
    area.innerHTML='<output role="status"></output>'+button('recover','Recover draft')+button('discard','Discard saved copy')
@@ -155,10 +157,10 @@
    area.hidden=!previous
    if(previous)msg.textContent='Local draft · '+new Date(previous.at).toLocaleString('en-GB')+' · Attachments excluded'
    host.prepend(area)
-   const capture=()=>{
+   const capture=event=>{
      if(!ready()||!key.startsWith(prefix())||!area.isConnected||state.restoring)return
      const data=type==='readings'?read(key)?.data||{}:{}
-     for(const x of nodes)if(x.isConnected)data[fieldKey(x)]=storedValue(x)
+     for(const x of (type==='readings'&&event?[event.target]:nodes))if(x.isConnected)data[fieldKey(x)]=storedValue(x)
      state.dirty=true
      state.failed=!write(key,{at:Date.now(),data})
      area.hidden=false;restore.hidden=true;discard.hidden=state.failed
@@ -184,8 +186,8 @@
      capture()
    }
    for(const x of nodes){
-     x.addEventListener('input',capture)
-     if(x.tagName==='SELECT'||x.type==='checkbox')x.addEventListener('change',capture)
+     x.addEventListener('input',capture,{signal:controller.signal})
+     if(x.tagName==='SELECT'||x.type==='checkbox')x.addEventListener('change',capture,{signal:controller.signal})
    }
  }
  for(const [type,s] of Object.entries(specs)){
@@ -228,6 +230,7 @@
      if(excluded())return save.apply(this,args)
      const id=type==='doc'?window.editingDocId:type&&type!=='readings'?args[0]:null
      const matches=type==='readings'?[]:similar(table,id)
+     if(matches.length&&type==='doc'&&!id){showToast('This document number and revision are already registered. Check Revision report before uploading.','error');return}
      if(matches.length&&!confirm('Possible duplicate · '+matches.slice(0,3).map(v=>v.label).join(', ')+'\nContinue with this save?'))return
      const old=L.rows['qas2_'+table],state=drafts.get(type),snapshot=state&&localStorage.getItem(state.key)
      const result=await save.apply(this,args)
@@ -247,6 +250,17 @@
        e.preventDefault();e.returnValue='';return
      }
    }
+ })
+ // Similar requests are suggestions only. Do not interrupt CR autosave or decisions.
+ document.addEventListener('change',e=>{
+   if(excluded()||e.target.id!=='crm-subject'||!crmDoc)return
+   by('fast-related-cr')?.remove()
+   const hits=D.list('cr').filter(v=>v.x.k!==crmDoc.k&&same(v.x.subject,e.target.value))
+   if(!hits.length)return
+   const hint=el('aside','fast-draft no-print')
+   hint.id='fast-related-cr';hint.setAttribute('role','status')
+   hint.textContent='Similar subject · '+hits.slice(0,4).map(v=>v.label).join(', ')+'. Check these references before submitting.'
+   e.target.after(hint)
  })
  // Keep the original file input, its validation, compression and upload handlers.
  function media(root){
@@ -278,6 +292,8 @@
    if(!toast||excluded())return notify.apply(this,arguments)
    toast.setAttribute('role',type==='error'?'alert':'status')
    toast.dataset.kind=type||'info'
+   if(type==='error'&&/quota|storage full/i.test(message))message='Device storage is full. Keep this page open and back up existing records before retrying.'
+   if(type==='error'&&/failed to fetch|networkerror/i.test(message))message='Could not finish the request. Keep your draft and retry after checking the connection.'
    return notify.call(this,message,type)
  }
 })()

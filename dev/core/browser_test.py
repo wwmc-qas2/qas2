@@ -407,6 +407,23 @@ def layout(browser):
         page.click('#doc-upload-form [data-fast=recover]')
         assert page.input_value('#doc-title')=='Test file'
         page.evaluate('cancelDocForm()')
+        # In-memory metadata only. No storage reads, uploads or remote connections.
+        page.evaluate("""()=>{
+            const a=CoreLocal.rows.qas2_documents
+            for(let i=0;i<399;i++)a.push({id:1000+i,doc_no:'SYN-'+i,title:'Synthetic '+i,file_name:i+'.txt',revision:'Rev.1',file_data:'data:text/plain;base64,VEVTVA=='})
+            CorePages.library('All')
+        }""")
+        assert page.locator('#view-docs .qextra [data-page^="file:"]').count()==24
+        page.click('[data-page="files:1"]')
+        assert 'Page 2' in page.inner_text('#view-docs .qextra')
+        page.fill('#q-dsearch','SYN-398')
+        page.wait_for_selector('[data-page="file:1398"]')
+        page.click('[data-page="file:1398"]')
+        page.wait_for_selector('#qm pre')
+        assert page.inner_text('#qm pre')=='TEST'
+        page.click('#qm [data-q=close]')
+        page.evaluate('CoreLocal.rows.qas2_documents.splice(-399)')
+        print('PASS: 399 synthetic attachments, 24-card pages, final attachment preview')
         page.evaluate("CoreNav.go('o.hours')")
         page.wait_for_selector('#op-body input.op-in')
         page.locator('#op-body input.op-in').first.fill('133')
@@ -420,6 +437,20 @@ def layout(browser):
         page.fill('#login-pass','demo-only')
         page.click('#login-submit-btn')
         page.wait_for_selector('#qn .hs-nav button')
+        page.evaluate('''()=>{
+            const a=CoreLocal.rows.qas2_op_events
+            for(let i=0;i<10000;i++)a.push({id:20000+i,equipment:'SyntheticUnit'+i,kind:'Test',event_at:'2026-12-01T00:00:00Z'})
+        }''')
+        page.keyboard.press('Control+k')
+        page.fill('#fast-query','SyntheticUnit9999')
+        wait_state("document.querySelector('#fast-core main').innerText.includes('SyntheticUnit9999')")
+        assert page.locator('#fast-core article').count()==1
+        page.fill('#fast-query','SyntheticUnit')
+        wait_state("document.querySelector('#fast-core output').textContent.endsWith('of 10000')")
+        assert page.locator('#fast-core article').count()==20
+        page.click('#fast-core [data-fast=close]')
+        page.evaluate("CoreLocal.rows.qas2_op_events.splice(-10000)")
+        print('PASS: 10000 synthetic events searched with 20 rendered at once')
         assert not failures,failures[:2]
         print('PASS: cross-section search, review, responsive dialog, shortcut, event/issue/document/counter drafts and duplicate warning')
         page.evaluate("CoreNav.go('new')")

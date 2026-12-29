@@ -1,0 +1,32 @@
+@media screen {
+#main-app{--sea:#086e68;--ink:#0e293e;--edge:#dbe7eb;background:#f2f7f8;min-height:100vh}
+#main-app>.topbar{background:var(--ink);box-shadow:none}
+#main-app>.nav-f{background:var(--ink);gap:4px;padding:8px;border:0;mask-image:none}
+#main-app>.nav-f>.tab{flex:none;display:flex;align-items:center;gap:10px;border:0;color:#e0edf4;background:transparent;font-size:14px;padding:12px 14px;border-radius:9px;min-height:44px;text-align:left}
+#main-app>.nav-f>.tab:before{content:'';width:9px;height:9px;border:1.5px solid #8fc2ca;border-radius:3px;flex:none}
+#main-app>.nav-f>.tab:hover{background:#1d4058}
+#main-app>.nav-f>.tab.active{background:var(--sea);color:white;box-shadow:inset 4px 0 #62dbbd}
+#main-app>.nav-f>.tab.active:before{background:#aef4db;border-color:#aef4db}
+#main-app>.nav-f>.tab:focus-visible{outline:2px solid #62dbbd;outline-offset:-2px}
+#main-app>#subnav{background:transparent;border:none;padding:18px 20px 0}
+#main-app #subnav .sn,#main-app #op-pages .opn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(156px,100%),1fr));gap:8px;overflow:visible;white-space:normal;background:transparent;border:0;padding:0}
+#main-app #subnav .sn .sn-b,#main-app #op-pages .opn button{border-radius:10px!important;border:1px solid var(--edge)!important;background:#fff;color:#193b50;text-align:left;white-space:normal;min-height:52px;padding:10px 14px;font-weight:600;font-size:14px;box-shadow:0 2px 4px #102e4206}
+#main-app #subnav .sn .sn-b:is(:hover,.active),#main-app #op-pages .opn button:is(:hover,.on){border-color:#19857b!important;background:#e2f6f1;color:#075a53;box-shadow:inset 4px 0 #098374}
+#main-app #op-pages .opn button.on svg{color:inherit}
+@media(min-width:1060px){
+#main-app>.nav-f{position:fixed;inset:52px auto 0 0;width:210px;box-sizing:border-box;display:flex;flex-direction:column;overflow-y:auto;padding:20px 10px;z-index:75}
+#main-app>.nav-f:before{content:"CORE   /   QASSIM 2";color:#86cfc7;letter-spacing:.13em;font-size:12px;font-weight:700;padding:6px 14px 15px}
+#main-app>.content,#main-app>#subnav{margin-left:max(210px,calc((100% - 990px)/2));max-width:1200px}
+}
+@media(max-width:1059px){
+#main-app>.nav-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:static}
+#main-app>.nav-f>.tab{justify-content:center;white-space:normal;text-align:center;font-size:13px;padding:6px;gap:3px}
+#main-app>.nav-f>.tab:before{display:none}
+}
+@media(max-width:540px){
+#main-app>.nav-f{grid-template-columns:repeat(3,minmax(0,1fr))}
+#main-app>#subnav{padding:12px 12px 0}
+#main-app #subnav .sn,#main-app #op-pages .opn{grid-template-columns:repeat(2,minmax(0,1fr))}
+#main-app #op-pages .opn button{padding:8px;overflow-wrap:anywhere}
+}
+}

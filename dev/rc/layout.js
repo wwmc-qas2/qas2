@@ -105,7 +105,7 @@
    "x.5": ["Audit trail", 4],
    "users": ["Manage users", 4]
  }
- const held=new Set(['x.1','x.2','x.3','x.4','x.5','x.6','x.7','l.Starred','l.Recent','l.History','@trend','@asset'])
+ const held=new Set(['x.2','x.3','x.4','x.5','x.6','x.7'])
  const shortcuts={'@meters':'o.hours','@faults':'o.issues','@related':'o.events'}
  const nativeTab={dashboard:'tab-dash',new:'tab-new',register:'tab-register',approvals:'tab-pl-approvals',
    import:'tab-pl-import',names:'tab-pl-names','dailyreport-new':'tab-dailyreport-new',
@@ -144,6 +144,8 @@
  A.querySelector('.topbar-right').prepend(invite)
  const mobile=matchMedia('(max-width:980px)')
  const recent=[],stars=new Set()
+ const starredDocs=new Set(), viewedDocs=[]
+ let previousSession=false
  let who=null, seq=0,pageY=0
  const pageFor=k=>model.find(s=>s[3].some(g=>g.slice(1).includes(k)))
  const visible=s=>s[3].some(g=>g.slice(1).some(allowed))
@@ -224,12 +226,15 @@
  function account(){
    if(who!==currentUser || !currentUser || A.style.display==='none'){
      classic()
+     if(who&&who!==currentUser)previousSession=true
+     starredDocs.clear()
+     viewedDocs.length=0
      who=currentUser
      stars.clear()
      recent.length=0
      for(const el of [nav,head,bottom,hub,path])el.replaceChildren()
    }
-   invite.hidden=!currentUser||!roleRank(currentUser.role)
+   invite.hidden=previousSession||!currentUser||!roleRank(currentUser.role)
  }
  const watch=new MutationObserver(account)
  watch.observe(A,{attributes:true,attributeFilter:['style']})
@@ -239,7 +244,8 @@
    if(typeof opDirty!=='undefined'&&opDirty || typeof mrDirty!=='undefined'&&mrDirty ||
      typeof crmDirty!=='undefined'&&crmDirty || $('dr-submit-btn')?.disabled || $('submit-btn')?.disabled)return true
    if(getActiveTabState()==='dailyreport'&&getDRViewModeState()!=='register'){
-     return !!(drPendingPhotos.length || $('dr-photo-input')?.files?.length ||
+     return !!(drPendingPhotos.length || $('dr-photo-input')?.disabled ||
+       Array.from(A.querySelectorAll('#dra-rows .dra-act,#dra-rows .dra-sys,#dra-rows .dra-kks')).some(el=>el.value) || $('dr-photo-input')?.files?.length ||
        ['system','activities','achievements','issues','plans'].some(id=>$('dr-'+id)?.value) ||
        draRows.some(r=>r.act||r.sys||r.kks) || $('dr-date')?.value!==drToday() ||
        $('dr-name')?.value!==currentUser.name)
@@ -290,6 +296,74 @@
      if(Object.hasOwn(CRM_CNT_F,cnt)){crmFlt={cnt};crmDash()}
    })
  }
+ // All lists use the active session's already loaded records. No background loads.
+ function docShelf(k){
+   const docs=Array.isArray(allDocs)?allDocs.filter(d=>d&&d.id!=null&&!d.deleted_at):[]
+   const list=k==='l.Recent'?viewedDocs.map(id=>docs.find(d=>d.id===id)).filter(Boolean):
+     docs.filter(d=>k!=='l.Starred'||starredDocs.has(d.id))
+   if(k==='l.History')list.sort((a,b)=>String(a.doc_no||a.title).localeCompare(String(b.doc_no||b.title))||
+     String(b.upload_date||b.created_at||'').localeCompare(String(a.upload_date||a.created_at||'')))
+   const html=list.map((d,i)=>'<div class="rc-doc">'+B('read-doc:'+i,[d.doc_no,d.title,d.revision,d.upload_date].filter(Boolean).join(' · ')||'Document')+
+      B('star-doc:'+i,starredDocs.has(d.id)?'Unstar':'Star')+'</div>').join('')
+   const note=k==='l.History'?'Revisions in the loaded document register. Open Documents to load the register.':'This session only. Open Revision history to pick a document.'
+   groupPage(k,'Documents', '<p class="rc-note">'+note+'</p>'+html+(k==='l.History'?B('docs','Documents'):B('l.History','Revision history')))
+   hub.querySelectorAll('.rc-doc').forEach((item,i)=>{
+     const d=list[i]
+     const valid=()=>live()&&who===currentUser&&allowed(k)&&Array.isArray(allDocs)&&allDocs.includes(d)&&!d.deleted_at
+     item.children[0].onclick=async()=>{
+       if(!valid()||guard())return stay()
+       if(!/^[a-zA-Z0-9_-]+$/.test(String(d.id)))return
+       const modal=$('doc-view-modal-bg')
+       if(!modal||modal.classList.contains('show'))return
+       await viewDoc(d.id)
+       if(!valid()||!modal.classList.contains('show'))return
+       const idx=viewedDocs.indexOf(d.id)
+       if(idx!==-1)viewedDocs.splice(idx,1)
+       viewedDocs.unshift(d.id)
+       viewedDocs.length=Math.min(12,viewedDocs.length)
+     }
+     item.children[1].onclick=()=>{
+       if(!valid())return
+       if(starredDocs.has(d.id))starredDocs.delete(d.id)
+       else starredDocs.add(d.id)
+       docShelf(k)
+     }
+   })
+ }
+ function equipment(k){
+   const trend=k==='@trend'
+   const eq=(opEq||[]).filter(row=>row.code && row.active!==false)
+   const showError=opErr||evErr||!opLoaded
+   if(showError)return groupPage(k,'Records not ready','<p class="rc-note">Open Operations and check that readings and events have loaded.</p>'+B('o.events','Events'))
+   const select='<label>Equipment <select id="rc-asset"><option value="">'+(trend?'All equipment':'Choose equipment')+'</option>'+
+     eq.map((row,i)=>'<option value="'+i+'">'+E(evEqName(row.code))+'</option>').join('')+'</select></label>'
+   const start=opAdd(opToday(),-62)
+   const options=select+'<label>From <input id="rc-from" type="date" min="'+start+'" max="'+opToday()+'" value="'+start+'"></label>'+
+     '<label>To <input id="rc-to" type="date" min="'+start+'" max="'+opToday()+'" value="'+opToday()+'"></label>'
+   groupPage(k,'Loaded operations records','<div class="rc-fields">'+options+'</div><p class="rc-note">Recent records already loaded in Operations. The current day may be incomplete.</p><div id="rc-results" aria-live="polite"></div>'+B('o.events','Events')+B('o.hours','Running hours'))
+   const out=$('rc-results')
+   function draw(){
+     if(!live()||who!==currentUser||!allowed(k))return
+     const code=eq[$('rc-asset').value]?.code,from=$('rc-from').value,to=$('rc-to').value
+     if(!trend&&!code){out.textContent='Choose an equipment code.';return}
+     if(!from||!to||from>to||to>opToday()||from<start){out.textContent='Choose a range within the loaded period.';return}
+     const events=opEv.filter(e=>!e.deleted_at&&(!code||e.equipment===code)&&evDate(e.event_at)>=from&&evDate(e.event_at)<=to)
+     const line=(a,b)=>'<div class="rc-line"><span>'+E(a)+'</span><strong>'+E(b)+'</strong></div>'
+     if(trend){
+       const days=new Map()
+       events.forEach(e=>{const day=evDate(e.event_at);days.set(day,(days.get(day)||0)+1)})
+       out.innerHTML=line('Event records in range',events.length)+[...days.keys()].sort().reverse().map(d=>line(d,days.get(d))).join('')
+     }else{
+       const readings=opHrsOf(code).filter(r=>r.reading_date>=from&&r.reading_date<=to&&r.hours!=null).slice().sort((a,b)=>b.reading_date.localeCompare(a.reading_date))
+       const latest=readings[0]
+       out.innerHTML=line('Equipment',evEqName(code))+line('Last counter in range',latest?latest.hours+' h · '+latest.reading_date:'No reading')+
+         line('Recent events in range',events.length)+events.map(e=>line(evWhen(e.event_at),e.kind||'Event')).join('')+
+         (k==='x.1'?readings.map(r=>line(r.reading_date,r.hours+' h')).join(''):'')
+     }
+   }
+   for(const field of hub.querySelectorAll('.rc-fields input,.rc-fields select'))field.addEventListener('change',draw)
+   draw()
+ }
  function route(id){
    if(!allowed(id)||held.has(id))return
    const k=shortcuts[id]||id
@@ -300,7 +374,9 @@
    if(k==='recent')return groupPage(k,'Opened this session',list(recent))
    if(k==='@home')return show(title(k),'Personal','<div class="hs-groups">'+box('Pinned this session',list([...stars]))+box('Recent',list(recent))+'</div>')
    if(k==='alerts')return groupPage(k,'Review queues',list(['approvals','c.pending','c.Overdue','o.issues']))
-   if(k==='lookup')return gsOpen()
+   if(['l.History','l.Starred','l.Recent'].includes(k))return docShelf(k)
+   if(['@trend','@asset','x.1'].includes(k))return equipment(k)
+   if(k==='lookup')return guard()?stay():gsOpen()
    if(nativeKey()===k && k!=='cr' && k!=='docs')return resume()
    if(guard())return stay()
    resume()
@@ -340,7 +416,7 @@
    if(k==='classic')return classic()
    if(k==='resume')return resume()
    if(k.startsWith('section:'))return section(k.slice(8))
-   if(k==='search')return gsOpen()
+   if(k==='search')return guard()?stay():gsOpen()
    if(k==='quick'&&opCanEnter())return groupPage('','Create',list(['dailyreport-new','new','createcr']))
    if(k==='pin'){
      const n=nativeKey()

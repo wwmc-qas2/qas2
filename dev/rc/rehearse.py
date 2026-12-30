@@ -8,7 +8,7 @@ import base64
 ROOT = Path(__file__).resolve().parent
 PIN = '2bbc548f18e0d57c549f7f5ae2d8e1b1e28473b043213a9485df4930d7b444dc'
 WIDTHS = [390, 768, 1366]
-COUNTS = {'viewer':(7,38,5), 'user':(8,43,5), 'supervisor':(8,59,5), 'admin':(8,69,12)}
+COUNTS = {'viewer':(7,38,0), 'user':(8,43,0), 'supervisor':(8,59,0), 'admin':(8,69,6)}
 HOST = 'isolated.invalid'
 PIXEL = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
 
@@ -55,6 +55,8 @@ def run(browser):
             if u.path.startswith('/rest/v1/'):
                 if u.path.endswith('/qas2_op_settings') and 'key=eq.opr_index' in u.query and req.method=='GET':
                     return r.fulfill(json=[{'value':[{'id':i,'no':i,'title':'Synthetic','status':'Issued'} for i in ('A','B')]}])
+                if u.path.endswith('/qas2_documents') and req.method=='GET':
+                    return r.fulfill(json=[{'id':'test_doc','title':'Fixture memo','category':'SOP','revision':'R1','file_name':'test.txt'}])
                 if u.path.endswith('/qas2_users') and 'password=eq.demo' in u.query:
                     return r.fulfill(json=[dict(id=1,username='dummy',name='Test Account',role=role,active=True)])
                 if u.path.endswith('/qas2_daily_reports') and req.method=='POST':
@@ -113,14 +115,54 @@ def run(browser):
         for k in ('o.today','o.events','o.issues','o.meters','o.hours','o.co','o.dash'):
             card('ops',k)
             page.wait_for_function("k=>getActiveTabState()==='ops' && opPage===k",arg=k[2:])
+        page.evaluate('''()=>{
+            opEq=opEqAll=[{code:'DEMO1',name:'Demo A'},{code:'DEMO2',name:'Demo B'}]
+            opHrs=[{equip_code:'DEMO1',reading_date:opToday(),hours:125}]
+            opEv=[{equipment:'DEMO1',event_at:new Date().toISOString(),kind:'Start-up'},
+                  {equipment:'DEMO2',event_at:new Date().toISOString(),kind:'Trip'},
+                  {equipment:'DEMO1',event_at:new Date().toISOString(),kind:'Hidden',deleted_at:'deleted'}]
+        }''')
+        card('gear','@asset')
+        page.select_option('#rc-asset','0')
+        summary=page.inner_text('#rc-results')
+        assert '125 h' in summary and 'Start-up' in summary and 'Trip' not in summary and 'Hidden' not in summary
+        card('ops','@trend')
+        assert page.locator('#rc-results strong').first.inner_text()=='2'
+        page.select_option('#rc-asset','1')
+        assert page.locator('#rc-results strong').first.inner_text()=='1'
+        if role=='admin':
+            card('gear','x.1')
+            page.select_option('#rc-asset','0')
+            assert '125 h' in page.inner_text('#rc-results')
         card('reports','o.rep')
         page.wait_for_function("getActiveTabState()==='ops' && opPage==='rep'")
         card('lib','docs')
         page.wait_for_function("getActiveTabState()==='docs'")
+        page.wait_for_function('allDocs.length===1')
+        card('lib','l.History')
+        button('section-hub','star-doc:0').click()
+        card('lib','l.Starred')
+        assert 'Fixture memo' in page.inner_text('#section-hub')
+        button('section-hub','read-doc:0').click()
+        page.wait_for_selector('#doc-view-modal-bg.show')
+        page.evaluate('closeDocViewModal()')
+        card('lib','l.Recent')
+        assert 'Fixture memo' in page.inner_text('#section-hub')
+        button('section-hub','star-doc:0').click()
+        card('lib','l.Starred')
+        assert 'Fixture memo' not in page.inner_text('#section-hub')
+        print(role,'loaded equipment, event filters and session document checks passed',flush=True)
         card('lib','om')
         page.wait_for_function("getActiveTabState()==='om'")
         card('cr','cr')
         page.wait_for_function("getActiveTabState()==='cr'")
+        page.wait_for_selector('#crm-body .crm-cnt')
+        for key in ['Draft','With EPC','EPC Response','Overdue','Closed']:
+            card('cr','c.'+key)
+            page.wait_for_function('val=>crmFlt.cnt===val',arg=key)
+        card('cr','c.review')
+        button('section-hub','queue-spv').click()
+        page.wait_for_function("crmFlt.cnt==='SPV'")
         if role in ('supervisor','admin'):
             card('reports','m.report')
             page.wait_for_function("getActiveTabState()==='monthly' && mrPage==='report'")
@@ -131,8 +173,8 @@ def run(browser):
             card('reports','dailyreport-new')
             page.wait_for_selector('#dr-activities')
             page.fill('#dr-activities','Synthetic draft')
-            page.set_input_files('#dr-photo-input',{'name':'fixture.png','mimeType':'image/png','buffer':PIXEL})
-            page.wait_for_function('drPendingPhotos.length===1')
+            page.set_input_files('#dr-photo-input',[{'name':n+'.png','mimeType':'image/png','buffer':PIXEL} for n in ['one','two']])
+            page.wait_for_function('drPendingPhotos.length===2')
             page.evaluate("window.testForm=document.getElementById('dr-entry-pane')")
             card('ops','o.events')
             page.wait_for_selector('#dr-activities')
@@ -140,19 +182,26 @@ def run(browser):
             assert page.locator('.nav-f').is_visible() and not page.locator('#qn').is_visible()
             page.click('#try-layout')
             button('section-hub','resume').click()
-            assert page.evaluate("testForm===document.getElementById('dr-entry-pane') && drPendingPhotos.length===1")
+            assert page.evaluate("testForm===document.getElementById('dr-entry-pane') && drPendingPhotos.length===2")
             assert page.input_value('#dr-activities')=='Synthetic draft'
             assert not posts and not files
             page.click('#dr-submit-btn')
             page.wait_for_function("!document.getElementById('dr-submit-btn').disabled")
-            assert len(posts)==len(files)==1 and posts[0]['photos'][0].startswith('sbs:')
+            assert len(posts)==1 and len(files)==len(set(files))==2
+            assert len(posts[0]['photos'])==2 and all(ref.startswith('sbs:') for ref in posts[0]['photos'])
             assert 'Synthetic draft' in posts[0]['content']
             failed=(role=='supervisor')
-            assert page.evaluate('drPendingPhotos.length')==int(failed)
+            assert page.evaluate('drPendingPhotos.length')==2*int(failed)
             assert page.input_value('#dr-activities')==('Synthetic draft' if failed else '')
-            print(role,'draft preserved; single simulated submission',522 if failed else 200,flush=True)
+            print(role,'draft and two photos checked; one simulated report POST',522 if failed else 200,flush=True)
         else:
             assert not files and not posts
+        if role=='viewer':
+            page.once('dialog',lambda d:d.accept())
+            button('qh','profile').click()
+            button('section-hub','logout').click()
+            page.wait_for_selector('#login-screen')
+            assert not page.locator('#qn').is_visible() and not page.inner_text('#section-hub')
         assert not errors and not unhandled,(role,errors,unhandled)
         page.close()
     print('Synthetic preview checks complete. Release remains blocked.',flush=True)

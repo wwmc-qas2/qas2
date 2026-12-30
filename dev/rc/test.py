@@ -2,6 +2,10 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json
 from rehearse import isolated, run
+import subprocess
+guard=json.loads(subprocess.check_output(['node','index_guard.cjs','../../wwmc.html']))
+assert guard["cases"]==28
+print("Simulated index reads with separate guard proposal",guard['cases'],flush=True)
 from urllib.parse import urlsplit
 with sync_playwright() as pw:
  b=pw.chromium.launch(args=['--no-sandbox'])

@@ -34,7 +34,9 @@ def isolated(src):
     return src
 
 def run(browser):
-    data=isolated(build((ROOT/'../../wwmc.html').read_bytes()))
+    raw=(ROOT/'../../wwmc.html').read_bytes()
+    data=isolated(build(raw))
+    original=isolated(raw)
     for role,(section_count,card_count,held_count) in COUNTS.items():
         print('Running layout checks for',role,flush=True)
         page=browser.new_page(service_workers='block',viewport={'width':1366,'height':850})
@@ -46,6 +48,9 @@ def run(browser):
             u=urlsplit(req.url)
             if u.hostname!=HOST:
                 return r.abort()
+            if u.path=='/wwmc.html' and u.query=='app=1':
+                return r.fulfill(body=original,content_type='text/html',headers={
+                    'Content-Security-Policy':"default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' data: blob:; worker-src 'none'; form-action 'none'; object-src 'none'"})
             if u.path=='/':
                 return r.fulfill(body=data,content_type='text/html',headers={
                     'Content-Security-Policy':"default-src 'self' data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src 'self' data: blob:; worker-src 'none'; form-action 'none'; object-src 'none'"})
@@ -59,6 +64,8 @@ def run(browser):
                     return r.fulfill(json=[{'id':'test_doc','title':'Fixture memo','category':'SOP','revision':'R1','file_name':'test.txt'}])
                 if u.path.endswith('/qas2_users') and 'password=eq.demo' in u.query:
                     return r.fulfill(json=[dict(id=1,username='dummy',name='Test Account',role=role,active=True)])
+                if u.path.endswith('/qas2_daily_reports') and req.method=='GET' and posts and role!='supervisor':
+                    return r.fulfill(json=[{'id':10,**posts[0],'created_at':posts[0]['report_date']+'T12:00:00Z'}])
                 if u.path.endswith('/qas2_daily_reports') and req.method=='POST':
                     posts.append(req.post_data_json)
                     if role=='supervisor':
@@ -168,6 +175,17 @@ def run(browser):
             page.wait_for_function("getActiveTabState()==='monthly' && mrPage==='report'")
         print(role,'native tabs reached',flush=True)
         if role!='viewer':
+            card('punch','register')
+            page.wait_for_function("getActiveTabState()==='register'")
+            card('punch','new')
+            page.wait_for_selector('#f-desc')
+            page.wait_for_function("!!document.getElementById('f-no').value")
+            page.fill('#f-desc','Draft punch')
+            card('ops','o.issues')
+            assert page.evaluate("getActiveTabState()==='new'") and page.input_value('#f-desc')=='Draft punch'
+            page.fill('#f-desc','')
+            if role=='user':
+                page.set_viewport_size({'width':390,'height':844})
             card('reports','dailyreport-register')
             page.wait_for_selector('#dr-register-pane')
             card('reports','dailyreport-new')
@@ -194,6 +212,29 @@ def run(browser):
             assert page.evaluate('drPendingPhotos.length')==2*int(failed)
             assert page.input_value('#dr-activities')==('Synthetic draft' if failed else '')
             print(role,'draft and two photos checked; one simulated report POST',522 if failed else 200,flush=True)
+            if not failed:
+                card('reports','dailyreport-register')
+                page.wait_for_function("allReportsCache.some(r=>r.id===10)")
+                page.wait_for_function("document.querySelector('#dr-reports-list').innerText.includes('Synthetic draft')")
+                # Return only the untouched source at the installed application's entry path.
+                # Fresh browser context. Preserve the simulated backend across the handoff.
+                page.close()
+                page=browser.new_page(service_workers='block',viewport={'width':390 if role=='user' else 1366,'height':850})
+                page.set_default_timeout(5000)
+                page.on('pageerror',lambda e:errors.append(e.name))
+                page.route('**/*',fake)
+                page.goto('https://'+HOST+'/wwmc.html?app=1',wait_until='domcontentloaded')
+                assert page.locator('#try-layout').count()==0
+                page.fill('#login-user','dummy')
+                page.fill('#login-pass','demo')
+                page.click('#login-submit-btn')
+                page.wait_for_selector('#main-app')
+                page.evaluate("switchTab('dailyreport-register')")
+                page.wait_for_function("document.querySelector('#dr-reports-list').innerText.includes('Synthetic draft')")
+                restored=page.evaluate('allReportsCache.find(r=>r.id===10)')
+                assert restored['report_no']==posts[0]['report_no'] and restored['photos']==posts[0]['photos']
+                assert len(posts)==1 and len(files)==2
+                print(role,'UI rollback at installed entry path kept one report and its two file references',flush=True)
         else:
             assert not files and not posts
         if role=='viewer':

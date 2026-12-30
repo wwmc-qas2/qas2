@@ -105,7 +105,7 @@
    "x.5": ["Audit trail", 4],
    "users": ["Manage users", 4]
  }
- const held=new Set(['x.2','x.3','x.4','x.5','x.6','x.7'])
+ const held=new Set()
  const shortcuts={'@meters':'o.hours','@faults':'o.issues','@related':'o.events'}
  const nativeTab={dashboard:'tab-dash',new:'tab-new',register:'tab-register',approvals:'tab-pl-approvals',
    import:'tab-pl-import',names:'tab-pl-names','dailyreport-new':'tab-dailyreport-new',
@@ -364,10 +364,141 @@
    for(const field of hub.querySelectorAll('.rc-fields input,.rc-fields select'))field.addEventListener('change',draw)
    draw()
  }
+ // Admin review tools are scoped to records already in the active session.
+ // No reads from other accounts, background requests, restores or updates.
+ function adminReview(k){
+   const permitted=()=>live()&&currentUser===who&&isAdmin()&&allowed(k)
+   if(!permitted())return
+   const mode=Number(k.slice(2))
+   const fmt=v=>String(v??'')
+   const day=v=>{
+     const value=fmt(v)
+     if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value
+     const d=new Date(value)
+     return Number.isFinite(+d)?new Date(+d+10800000).toISOString().slice(0,10):''
+   }
+   const reportRows=(allReportsCache||[]).filter(x=>x&&!x.deleted_at)
+   const ticketRows=(ticketsCache||[]).filter(x=>x&&!x.deleted_at)
+   const eventRows=(opEv||[]).filter(x=>x&&!x.deleted_at)
+   const readings=(opRd||[]).filter(x=>x&&!x.deleted_at)
+   const meters=(opMeters||[]).filter(x=>x&&x.code&&x.active!==false)
+   const row=(date,area,id,info,state)=>[day(date),area,fmt(id),fmt(info),fmt(state)]
+   const items=()=>[
+     ...reportRows.map(r=>row(r.report_date,'Daily reports',r.report_no,r.system_worked||r.systems,'Recorded')),
+     ...ticketRows.map(r=>row(r.date||r.created_at,'Punch List',r.no,r.system_name,r.status)),
+     ...eventRows.map(r=>row(r.event_at,'Events',r.id,r.equipment,r.kind))]
+   const notes={
+     2:'Compare recorded readings with a range for this review only. No alarms or plant settings are changed.',
+     3:'Review blank references, repeated numbers, missing dates and invalid readings in loaded lists. Open the relevant register to refresh.',
+     4:'Choose fields to build a local report from loaded registers. The preview and download cover the filtered rows only.',
+     5:'Records from the current Activity Log selection. Use Activity Log for more records and account filters.',
+     6:'Deleted issues and clarifications from the loaded lists. Review only. The original modules keep their existing recovery controls.',
+     7:'Device and local session information only. Service availability and backups need independent verification.'
+   }
+   const links={2:['o.meters'],3:['dailyreport-register','register','o.events'],4:['dailyreport-register','register','o.events'],5:['activity'],6:['o.issues','cr'],7:[]}
+   let cols=['Day','Section','Reference','Description','Status'], rows=[], page=0
+   const names=()=>[...new Set(rows.map(r=>r[1]))].filter(Boolean)
+   if(mode===2)cols=['Day','Meter','Reading','Unit','Range check']
+   if(mode===3){
+     cols=['Day','Section','Reference','Field','Review']
+     const seen=new Map()
+     for(const [d,a,r] of items()){
+       const id=r.trim().toUpperCase()
+       if(!id)rows.push([d,a,'','Reference','Missing'])
+       if(!d)rows.push([d,a,r,'Date','Missing'])
+       const key=a+'|'+id
+       if(id&&seen.has(key))rows.push([d,a,r,'Reference','Repeated'])
+       if(id)seen.set(key,1)
+     }
+     for(const x of readings){
+       if(x.value==null||!fmt(x.value).trim()||!Number.isFinite(Number(x.value)))
+         rows.push(row(x.reading_date,'Daily Log',x.meter_code,'Reading','Missing or invalid'))
+     }
+   }
+   if(mode===4)rows=items()
+   if(mode===5){
+     cols=['Day','Section','Account','Item','Action']
+     rows=(alRows||[]).map(x=>row(x.at,x.area,x.user_name||x.username,x.entity_label,x.action))
+   }
+   if(mode===6)rows=[
+     ...(isAll||[]).filter(x=>x.deleted_at).map(x=>row(x.deleted_at,'Major issues',x.no,x.title,'Deleted')),
+     ...(crmIdx||[]).filter(x=>x.del).map(x=>row(x.deleted_at||x.delAt,'Clarifications',x.no,x.subject,'Deleted'))]
+   if(mode===7){
+     const state=(err,time)=>err?'Last load failed':time?'Loaded '+new Date(time).toLocaleString('en-GB',{timeZone:'Asia/Riyadh'}):'Not loaded'
+     cols=['Check','Session status']
+     rows=[['Browser network',navigator.onLine?'Online signal':'Offline signal'],
+       ['Operations',state(opErr,opLoaded)],['Events',evErr?'Last load failed':eventRows.length+' loaded'],
+       ['Daily reports',state(false,reportsLoadedAt)],['Punch List',state(false,ticketsLoadedAt)],
+       ['Document register',state(false,docsLoadedAt)],['Issues',state(isErr,isLoaded)],
+       ['Daily report submission',$('dr-submit-btn')?.disabled?'In progress':'No active submission in this form']]
+   }
+   const option=(v,t)=>'<option value="'+E(v)+'">'+E(t)+'</option>'
+   const search=mode===7?'':'<label>Search<input id="ra-search" type="search" autocomplete="off" maxlength="90"></label>'
+   const fields=mode===2?'<label>Meter<select id="ra-meter">'+option('','Select meter')+meters.map((m,i)=>option(String(i),[m.code,m.name,m.unit].filter(Boolean).join(' · '))).join('')+'</select></label>'+
+     '<label>Low<input id="ra-low" type="number" step="any"></label><label>High<input id="ra-high" type="number" step="any"></label>':
+     mode===7?'':'<label>Section<select id="ra-area">'+option('','All sections')+names().map(a=>option(a,a)).join('')+'</select></label>'
+   const dates=mode===7?'':'<label>From<input type="date" id="ra-from"></label><label>To<input type="date" id="ra-to"></label>'
+   const pick=mode!==4?'':'<div class="ra-fields"><label>Report title<input id="ra-title" maxlength="70" value="Activity report"></label>'+
+     cols.map((c,i)=>'<label><input type="checkbox" checked data-col="'+i+'"> '+E(c)+'</label>').join('')+'<button type="button" id="ra-export">Download CSV</button></div>'
+   mark(pageFor(k)[0])
+   show(title(k),'Admin · Session review','<section id="rc-admin" class="hs-group"><div class="ra-body"><p>'+E(notes[mode])+'</p>'+
+     '<div class="ra-fields">'+search+fields+dates+'</div>'+pick+'<p id="ra-count" role="status"></p>'+
+     '<div id="ra-scroll" tabindex="0" role="region" aria-label="Results"><table id="ra-results"></table></div>'+
+     '<div class="ra-actions"><button type="button" id="ra-prev">Previous</button><button type="button" id="ra-next">Next</button>'+
+     links[mode].map(id=>B(id,title(id))).join('')+'</div></div></section>')
+   const root=$('rc-admin'), get=id=>root.querySelector('#ra-'+id)
+   let displayed=[],headers=[]
+   function render(){
+     if(!permitted()||!root.isConnected)return
+     const start=get('from')?.value,end=get('to')?.value,area=get('area')?.value,q=get('search')?.value.trim().toLowerCase()
+     let issue=start&&end&&start>end?'Check the date range.':''
+     if(mode===2){
+       const m=meters[get('meter').value],lo=get('low').valueAsNumber,hi=get('high').valueAsNumber
+       if(!m||!Number.isFinite(lo)||!Number.isFinite(hi)||hi<=lo)issue='Select a meter and enter a valid range.'
+       rows=issue?[]:readings.filter(x=>x.meter_code===m.code).map(x=>{
+         const v=Number(x.value)
+         const status=x.value==null||!fmt(x.value).trim()||!Number.isFinite(v)?'Missing':v<lo?'Below':v>hi?'Above':'Within'
+         return row(x.reading_date,m.code,x.value,m.unit,status)
+       })
+     }
+     const selected=mode===4?Array.from(root.querySelectorAll('[data-col]:checked'),e=>Number(e.dataset.col)):cols.map((_,i)=>i)
+     if(!selected.length)issue='Select at least one field.'
+     headers=selected.map(i=>cols[i])
+     displayed=issue?[]:rows.filter(r=>(!q||r.join(' ').toLowerCase().includes(q))&&(!area||r[1]===area)&&
+       (!start||r[0]>=start)&&(!end||r[0]&&r[0]<=end)).map(r=>selected.map(i=>r[i]))
+     const at=page*20
+     get('count').textContent=issue||(displayed.length?(at+1)+'–'+Math.min(at+20,displayed.length)+' of '+displayed.length+' loaded results':'No matching records in the current lists.')
+     const line=(r,tag)=>'<tr>'+r.map(c=>'<'+tag+'>'+E(fmt(c))+'</'+tag+'>').join('')+'</tr>'
+     get('results').innerHTML=issue?'':'<thead>'+line(headers,'th')+'</thead><tbody>'+displayed.slice(at,at+20).map(r=>line(r,'td')).join('')+'</tbody>'
+     get('prev').disabled=page===0
+     get('next').disabled=at+20>=displayed.length
+     if(get('export'))get('export').disabled=!displayed.length
+   }
+   root.addEventListener('input',()=>{page=0;render()})
+   root.addEventListener('change',()=>{page=0;render()})
+   get('prev').onclick=()=>{if(page>0)page--;render()}
+   get('next').onclick=()=>{if((page+1)*20<displayed.length)page++;render()}
+   if(mode===4)get('export').onclick=()=>{
+     if(!permitted()||!root.isConnected||!displayed.length)return
+     const protect=value=>{
+       const s=fmt(value).replace(/[\r\n\t]+/g,' ')
+       return '"'+(/^\s*[=+@-]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'
+     }
+     const csv=[headers,...displayed].map(r=>r.map(protect).join(',')).join('\r\n')
+     const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}))
+     const a=document.createElement('a')
+     a.href=url
+     a.download=(get('title').value.trim().replace(/[^a-zA-Z0-9 _-]/g,'_')||'Activity')+'.csv'
+     a.click()
+     setTimeout(()=>URL.revokeObjectURL(url),3000)
+   }
+   render()
+ }
  function route(id){
    if(!allowed(id)||held.has(id))return
    const k=shortcuts[id]||id
    if(!allowed(k))return
+   if(/^x\.[2-7]$/.test(k))return adminReview(k)
    if(k==='profile')return groupPage(k,currentUser.name,B('password','Change password')+B('@preferences','Preferences')+B('logout','Log out'))
    if(k==='@preferences')return groupPage(k,'Text and layout',B('smaller','Smaller text')+B('larger','Larger text')+B('classic','Classic layout'))
    if(k==='favorites')return groupPage(k,'Pinned this session',list([...stars]))

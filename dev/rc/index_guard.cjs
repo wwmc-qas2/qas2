@@ -21,6 +21,11 @@ const original=src.toString()
 const proposal=original.replace(old,replacement).replace(route,routeReplacement)
 assert.notEqual(proposal,original)
 assert.equal(proposal.replace(routeReplacement,route).replace(replacement,old),original)
+// Only send these two test fragments to the local in-memory browser harness.
+if(process.argv[3]==='--fragments'){
+  console.log(JSON.stringify({replacement,routeReplacement,digest:hash(proposal)}))
+  process.exit(0)
+}
 const tests=['timeout','missing','empty','invalid','existing','deleted','malformedRow']
 async function run(fn,entry,mode,role){
   const ctx=vm.createContext(Object.create(null),{codeGeneration:{strings:false,wasm:false}})

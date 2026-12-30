@@ -3,12 +3,12 @@ from pathlib import Path
 from hashlib import sha256
 from urllib.parse import urlsplit
 import re
-import base64
+import base64, subprocess, json
 
 ROOT = Path(__file__).resolve().parent
 PIN = '2bbc548f18e0d57c549f7f5ae2d8e1b1e28473b043213a9485df4930d7b444dc'
 WIDTHS = [390, 768, 1366]
-COUNTS = {'viewer':(7,38,0), 'user':(8,43,0), 'supervisor':(8,59,0), 'admin':(8,69,6)}
+COUNTS = {'viewer':(7,38,0), 'user':(8,43,0), 'supervisor':(8,59,0), 'admin':(8,69,0)}
 HOST = 'isolated.invalid'
 PIXEL = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
 
@@ -33,9 +33,23 @@ def isolated(src):
     assert n==m==1 and b'supabase.co' not in src
     return src
 
+def with_guard(src,layout):
+    patch=json.loads(subprocess.check_output(['node',str(ROOT/'index_guard.cjs'),str(src),'--fragments']))
+    raw=src.read_bytes()
+    assert sha256(raw).hexdigest()==PIN
+    lines=raw.split(b'\n')
+    a,b=b'\n'.join(lines[7492:7495]),lines[7513]
+    x,y=patch['replacement'].encode(),patch['routeReplacement'].encode()
+    assert a and b and raw.count(a)==raw.count(b)==1
+    assert sha256(raw.replace(a,x,1).replace(b,y,1)).hexdigest()==patch['digest']
+    combined=layout.replace(a,x,1).replace(b,y,1)
+    assert combined.replace(x,a,1).replace(y,b,1)==layout
+    print('Guarded layout in memory',sha256(combined).hexdigest(),flush=True)
+    return combined
+
 def run(browser):
     raw=(ROOT/'../../wwmc.html').read_bytes()
-    data=isolated(build(raw))
+    data=isolated(with_guard(ROOT/'../../wwmc.html',build(raw)))
     original=isolated(raw)
     for role,(section_count,card_count,held_count) in COUNTS.items():
         print('Running layout checks for',role,flush=True)
@@ -43,9 +57,12 @@ def run(browser):
         page.set_default_timeout(4500)
         errors,posts,files,unhandled=[],[],[],[]
         page.on('pageerror',lambda e:errors.append(e.name))
+        failure={'index':False}
+        replay=[]
         def fake(r):
             req=r.request
             u=urlsplit(req.url)
+            if u.path.startswith(('/rest/v1/','/storage/v1/')):replay.append((u.path,req.method))
             if u.hostname!=HOST:
                 return r.abort()
             if u.path=='/wwmc.html' and u.query=='app=1':
@@ -59,6 +76,7 @@ def run(browser):
                 return r.fulfill(json={})
             if u.path.startswith('/rest/v1/'):
                 if u.path.endswith('/qas2_op_settings') and 'key=eq.opr_index' in u.query and req.method=='GET':
+                    if failure['index']:return r.fulfill(status=522,body='Synthetic index outage')
                     return r.fulfill(json=[{'value':[{'id':i,'no':i,'title':'Synthetic','status':'Issued'} for i in ('A','B')]}])
                 if u.path.endswith('/qas2_documents') and req.method=='GET':
                     return r.fulfill(json=[{'id':'test_doc','title':'Fixture memo','category':'SOP','revision':'R1','file_name':'test.txt'}])
@@ -119,6 +137,9 @@ def run(browser):
             before=page.evaluate('getActiveTabState()')
             page.evaluate("""()=>{const b=document.createElement('button');b.dataset.q='users';document.querySelector('#section-hub').append(b);b.click();b.remove()}""")
             assert page.evaluate('getActiveTabState()')==before
+            for n in range(2,8):
+                page.evaluate('''n=>{const b=document.createElement('button');b.dataset.q='x.'+n;document.querySelector('#section-hub').append(b);b.click();b.remove()}''',n)
+                assert page.locator('#rc-admin').count()==0 and page.evaluate('getActiveTabState()')==before
         for k in ('o.today','o.events','o.issues','o.meters','o.hours','o.co','o.dash'):
             card('ops',k)
             page.wait_for_function("k=>getActiveTabState()==='ops' && opPage===k",arg=k[2:])
@@ -141,7 +162,56 @@ def run(browser):
             card('gear','x.1')
             page.select_option('#rc-asset','0')
             assert '125 h' in page.inner_text('#rc-results')
+        if role=='admin':
+            # The normal session is already loaded. Review tools must never poll the service.
+            page.evaluate('''()=>{
+                opMeters=[{code:'M1',name:'Demo meter',unit:'units',active:true}]
+                opRd=[{meter_code:'M1',reading_date:opToday(),value:12},{meter_code:'M1',reading_date:opToday(),value:0}]
+                ticketsCache=[{id:1,no:'DUP1',date:opToday(),system_name:'=Example',status:'Open'},
+                    {id:2,no:'DUP1',date:opToday(),system_name:'B',status:'Open'}]
+                alRows=[{at:new Date().toISOString(),area:'Example',action:'Reviewed',user_name:'Test',entity_label:'Training record'}]
+                isAll=[{no:'D01',title:'Removed issue',deleted_at:new Date().toISOString()},{no:'D02',title:'Active issue'}]
+                crmIdx=[{no:'D03',subject:'Removed request',del:true}]
+            }''')
+            total_before=len(replay)
+            card('sys','x.2')
+            page.select_option('#ra-meter','0')
+            page.fill('#ra-low','0')
+            page.fill('#ra-high','9')
+            assert 'Above' in page.inner_text('#ra-results') and 'Within' in page.inner_text('#ra-results')
+            page.fill('#ra-low','11')
+            assert 'valid range' in page.inner_text('#ra-count')
+            card('sys','x.3')
+            assert 'Repeated' in page.inner_text('#ra-results')
+            card('reports','x.4')
+            page.select_option('#ra-area','Punch List')
+            assert page.locator('#ra-results tbody tr').count()==2
+            page.uncheck('[data-col="2"]')
+            assert page.locator('#ra-results thead th').count()==4
+            with page.expect_download() as action:
+                page.click('#ra-export')
+            data_csv=action.value.path().read_text(encoding='utf-8-sig')
+            assert "'=Example" in data_csv and 'DUP1' not in data_csv and 'Reference' not in data_csv
+            card('sys','x.5')
+            assert 'Training record' in page.inner_text('#ra-results')
+            card('sys','x.6')
+            assert 'Removed issue' in page.inner_text('#ra-results') and 'Active issue' not in page.inner_text('#ra-results')
+            assert page.locator('#rc-admin button').filter(has_text='Restore').count()==0
+            card('sys','x.7')
+            assert 'Browser network' in page.inner_text('#ra-results')
+            assert not [entry for entry in replay[total_before:] if entry[1] not in ('GET','HEAD')], 'Unexpected background write in admin review'
+            page.evaluate('''()=>{opMeters=[];opRd=[];ticketsCache=[];alRows=[];isAll=[];crmIdx=[]}''')
+            print('Six session-only admin tools checked with synthetic records and local export',flush=True)
+        failure['index']=True
+        page.evaluate('oprIdx=null')
         card('reports','o.rep')
+        page.wait_for_selector('#op-body .mr-warn[role=alert]')
+        assert 'index unavailable' in page.inner_text('#op-body') and not unhandled
+        failure['index']=False
+        card('ops','o.events')
+        card('reports','o.rep')
+        page.wait_for_function('oprIdx && oprIdx.length===2')
+        print(role,'index timeout prevented automatic writes, populated register recovered',flush=True)
         page.wait_for_function("getActiveTabState()==='ops' && opPage==='rep'")
         card('lib','docs')
         page.wait_for_function("getActiveTabState()==='docs'")

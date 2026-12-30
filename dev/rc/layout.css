@@ -108,3 +108,17 @@
 #section-hub .rc-line{display:flex;justify-content:space-between;flex-wrap:wrap;padding:11px 0;gap:8px;font-size:14px;border-bottom:1px solid var(--line)}
 #rc-results{padding:8px 12px;font-size:14px}
 #rc-results strong{color:#106759}
+#rc-admin .ra-body{padding:20px;min-width:0}
+#rc-admin p{margin:0 0 14px;line-height:1.65;color:#435e76;font-size:14px}
+#rc-admin .ra-fields,#rc-admin .ra-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px 15px;margin:12px 0 18px}
+#rc-admin .ra-actions{margin-bottom:0}
+#rc-admin .ra-fields label{font-size:13px;min-width:0}
+#rc-admin .ra-fields :is(select,input:not([type=checkbox])){display:block;font-size:14px;min-height:38px;max-width:100%;padding:6px 9px;border:1px solid #ccdce6;border-radius:6px;color:#16384e;background:white;margin-top:4px}
+#rc-admin button{font:600 13px system-ui;border:1px solid #c0d9d7;padding:9px 12px;border-radius:8px;color:#006157;background:#f4faf9;cursor:pointer}
+#rc-admin button:disabled{opacity:.5;cursor:default}
+#rc-admin #ra-export{background:#006558;color:white}
+#ra-scroll{overflow:auto;max-width:100%;max-height:56vh}
+#ra-results{font-size:13px;width:100%;border-collapse:collapse}
+#ra-results :is(td,th){text-align:left;padding:10px 13px;color:#133950;border-bottom:1px solid #e0e8ef;background:#fff;overflow-wrap:anywhere;min-width:105px}
+#ra-results th{background:#e7f3f4;position:sticky;top:0}
+@media(max-width:600px){#rc-admin .ra-body{padding:14px}#rc-admin .ra-fields label{max-width:100%}}

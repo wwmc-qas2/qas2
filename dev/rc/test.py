@@ -1,6 +1,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json
+from rehearse import isolated, run
 from urllib.parse import urlsplit
 with sync_playwright() as pw:
  b=pw.chromium.launch(args=['--no-sandbox'])
@@ -13,7 +14,7 @@ with sync_playwright() as pw:
    p.on('pageerror',lambda e:errors.append(str(e)[:80]))
    def intercept(r):
     u=urlsplit(r.request.url)
-    if u.hostname=='isolated.invalid' and u.path=='/':return r.fulfill(path=src,content_type='text/html')
+    if u.hostname=='isolated.invalid' and u.path=='/':return r.fulfill(body=isolated(Path(src).read_bytes()),content_type='text/html')
     if u.path.startswith('/rest/v1/'):
      users=[dict(id=1,username='dummy',name='Test Account',role=role,active=True)] if u.path.endswith('/qas2_users') and 'password=eq.demo' in u.query else []
      return r.fulfill(json=users,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'})
@@ -46,4 +47,5 @@ with sync_playwright() as pw:
   assert sets[0]==sets[1] and len(sets[0])>=10 and not issues,issues
   results.append(sets)
  Path('results.json').write_text(json.dumps(results))
+ run(b)
  b.close()

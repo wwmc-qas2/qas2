@@ -53,6 +53,8 @@ def run(browser):
                 files.append(u.path)
                 return r.fulfill(json={})
             if u.path.startswith('/rest/v1/'):
+                if u.path.endswith('/qas2_op_settings') and 'key=eq.opr_index' in u.query and req.method=='GET':
+                    return r.fulfill(json=[{'value':[{'id':i,'no':i,'title':'Synthetic','status':'Issued'} for i in ('A','B')]}])
                 if u.path.endswith('/qas2_users') and 'password=eq.demo' in u.query:
                     return r.fulfill(json=[dict(id=1,username='dummy',name='Test Account',role=role,active=True)])
                 if u.path.endswith('/qas2_daily_reports') and req.method=='POST':
@@ -61,7 +63,7 @@ def run(browser):
                         return r.fulfill(status=522,body='Simulated write failure')
                     return r.fulfill(json=[{'id':10,**posts[-1]}])
                 if req.method!='GET' and u.path.rsplit('/',1)[-1] not in {'qas2_audit_log','qas2_counters'}:
-                    unhandled.append(req.method)
+                    unhandled.append((req.method,u.path.rsplit('/',1)[-1]))
                 return r.fulfill(json=[])
             return r.abort()
         page.route('**/*',fake)
